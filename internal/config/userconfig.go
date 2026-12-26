@@ -670,7 +670,7 @@ type AppearanceConfig struct {
 	WindowTitleStyle         string                  `toml:"window_title_style"`           // Title shape: pill, tab, plain (default: pill)
 	WindowTitleAlign         string                  `toml:"window_title_align"`           // Title place on its row: auto, left, center, right (default: auto)
 	HideClock                bool                    `toml:"hide_clock"`                   // Hide the clock overlay (deprecated, use show_clock)
-	ShowClock                bool                    `toml:"show_clock"`                   // Show the clock overlay (default: false)
+	ShowClock                bool                    `toml:"show_clock"`                   // Show the clock overlay (default: true)
 	ShowCPU                  bool                    `toml:"show_cpu"`                     // Show CPU graph in dock (default: false)
 	ShowRAM                  bool                    `toml:"show_ram"`                     // Show RAM usage in dock (default: false)
 	Theme                    string                  `toml:"theme"`                        // Color theme name (e.g., dracula, nord, my-custom-theme)
@@ -1470,7 +1470,8 @@ func defaultConfigBase() *UserConfig {
 			DropPreviewDelay:         DefaultDropPreviewDelay.String(),
 			HideWindowButtons:        false,
 			WindowButtonStyle:        WindowButtonStyleDots,
-			WindowButtonPosition:     WindowButtonPositionLeft,
+			WindowButtonPosition:     WindowButtonPositionRight,
+			ShowClock:                true,
 			ScrollbackLines:          10000,
 			ScrollLines:              3,
 			DockbarPosition:          DefaultDockbarPosition,
@@ -1481,7 +1482,7 @@ func defaultConfigBase() *UserConfig {
 			WindowTitleStyle:         DefaultWindowTitleStyle,
 			WindowTitleAlign:         DefaultWindowTitleAlign,
 			PreferredShell:           "",
-			ClickToType:              ClickToTypeDouble,
+			ClickToType:              ClickToTypeSingle,
 			FocusFollowsMousePause:   FocusFollowsMousePauseOff,
 			KittyPlaceholders:        KittyPlaceholdersAuto,
 			ImageSymbols:             ImageSymbolsAuto,

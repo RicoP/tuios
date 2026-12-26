@@ -76,7 +76,7 @@ func TestDockEventAliasesMatchTheValidatedSet(t *testing.T) {
 // are the centre block and are measured against the room the two ends leave, so
 // honouring the position would reserve width on one side and draw on another.
 func TestDockFixedSideComponentsDrawWhereTheyBelong(t *testing.T) {
-	left := []string{"mode", "windows", "session-controls"}
+	left := []string{"mode", "windows", "buttons"}
 	center := []string{}
 	right := []string{}
 	plan := buildDockPlan(&config.UserConfig{Dock: config.DockConfig{
@@ -89,10 +89,10 @@ func TestDockFixedSideComponentsDrawWhereTheyBelong(t *testing.T) {
 	if !slices.Equal(plan.Center, []string{"windows"}) {
 		t.Errorf("plan.Center = %v, want the minimized entries", plan.Center)
 	}
-	if !slices.Equal(plan.Right, []string{"session-controls"}) {
-		t.Errorf("plan.Right = %v, want the session controls", plan.Right)
+	if !slices.Equal(plan.Right, []string{"buttons"}) {
+		t.Errorf("plan.Right = %v, want the buttons", plan.Right)
 	}
-	if !plan.Has("windows") || !plan.Has("session-controls") {
+	if !plan.Has("windows") || !plan.Has("buttons") {
 		t.Error("a misplaced component was dropped instead of being moved")
 	}
 

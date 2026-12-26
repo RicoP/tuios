@@ -275,7 +275,7 @@
       "path": "appearance.dockbar_position",
       "type": "string",
       "description": "Edge the dock sits on, or hidden",
-      "default": "top",
+      "default": "bottom",
       "accepted": [
         "bottom",
         "top",
@@ -567,7 +567,7 @@
       "path": "appearance.show_clock",
       "type": "bool",
       "description": "Show the clock overlay",
-      "default": "false"
+      "default": "true"
     },
     {
       "path": "appearance.show_cpu",
@@ -754,7 +754,7 @@
       "path": "appearance.window_button_position",
       "type": "string",
       "description": "Which end of the title bar the window controls sit on",
-      "default": "left",
+      "default": "right",
       "accepted": [
         "right",
         "left"
@@ -889,7 +889,7 @@
       "path": "dock.left",
       "type": "list",
       "description": "The built-in cells on the left end of the dock, in order. An empty list draws nothing there.",
-      "default": "[\"mode\", \"workspaces\", \"trail\", \"tape\"]",
+      "default": "[\"session-controls\", \"tape\"]",
       "items": [
         "awake",
         "buttons",
@@ -915,7 +915,7 @@
       "path": "dock.right",
       "type": "list",
       "description": "The built-in cells on the right end of the dock, in order. An empty list draws nothing there.",
-      "default": "[\"transfers\", \"notifications\", \"copy-help\", \"awake\", \"cpu\", \"ram\", \"clock\", \"session-controls\"]",
+      "default": "[\"transfers\", \"notifications\", \"copy-help\", \"workspaces\", \"clock\"]",
       "items": [
         "awake",
         "buttons",

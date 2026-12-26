@@ -20,6 +20,7 @@ func dockCrowdedOS(t testing.TB, width, workspaces, minimized int) *OS {
 		Width:            width,
 		Height:           30,
 		FocusedWindow:    -1,
+		UserConfig:       startLeftDock(),
 	}
 	m.Settings.DockPillCaps = false
 	names := []string{"editor", "server", "logs", "notes", "build", "review"}
@@ -75,12 +76,12 @@ func TestDockKeepsTheEntryTheMetersWereCrowdingOut(t *testing.T) {
 	}
 
 	y := m.GetDockbarContentYPosition()
-	if len(m.dockItemHits) != 1 {
-		t.Fatalf("the renderer recorded %d entry rectangles, want 1", len(m.dockItemHits))
+	if len(m.dockItemHits) != 2 {
+		t.Fatalf("the renderer recorded %d entry rectangles, want the open window and the minimized one", len(m.dockItemHits))
 	}
-	h := m.dockItemHits[0]
+	h := m.dockItemHits[1]
 
-	x0, x1 := dockEntryColumns(t, m, " 1:min0 ")
+	x0, x1 := dockEntryColumns(t, m, " min0 ")
 	if h.X0 != x0 || h.X1 != x1 {
 		t.Errorf("the entry is drawn over columns %d..%d but its rectangle is %d..%d", x0, x1-1, h.X0, h.X1-1)
 	}
@@ -118,7 +119,10 @@ func TestDockDropsTheMetersBeforeTheEntries(t *testing.T) {
 			}
 			y := m.GetDockbarContentYPosition()
 			for _, it := range layout.VisibleItems {
-				name := m.Windows[it.WindowIndex].CustomName
+				name := strings.TrimSpace(it.Label)
+				if strings.Count(row, name) != 1 {
+					continue // two names cut to the same letters
+				}
 				x0, x1 := dockEntryColumns(t, m, name)
 				for _, x := range []int{x0, x1 - 1} {
 					if got := m.DockItemAt(x, y); got != it.WindowIndex {
@@ -137,11 +141,11 @@ func TestDockDropsTheMetersBeforeTheEntries(t *testing.T) {
 // the bar genuinely cannot hold every entry, the marker standing for the rest
 // has a rectangle of its own, over the cells it was drawn on.
 func TestDockOverflowMarkerIsClickableWhereItIsDrawn(t *testing.T) {
-	m := dockCrowdedOS(t, 80, 6, 8)
+	m := dockCrowdedOS(t, 80, 6, 12)
 	layout := m.CalculateDockLayout()
 	row := dockRow(t, m)
 	if layout.TruncatedCount == 0 {
-		t.Fatalf("eight entries on an 80-column dock all fitted; the test no longer crowds it:\n%s", row)
+		t.Fatalf("thirteen entries on an 80-column dock all fitted; the test no longer crowds it:\n%s", row)
 	}
 
 	x0, x1 := dockEntryColumns(t, m, "...")
@@ -195,11 +199,14 @@ func TestDockShortensNamesTogetherBeforeDroppingAnEntry(t *testing.T) {
 	if layout.TruncatedCount != 0 {
 		t.Fatalf("%d entries dropped while their names still had cells to give", layout.TruncatedCount)
 	}
-	if len(layout.VisibleItems) != 3 {
-		t.Fatalf("%d entries on the dock, want 3", len(layout.VisibleItems))
+	if len(layout.VisibleItems) != 4 {
+		t.Fatalf("%d entries on the dock, want 4", len(layout.VisibleItems))
 	}
 	for _, it := range layout.VisibleItems {
-		full := dockItemLabel(it.Number, m.Windows[it.WindowIndex].CustomName)
+		if !m.Windows[it.WindowIndex].Minimized {
+			continue
+		}
+		full := dockItemLabelWith(it.Name, "")
 		if it.Label == full || !strings.Contains(it.Label, "…") {
 			t.Errorf("entry %q did not shorten to fit (full name %q)", it.Label, full)
 		}

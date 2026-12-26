@@ -16,6 +16,7 @@ func dockTabTestOS(t testing.TB, current int, workspaces ...int) *OS {
 		wins = append(wins, w)
 	}
 	m := newTestOS(wins[0])
+	m.UserConfig = startLeftDock()
 	m.Windows = wins
 	m.Width, m.Height = 160, 40
 	m.CurrentWorkspace = current

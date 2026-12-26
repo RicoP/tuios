@@ -7,8 +7,6 @@ import (
 	"testing"
 
 	"github.com/charmbracelet/x/ansi"
-
-	"github.com/Gaurav-Gosain/tuios/internal/config"
 )
 
 // TestAMessageMovesNothingInTheDock: the workspace strip, the clock and each
@@ -24,7 +22,7 @@ func TestAMessageMovesNothingInTheDock(t *testing.T) {
 					for _, width := range []int{60, 72, 80, 100, 120} {
 						name := fmt.Sprintf("clock %v, %d panes, %d workspaces, %s, %d", clock, minimized, workspaces, position, width)
 						m := dockCrowdedOS(t, width, workspaces, minimized)
-						m.UserConfig = config.DefaultConfig()
+						m.UserConfig = startLeftDock()
 						m.Settings.DockbarPosition = position
 						if clock {
 							m.UserConfig.Dock.Center = &[]string{"clock", "windows"}

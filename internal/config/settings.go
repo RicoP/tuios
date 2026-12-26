@@ -623,7 +623,7 @@ type Settings struct {
 	// Deprecated: Use ShowClock instead. HideClock takes precedence when true.
 	HideClock bool `opt:"appearance.hide_clock"`
 
-	// ShowClock controls whether the clock overlay is shown (default: hidden).
+	// ShowClock controls whether the clock overlay is shown (default: shown).
 	// Set via --show-clock flag or appearance.show_clock config
 	ShowClock bool `opt:"appearance.show_clock"`
 
@@ -1201,7 +1201,7 @@ func DefaultSettings() Settings {
 		BorderGradientAngle:         DefaultBorderGradientAngle,
 		HideWindowButtons:           false,
 		WindowButtonStyle:           WindowButtonStyleDots,
-		WindowButtonPosition:        WindowButtonPositionLeft,
+		WindowButtonPosition:        WindowButtonPositionRight,
 		ScrollbarStyle:              ScrollbarStyleTrack,
 		ScrollbarThumb:              "",
 		ScrollbarTrack:              "",
@@ -1229,7 +1229,7 @@ func DefaultSettings() Settings {
 		WindowTitleFormat:           "",
 		HostTitle:                   "",
 		HideClock:                   false,
-		ShowClock:                   false,
+		ShowClock:                   true,
 		ShowCPU:                     false,
 		ShowRAM:                     false,
 		ScrollbackLines:             DefaultScrollbackLines,
@@ -1239,7 +1239,7 @@ func DefaultSettings() Settings {
 		FocusFollowsMouse:           false,
 		PastePreview:                true,
 		AltDrag:                     true,
-		ClickToType:                 ClickToTypeDouble,
+		ClickToType:                 ClickToTypeSingle,
 		NewWindowInheritCwd:         true,
 		KittyPlaceholders:           KittyPlaceholdersAuto,
 		ImageSymbols:                ImageSymbolsAuto,

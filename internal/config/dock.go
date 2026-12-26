@@ -89,11 +89,10 @@ func IsDockBuiltin(name string) bool {
 }
 
 var dockFixedSides = map[string]string{
-	DockComponentWindows:         "center",
-	DockComponentNotifications:   "right",
-	DockComponentCopyHelp:        "right",
-	DockComponentSessionControls: "right",
-	DockComponentButtons:         "right",
+	DockComponentWindows:       "center",
+	DockComponentNotifications: "right",
+	DockComponentCopyHelp:      "right",
+	DockComponentButtons:       "right",
 }
 
 // DockFixedSide is the side a component is always drawn on, or "" when it goes
@@ -101,14 +100,12 @@ var dockFixedSides = map[string]string{
 func DockFixedSide(name string) string { return dockFixedSides[name] }
 
 var (
-	defaultDockLeft   = []string{DockComponentMode, DockComponentWorkspaces, DockComponentTrail, DockComponentTape}
+	defaultDockLeft   = []string{DockComponentSessionControls, DockComponentTape}
 	defaultDockCenter = []string{DockComponentWindows}
 	defaultDockRight  = []string{
 		DockComponentTransfers,
 		DockComponentNotifications, DockComponentCopyHelp,
-		DockComponentAwake,
-		DockComponentCPU, DockComponentRAM, DockComponentClock,
-		DockComponentSessionControls,
+		DockComponentWorkspaces, DockComponentClock,
 	}
 )
 

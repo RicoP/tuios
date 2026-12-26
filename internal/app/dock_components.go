@@ -1,6 +1,7 @@
 package app
 
 import (
+	"slices"
 	"strings"
 	"time"
 
@@ -381,7 +382,40 @@ func (m *OS) DockComponents() []DockComponentInfo {
 	return out
 }
 
-func (m *OS) renderDockRightCells(room int, meterStyle lipgloss.Style) (string, []dockCustomHit, []dockCustomHit) {
+// dockStripHits is where a workspace strip drawn on the right can be clicked,
+// relative to the block it was drawn in.
+type dockStripHits struct {
+	tabs   []dockWorkspaceHit
+	arrows []dockWorkspaceArrowHit
+}
+
+func (h *dockStripHits) shift(dx int) {
+	for i := range h.tabs {
+		h.tabs[i].X0 += dx
+		h.tabs[i].X1 += dx
+	}
+	for i := range h.arrows {
+		h.arrows[i].X0 += dx
+		h.arrows[i].X1 += dx
+	}
+}
+
+// dockPinned reports whether a right-hand component stays on the bar while a
+// notification or a key legend takes the rest of that side.
+func dockPinned(name string) bool {
+	return name == config.DockComponentButtons || name == config.DockComponentWorkspaces || name == config.DockComponentClock
+}
+
+func (m *OS) renderDockPinnedCells(room int, meterStyle lipgloss.Style) (string, []dockCustomHit, []dockCustomHit, dockStripHits) {
+	if room <= 0 {
+		return "", nil, nil, dockStripHits{}
+	}
+	return m.renderDockRightCells(room, meterStyle, dockPinned)
+}
+
+// renderDockRightCells draws the right-hand components. only, when not nil,
+// limits them to the ones it accepts.
+func (m *OS) renderDockRightCells(room int, meterStyle lipgloss.Style, only func(string) bool) (string, []dockCustomHit, []dockCustomHit, dockStripHits) {
 	type segment struct {
 		text    string
 		width   int
@@ -390,18 +424,35 @@ func (m *OS) renderDockRightCells(room int, meterStyle lipgloss.Style) (string, 
 		hit     bool
 		meters  bool
 		buttons bool
+		strip   dockStripHits
 	}
 
 	meters, meterNames := m.dockMeterParts(), m.dockMeterNames()
 	var segs []segment
-	if m.upgradeOfferDot() {
+	if m.upgradeOfferDot() && only == nil {
 		dot := m.dockUpgradeDot()
 		segs = append(segs, segment{text: dot, width: dockUpgradeDotWidth, name: DockUpgradeDot, hit: true})
 	}
 	placedMeters := false
 	fit := dockButtonsFit{shown: len(m.dockButtonRow())}
 	for _, name := range m.dockPlan.Right {
+		if only != nil && !only(name) {
+			continue
+		}
 		switch name {
+		case config.DockComponentWorkspaces:
+			strip := m.planDockWorkspaceStrip(max(room, 0), m.GetRenderWidth())
+			base, arrows := len(m.dockWorkspaceHits), len(m.dockWorkspaceArrowHits)
+			text := m.renderDockWorkspaceStrip(strip, 0)
+			hits := dockStripHits{
+				tabs:   slices.Clone(m.dockWorkspaceHits[base:]),
+				arrows: slices.Clone(m.dockWorkspaceArrowHits[arrows:]),
+			}
+			m.dockWorkspaceHits = m.dockWorkspaceHits[:base]
+			m.dockWorkspaceArrowHits = m.dockWorkspaceArrowHits[:arrows]
+			if text != "" {
+				segs = append(segs, segment{text: text, width: lipgloss.Width(text), name: name, strip: hits})
+			}
 		case config.DockComponentButtons:
 			segs = append(segs, segment{buttons: true, name: name})
 		case config.DockComponentCPU, config.DockComponentRAM:
@@ -431,6 +482,7 @@ func (m *OS) renderDockRightCells(room int, meterStyle lipgloss.Style) (string, 
 	for {
 		var b strings.Builder
 		var hits, helpHits []dockCustomHit
+		var strip dockStripHits
 		x := 0
 		for _, seg := range segs {
 			text, width := seg.text, seg.width
@@ -459,11 +511,15 @@ func (m *OS) renderDockRightCells(room int, meterStyle lipgloss.Style) (string, 
 			if seg.name != "" && width > 0 {
 				helpHits = append(helpHits, dockCustomHit{X0: x, X1: x + width, Name: seg.name})
 			}
+			seg.strip.tabs, seg.strip.arrows = slices.Clone(seg.strip.tabs), slices.Clone(seg.strip.arrows)
+			seg.strip.shift(x)
+			strip.tabs = append(strip.tabs, seg.strip.tabs...)
+			strip.arrows = append(strip.arrows, seg.strip.arrows...)
 			b.WriteString(text)
 			x += width
 		}
 		if x <= room {
-			return b.String(), hits, helpHits
+			return b.String(), hits, helpHits, strip
 		}
 
 		if i := lastSegmentMatching(len(segs), func(i int) bool { return segs[i].custom }); i >= 0 {
@@ -493,7 +549,7 @@ func (m *OS) renderDockRightCells(room int, meterStyle lipgloss.Style) (string, 
 			}
 			continue
 		}
-		return b.String(), hits, helpHits
+		return b.String(), hits, helpHits, strip
 	}
 }
 

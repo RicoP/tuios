@@ -18,6 +18,7 @@ func pillOS(t *testing.T, w int, names map[int]string, workspaces ...int) *OS {
 	t.Cleanup(func() { config.Global.DockWorkspaceTabs, config.Global.UseASCIIOnly = prevTabs, prevASCII })
 
 	m := newNarrowOS(t, w, 30)
+	m.UserConfig = startLeftDock()
 	m.NumWorkspaces = 9
 	m.CurrentWorkspace = workspaces[0]
 	m.Windows = make([]*terminal.Window, 0, len(workspaces))

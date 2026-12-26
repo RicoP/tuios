@@ -97,6 +97,7 @@ func TestFrameCorpus(t *testing.T) {
 				t.Skip("the help lists this system's key names, and the golden holds the Linux ones")
 			}
 			m := sc.build(t)
+			m.Settings.ShowClock = false // the time of day is not the same in two runs
 			m.UseScreen(io.Discard, []string{"TERM=xterm-256color"}, colorprofile.TrueColor, termio.Output{Raw: true})
 			t.Cleanup(m.CloseScreen)
 			got := dumpFrame(composeCells(t, m))

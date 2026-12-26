@@ -1,6 +1,7 @@
 package app
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -84,4 +85,11 @@ func (m *OS) dockSessionCell(a DockSessionAction, pal *chromekit.Palette) dockSe
 	}
 
 	return dockSessionCell{Text: sgrRun(st, body, "", 0, ""), Width: lipgloss.Width(body), Action: a}
+}
+
+// dockSessionControlsLeft reports whether the session controls are listed on
+// the left, where a start menu would be.
+func (m *OS) dockSessionControlsLeft() bool {
+	m.ensureDockPlan()
+	return slices.Contains(m.dockPlan.Left, config.DockComponentSessionControls)
 }

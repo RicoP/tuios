@@ -24,7 +24,7 @@ func TestDockOverflowMarkerOpensTheListOfWhatItHides(t *testing.T) {
 	o.Width, o.Height = 80, 30
 	o.EffectiveWidth, o.EffectiveHeight = 80, 30
 	o.CurrentWorkspace, o.FocusedWindow = 1, -1
-	for i := range 8 {
+	for i := range 16 {
 		o.Windows = append(o.Windows, &terminal.Window{
 			ID: fmt.Sprintf("m%d", i), CustomName: fmt.Sprintf("min%d", i),
 			Workspace: 1, Minimized: true,
@@ -41,7 +41,7 @@ func TestDockOverflowMarkerOpensTheListOfWhatItHides(t *testing.T) {
 		}
 	}
 	if x < 0 {
-		t.Fatal("eight minimized panes on an 80-column dock drew no overflow marker")
+		t.Fatal("sixteen minimized panes on an 80-column dock drew no overflow marker")
 	}
 
 	o, cmd := handleMouseClick(clickAt(x, y), o)

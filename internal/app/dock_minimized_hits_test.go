@@ -68,7 +68,7 @@ func TestDockMinimizedEntriesAreClickableWhereTheyAreDrawn(t *testing.T) {
 				})
 
 				m := dockMinimizedOS(t)
-				x0, x1 := dockEntryColumns(t, m, "1:alpha")
+				x0, x1 := dockEntryColumns(t, m, " alpha ")
 				y := m.GetDockbarContentYPosition()
 
 				for x := x0; x < x1; x++ {
@@ -90,7 +90,7 @@ func TestDockMinimizedEntriesAreClickableWhereTheyAreDrawn(t *testing.T) {
 					t.Errorf("the row off the dock routed to window %d", got)
 				}
 
-				bx0, bx1 := dockEntryColumns(t, m, "2:bravo")
+				bx0, bx1 := dockEntryColumns(t, m, " bravo ")
 				for x := bx0; x < bx1; x++ {
 					if got := m.DockItemAt(x, y); got != 1 {
 						t.Errorf("column %d of the bravo entry routed to window %d, want 1", x, got)

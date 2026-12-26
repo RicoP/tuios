@@ -16,6 +16,7 @@ func dockSessionOS(t testing.TB, width int, daemon bool) *OS {
 	t.Helper()
 	a := newTestWindow(t, "alpha", 60, 20)
 	m := newTestOS(a)
+	m.UserConfig = startLeftDock()
 	m.Windows = []*terminal.Window{a}
 	a.Workspace = 1
 	m.Width, m.Height = width, 40

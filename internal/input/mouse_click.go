@@ -220,14 +220,9 @@ func handleMouseClick(msg tea.MouseClickMsg, o *app.OS) (*app.OS, tea.Cmd) {
 			o.OpenAggregateView()
 			return o, nil
 		}
-		if o.HasMinimizedWindows() {
-			dockIndex := o.DockItemAt(X, Y)
-			if dockIndex != -1 {
-				o.RestoreWindow(dockIndex)
-				if o.AutoTiling {
-					o.TileAllWindows()
-				}
-			}
+		if dockIndex := o.DockItemAt(X, Y); dockIndex != -1 {
+			o.ActivateTaskListWindow(dockIndex)
+			o.SyncStateToDaemon()
 		}
 		return o, nil
 	}

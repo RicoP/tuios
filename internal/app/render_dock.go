@@ -395,6 +395,8 @@ func (m *OS) renderDockString() (string, int) {
 			switch {
 			case isHighlighted:
 				bgColor, emphasis = pal.Success, true
+			case window.Minimized:
+				fgColor = theme.Readable(pal.FgMute, bgColor)
 			case windowIndex == m.FocusedWindow:
 				bgColor, emphasis = pal.Accent, true
 			}
@@ -446,6 +448,13 @@ func (m *OS) renderDockString() (string, int) {
 
 	var leftB strings.Builder
 	leftX := 0
+	sessionStrip, sessionCells := m.buildDockSessionStrip()
+	stripW := lipgloss.Width(sessionStrip)
+	stripLeft := m.dockSessionControlsLeft()
+	if stripLeft {
+		leftB.WriteString(sessionStrip)
+		leftX = stripW
+	}
 	chip := m.spotlightChip()
 	chipW := lipgloss.Width(chip)
 	m.recordSpotlightChip(0, 0, dockY)
@@ -496,13 +505,18 @@ func (m *OS) renderDockString() (string, int) {
 			trailW = w
 		}
 	}
+	if !m.dockPlan.Has(config.DockComponentTrail) && styledTrailText != "" {
+		leftB.WriteString(styledTrailText)
+		leftX += lipgloss.Width(styledTrailText)
+	}
 	leftInfo := leftB.String()
 
 	renderWidth := m.GetRenderWidth()
 
-	sessionStrip, sessionCells := m.buildDockSessionStrip()
-	stripW := lipgloss.Width(sessionStrip)
-	barWidth := max(renderWidth-stripW, 0)
+	barWidth := renderWidth
+	if !stripLeft {
+		barWidth = max(renderWidth-stripW, 0)
+	}
 
 	actualLeftWidth := lipgloss.Width(leftInfo)
 	centerWidth := lipgloss.Width(dockItemsStr.String())
@@ -510,9 +524,6 @@ func (m *OS) renderDockString() (string, int) {
 	centerX := actualLeftWidth
 	if anchored {
 		centerX = max(actualLeftWidth, min((renderWidth-centerWidth)/2, barWidth-centerWidth-layout.CenterRightReserve))
-	}
-	if centerWidth > 0 && !anchored {
-		centerX += max(barWidth-actualLeftWidth-centerWidth-min(layout.RightWidth, max(barWidth-centerX-centerWidth, 0)), 0) / 2
 	}
 	rightRoom := max(barWidth-centerX-centerWidth, 0)
 	rightWidth := min(layout.RightWidth, rightRoom)
@@ -531,10 +542,19 @@ func (m *OS) renderDockString() (string, int) {
 	}
 
 	var rightCustom, rightHelp []dockCustomHit
+	var rightStrip dockStripHits
 
 	var buttons string
-	if hasNotif && m.dockPlan.Has(config.DockComponentButtons) {
-		buttons, rightCustom = m.dockButtonsBeside(rightRoom - dockNotifMinWidth)
+	var pinnedHelp []dockCustomHit
+	var pinnedStrip dockStripHits
+	if hasNotif {
+		// The pinned cells give way only where covering the whole task list
+		// would still leave the message too little to read.
+		pinnedRoom := barWidth - actualLeftWidth - min(notif.Width, dockNotifCoverWidth)
+		buttons, rightCustom, pinnedHelp, pinnedStrip = m.renderDockPinnedCells(pinnedRoom, sysInfoStyle)
+		if lipgloss.Width(buttons) > pinnedRoom {
+			buttons, rightCustom, pinnedHelp, pinnedStrip = "", nil, nil, dockStripHits{}
+		}
 	}
 	if hasNotif {
 		fixed := 0
@@ -547,7 +567,7 @@ func (m *OS) renderDockString() (string, int) {
 			want = min(want+2+c.X1-c.X0, notif.Width+1)
 		}
 		cover := func(x int) {
-			if room < want && x >= fixed && x < centerShown {
+			if room < min(want, dockNotifCoverWidth) && x >= fixed && x < centerShown {
 				room += centerShown - x
 				centerShown = x
 				if x == 0 {
@@ -601,13 +621,20 @@ func (m *OS) renderDockString() (string, int) {
 				rightCustom[i].X0 += notif.Width
 				rightCustom[i].X1 += notif.Width
 			}
+			for i := range pinnedHelp {
+				pinnedHelp[i].X0 += notif.Width
+				pinnedHelp[i].X1 += notif.Width
+			}
+			rightHelp = pinnedHelp
+			pinnedStrip.shift(notif.Width)
+			rightStrip = pinnedStrip
 			rightInfo += buttons
 			rightWidth += lipgloss.Width(buttons)
 		}
 	case len(legend) > 0:
 		rightInfo = renderModeLegend(legend, rightWidth, pal)
 	default:
-		rightInfo, rightCustom, rightHelp = m.renderDockRightCells(rightWidth, sysInfoStyle)
+		rightInfo, rightCustom, rightHelp, rightStrip = m.renderDockRightCells(rightWidth, sysInfoStyle, nil)
 	}
 	if w := lipgloss.Width(rightInfo); w > rightWidth {
 		rightInfo = cellstr.Cut(rightInfo, rightWidth, "")
@@ -656,6 +683,9 @@ func (m *OS) renderDockString() (string, int) {
 		})
 	}
 	rightBlockX := notifX0 + rightWidth - lipgloss.Width(rightInfo)
+	rightStrip.shift(rightBlockX)
+	m.dockWorkspaceHits = append(m.dockWorkspaceHits, rightStrip.tabs...)
+	m.dockWorkspaceArrowHits = append(m.dockWorkspaceArrowHits, rightStrip.arrows...)
 	for _, h := range rightCustom {
 		m.dockCustomHits = append(m.dockCustomHits, dockCustomHit{
 			X0: rightBlockX + h.X0, X1: rightBlockX + h.X1, Y: itemY, Name: h.Name, Button: h.Button,
@@ -684,14 +714,19 @@ func (m *OS) renderDockString() (string, int) {
 
 	m.dockSessionHits = m.dockSessionHits[:0]
 	sessionX := barWidth + 1
+	if stripLeft {
+		sessionX = 1
+	}
 	for _, c := range sessionCells {
 		m.dockSessionHits = append(m.dockSessionHits, dockSessionHit{
 			X0: sessionX, X1: sessionX + c.Width, Y: itemY, Action: c.Action,
 		})
 		sessionX += c.Width
 	}
-	dockBar += sessionStrip
-	barW += stripW
+	if !stripLeft {
+		dockBar += sessionStrip
+		barW += stripW
+	}
 
 	sepChar, ruleColor := m.Settings.GetWindowSeparatorChar(), m.railRule()
 	if m.cachedSeparatorWidth != renderWidth || m.cachedSeparatorChar != sepChar || m.cachedSeparatorColor != ruleColor {

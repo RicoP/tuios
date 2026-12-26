@@ -35,7 +35,7 @@ border_style = "rounded"
 	if got := cfg.Appearance.WindowButtonStyle; got != config.WindowButtonStyleDots {
 		t.Errorf("window_button_style = %q, want %q from the defaults", got, config.WindowButtonStyleDots)
 	}
-	if got := cfg.Appearance.WindowButtonPosition; got != config.WindowButtonPositionLeft {
-		t.Errorf("window_button_position = %q, want %q from the defaults", got, config.WindowButtonPositionLeft)
+	if got := cfg.Appearance.WindowButtonPosition; got != config.WindowButtonPositionRight {
+		t.Errorf("window_button_position = %q, want %q from the defaults", got, config.WindowButtonPositionRight)
 	}
 }

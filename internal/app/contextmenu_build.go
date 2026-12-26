@@ -218,6 +218,9 @@ func (m *OS) paneMenu(windowIndex int) (string, []ContextMenuItem) {
 }
 
 func (m *OS) dockItemMenu(windowIndex int) (string, []ContextMenuItem) {
+	if windowIndex >= 0 && windowIndex < len(m.Windows) && !m.Windows[windowIndex].Minimized {
+		return m.paneMenu(windowIndex)
+	}
 	return contextMenuWindowName(m, windowIndex, "Window"), m.dockItemRows(m.minimizedPosition(windowIndex))
 }
 

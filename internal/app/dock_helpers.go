@@ -3,6 +3,7 @@ package app
 import (
 	"fmt"
 	"image/color"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -525,8 +526,10 @@ func (m *OS) CalculateDockLayout() DockLayout {
 	if layout.CustomCenter > 0 && m.dockPlan.Has(config.DockComponentNotifications) {
 		stripRoom = max(stripRoom-layout.CustomCenter-dockNotifMinWidth, min(stripRoom, barWidth/3))
 	}
-	layout.WorkspaceStrip = m.planDockWorkspaceStrip(max(stripRoom, 0), barWidth)
-	layout.LeftWidth += layout.WorkspaceStrip.Width
+	if slices.Contains(m.dockPlan.Left, config.DockComponentWorkspaces) {
+		layout.WorkspaceStrip = m.planDockWorkspaceStrip(max(stripRoom, 0), barWidth)
+		layout.LeftWidth += layout.WorkspaceStrip.Width
+	}
 
 	allItems := m.getDockItems()
 
@@ -737,6 +740,9 @@ func (m *OS) calculateDockRightWidth() int {
 
 	parts := m.dockMeterParts()
 	custom := m.dockCustomWidth(m.dockPlan.Right) + m.dockButtonsWidth(dockButtonsFit{shown: len(m.dockButtonRow())})
+	if slices.Contains(m.dockPlan.Right, config.DockComponentWorkspaces) {
+		custom += m.planDockWorkspaceStrip(max(m.GetRenderWidth()/2, 0), m.GetRenderWidth()).Width
+	}
 	if m.upgradeOfferDot() {
 		custom += dockUpgradeDotWidth
 	}
@@ -780,24 +786,21 @@ func (m *OS) dockNotificationBlock(barWidth, room int) (notifBlock, bool) {
 
 const dockSysInfoMargin = 2
 
-const dockItemMinNameCells = 6
+const dockItemMinNameCells = 3
 
-func dockItemLabel(number int, name string) string {
-	return dockItemLabelWith(number, name, "")
-}
+// dockNotifCoverWidth is the room a message claims before it leaves the task
+// list alone: enough for a few words and the hint for the rest.
+const dockNotifCoverWidth = 24
 
-func dockItemLabelWith(number int, name, status string) string {
+func dockItemLabelWith(name, status string) string {
 	if status != "" {
 		status += " "
 	}
-	if name = printableTitle(name); name != "" {
-		return fmt.Sprintf(" %d:%s %s", number, name, status)
-	}
-	return fmt.Sprintf(" %d %s", number, status)
+	return " " + printableTitle(name) + " " + status
 }
 
 func (item DockItem) labelAt(name string) string {
-	return dockItemLabelWith(item.Number, name, item.Status)
+	return dockItemLabelWith(name, item.Status)
 }
 
 func (m *OS) getDockItems() []DockItem {
@@ -805,7 +808,7 @@ func (m *OS) getDockItems() []DockItem {
 	if !m.dockPlan.Has(config.DockComponentWindows) {
 		return nil
 	}
-	dockWindows := m.MinimizedInOrder()
+	dockWindows := m.TaskListWindows()
 
 	items := make([]DockItem, 0, len(dockWindows))
 	itemNumber := 1
@@ -818,7 +821,8 @@ func (m *OS) getDockItems() []DockItem {
 				status, state = strings.TrimSpace(taskStatusMark(r)+" "+words), r.State
 			}
 		}
-		labelText := dockItemLabelWith(itemNumber, window.CustomName, status)
+		name := m.taskListName(window)
+		labelText := dockItemLabelWith(name, status)
 
 		itemWidth := lipgloss.Width(m.Settings.GetDockPillLeftChar()) +
 			lipgloss.Width(labelText) +
@@ -829,7 +833,7 @@ func (m *OS) getDockItems() []DockItem {
 			Label:       labelText,
 			Width:       itemWidth,
 			Number:      itemNumber,
-			Name:        printableTitle(window.CustomName),
+			Name:        name,
 			Status:      status,
 			State:       state,
 		})

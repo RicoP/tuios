@@ -171,7 +171,7 @@ var (
 // ApplyAppearanceConfig all have to agree on them. v0.8.0 moved all three: the
 // dock and the title were at the bottom and the rail on the left before it.
 const (
-	DefaultDockbarPosition     = "top"
+	DefaultDockbarPosition     = "bottom"
 	DefaultSidebarPosition     = "right"
 	DefaultWindowTitlePosition = "top"
 	DefaultDockPrefixIndicator = "pill"

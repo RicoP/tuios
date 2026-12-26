@@ -475,9 +475,10 @@ func (m *OS) helpDockCellComponent(name, parent string, rect image.Rectangle) he
 		c.cli = []string{"tuios select-workspace 2", "tuios set-workspace-name 2 work",
 			"tuios set-config appearance.dock_workspace_tabs true"}
 	case name == config.DockComponentWindows:
-		c.title = "Minimized panes"
-		c.purpose = "One entry per minimized pane. Clicking an entry restores that pane. The " +
-			"overflow marker opens the list of entries the dock had no room for."
+		c.title = "Windows"
+		c.purpose = "One entry per window of this workspace. Clicking an entry raises or " +
+			"restores that window, and clicking the focused one minimizes it. The overflow " +
+			"marker opens the list of entries the dock had no room for."
 		for i, hit := range m.dockItemHits {
 			if hit.WindowIndex >= 0 && hit.WindowIndex < len(m.Windows) && m.Windows[hit.WindowIndex] != nil {
 				c.rows = append(c.rows, helpKey{press: strconv.Itoa(i + 1), desc: m.Windows[hit.WindowIndex].Title()})

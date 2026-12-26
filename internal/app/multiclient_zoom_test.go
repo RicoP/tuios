@@ -100,8 +100,12 @@ func paneFrame(m *OS) string {
 	if v := m.computeSessionView(); v.on {
 		left, width = v.clip.Min.X, v.clip.Dx()
 	}
+	// The pane rows only: the dock names every window, hidden ones included.
+	rows := strings.Split(frame(m), "\n")
+	top := min(m.GetTopMargin(), len(rows))
+	rows = rows[top:max(top, len(rows)-m.GetBottomMargin())]
 	var b strings.Builder
-	for row := range strings.SplitSeq(frame(m), "\n") {
+	for _, row := range rows {
 		r := []rune(row)
 		if len(r) <= left {
 			b.WriteString("\n")
