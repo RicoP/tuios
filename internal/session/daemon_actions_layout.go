@@ -12,7 +12,6 @@ import (
 var layoutTapeActions = map[string]string{
 	"RotateSplit":         "rotate_split",
 	"EqualizeSplits":      "equalize_splits",
-	"ToggleTiling":        "toggle_tiling",
 	"AddMaster":           "add_master",
 	"RemoveMaster":        "remove_master",
 	"SwapWithMaster":      "swap_with_master",
@@ -21,10 +20,6 @@ var layoutTapeActions = map[string]string{
 
 func layoutActionOp(name string) (op, mode string, ok bool) {
 	switch name {
-	case "toggle_tiling":
-		return "tiling", "", true
-	case "cycle_layout":
-		return "next", "", true
 	case "rotate_split":
 		return "rotate", "", true
 	case "equalize_splits":
@@ -53,14 +48,6 @@ func layoutActionOp(name string) (op, mode string, ok bool) {
 		return "scroll.left", "", true
 	case "scroll_focus_right":
 		return "scroll.right", "", true
-	case "layout_bsp":
-		return "mode", ArrangeModeBSP, true
-	case "layout_master_stack":
-		return "mode", ArrangeModeMaster, true
-	case "layout_scrolling":
-		return "mode", ArrangeModeScroll, true
-	case "layout_off":
-		return "mode", ArrangeModeFloating, true
 	}
 	if side, found := strings.CutPrefix(name, "set_master_position_"); found {
 		for _, p := range config.MasterPositions {

@@ -93,17 +93,6 @@ func clampSplitRatio(ratio float64) float64 {
 	return min(max(ratio, MinSplitRatio), MaxSplitRatio)
 }
 
-// SplitRatioFor is the inverse of splitByRatio: the ratio at which a split of
-// total cells with gap cells between the two sides gives the near side exactly
-// near cells. The ratio aims at the middle of the cell, so the truncation in
-// splitByRatio lands on near rather than one short of it. The result is
-// clamped to the tiler's range, so a near side outside that range comes back
-// at the nearest size the tiler will produce.
-func SplitRatioFor(near, total, gap int) float64 {
-	avail := max(total-gap, 2)
-	return clampSplitRatio((float64(near) + 0.5) / float64(avail))
-}
-
 func gridColumns(n int) int {
 	if n <= 6 {
 		return 2
@@ -148,68 +137,4 @@ func CalculateMasterStackLayout(n int, screenWidth int, usableHeight int, topMar
 		Grid:       true,
 		Gap:        gap,
 	})
-}
-
-// SplitsBetween returns the separator lines that belong in the gaps between
-// adjacent rects.
-//
-// The master-stack tiler keeps no tree to walk, so its dividers are read back
-// from where the panes actually ended up. A line is only ever emitted on a cell
-// no pane occupies, which is the property that keeps it off the first column of
-// the pane beside it.
-func SplitsBetween(rects []Rect, gap int) []SplitLine {
-	if gap <= 0 {
-		return nil
-	}
-
-	free := func(x, y int) bool {
-		for _, r := range rects {
-			if x >= r.X && x < r.X+r.W && y >= r.Y && y < r.Y+r.H {
-				return false
-			}
-		}
-		return true
-	}
-	grow := func(pos, from, to int, vertical bool) (int, int) {
-		at := func(along int) bool {
-			if vertical {
-				return free(pos, along)
-			}
-			return free(along, pos)
-		}
-		for range gap {
-			if !at(from - 1) {
-				break
-			}
-			from--
-		}
-		for range gap {
-			if !at(to + 1) {
-				break
-			}
-			to++
-		}
-		return from, to
-	}
-
-	var splits []SplitLine
-	for _, a := range rects {
-		for _, b := range rects {
-			if b.X == a.X+a.W+gap {
-				if from, to := max(a.Y, b.Y), min(a.Y+a.H, b.Y+b.H)-1; from <= to {
-					x := a.X + a.W
-					f, t := grow(x, from, to, true)
-					splits = append(splits, SplitLine{Vertical: true, Pos: x, From: f, To: t})
-				}
-			}
-			if b.Y == a.Y+a.H+gap {
-				if from, to := max(a.X, b.X), min(a.X+a.W, b.X+b.W)-1; from <= to {
-					y := a.Y + a.H
-					f, t := grow(y, from, to, false)
-					splits = append(splits, SplitLine{Vertical: false, Pos: y, From: f, To: t})
-				}
-			}
-		}
-	}
-	return splits
 }

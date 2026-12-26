@@ -290,28 +290,9 @@ func (m *OS) sidebarSignature() uint64 {
 	}
 	h = fnv.MixU(h, wsFold)
 
-	h = fnv.MixB(h, m.UseScrollingLayout && m.AutoTiling)
+	h = fnv.MixB(h, false)
 	var stripFold uint64
-	if m.UseScrollingLayout && m.AutoTiling {
-		for ws, sl := range m.WorkspaceScrollingLayouts {
-			if sl == nil {
-				continue
-			}
-			e := uint64(1469598103934665603) ^ uint64(ws)
-			e *= prime
-			for _, col := range sl.Columns {
-				for _, id := range col.WindowIDs {
-					if _, ok := m.BSPIDToWindowID[id]; ok {
-						e ^= uint64(id)
-						e *= prime
-					}
-				}
-				e ^= 0x3f
-				e *= prime
-			}
-			stripFold ^= e
-		}
-	}
+
 	h = fnv.MixU(h, stripFold)
 
 	h = fnv.MixS(h, m.SessionName)

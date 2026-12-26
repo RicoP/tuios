@@ -236,7 +236,6 @@ func (m *OS) switchToWorkspaceHeld(workspace, focusTarget int) {
 			m.WorkspaceFocus[m.CurrentWorkspace] = m.FocusedWindow
 		}
 	}
-	m.SaveCurrentLayout()
 
 	if m.IsDaemonSession && m.DaemonClient != nil {
 		m.UnsubscribeWorkspaceWindows(oldWorkspace)
@@ -253,7 +252,7 @@ func (m *OS) switchToWorkspaceHeld(workspace, focusTarget int) {
 	m.CurrentWorkspace = workspace
 	m.clearViewedWorkspaceMarks()
 	layoutModeBefore := m.LayoutModeName()
-	m.RestoreWorkspaceLayout(workspace)
+
 	layoutModeChanged := m.LayoutModeName() != layoutModeBefore
 
 	focusedSet := false
@@ -302,14 +301,7 @@ func (m *OS) switchToWorkspaceHeld(workspace, focusTarget int) {
 		}
 	}
 
-	if m.AutoTiling && (!m.WorkspaceHasCustom[workspace] || m.tiledLayoutStale() || m.borderModeStale(workspace)) {
-		m.LogInfo("Auto-tiling workspace %d (no custom layout)", workspace)
-		m.arriving = true
-		m.TileVisibleWorkspaceWindows()
-		m.arriving = false
-	} else {
-		m.settleBorderMode(workspace)
-	}
+	m.settleBorderMode(workspace)
 
 	for _, w := range m.Windows {
 		if w.Workspace == workspace {
@@ -338,33 +330,7 @@ func (m *OS) switchToWorkspaceHeld(workspace, focusTarget int) {
 }
 
 func (m *OS) settleBorderMode(workspace int) {
-	if !m.AutoTiling || m.UseScrollingLayout {
-		return
-	}
-	if m.UseBSPLayout {
-		if tree := m.WorkspaceTrees[workspace]; tree == nil || tree.IsEmpty() {
-			return
-		}
-	}
-	for _, w := range m.Windows {
-		if w.Workspace != workspace || w.Minimized || w.IsFloating {
-			continue
-		}
-		w.SetTiled(m.panesBorderless())
-	}
-}
-
-func (m *OS) borderModeStale(workspace int) bool {
-	if m.UseScrollingLayout {
-		return false
-	}
-	borderless := m.panesBorderless()
-	for _, w := range m.tilablePanes(workspace) {
-		if w.Tiled != borderless {
-			return true
-		}
-	}
-	return false
+	return
 }
 
 // MoveWindowToWorkspace moves a window to the specified workspace without changing focus.
@@ -400,19 +366,12 @@ func (m *OS) MoveWindowToWorkspace(windowIndex int, workspace int) {
 
 	window.Workspace = workspace
 	window.MarkPositionDirty()
-	m.scrollingMoveWindow(window, oldWorkspace, workspace)
 
 	if windowIndex == m.FocusedWindow {
 		m.LogInfo("Moved focused window, finding next in workspace %d", m.CurrentWorkspace)
 		m.FocusNextVisibleWindowInWorkspace()
 	}
 
-	if m.AutoTiling {
-		m.LogInfo("Auto-tiling workspace %d after window move", m.CurrentWorkspace)
-		m.TileVisibleWorkspaceWindows()
-		m.SaveCurrentLayout()
-		m.WorkspaceHasCustom[m.CurrentWorkspace] = false
-	}
 }
 
 // MoveWindowToWorkspaceAndFollow moves a window to the specified workspace and switches to that workspace.
@@ -448,22 +407,10 @@ func (m *OS) moveWindowToWorkspaceAndFollow(windowIndex int, workspace int) {
 
 	window.Workspace = workspace
 	window.MarkPositionDirty()
-	m.scrollingMoveWindow(window, oldWorkspace, workspace)
-
-	if m.AutoTiling && m.CurrentWorkspace == oldWorkspace {
-		m.TileVisibleWorkspaceWindows()
-		m.SaveCurrentLayout()
-		m.WorkspaceHasCustom[m.CurrentWorkspace] = false
-	}
 
 	m.SwitchToWorkspace(workspace)
 	m.FocusWindow(windowIndex)
 
-	if m.AutoTiling {
-		m.TileVisibleWorkspaceWindows()
-		m.SaveCurrentLayout()
-		m.WorkspaceHasCustom[m.CurrentWorkspace] = false
-	}
 }
 
 // FocusNextVisibleWindowInWorkspace focuses the next visible window in the workspace.
@@ -533,5 +480,5 @@ func (m *OS) GetWorkspaceWindowCount(workspace int) int {
 // zoom camera, the skip for a pane the pointer is dragging, the open animation,
 // and the deferred resize a live drag needs.
 func (m *OS) TileVisibleWorkspaceWindows() {
-	m.TileAllWindows()
+
 }

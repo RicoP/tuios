@@ -45,20 +45,6 @@ func (m *OS) MinimizeWindow(i int) {
 			m.FocusNextVisibleWindow()
 		}
 
-		if m.AutoTiling && !window.IsPopup {
-			if m.UseScrollingLayout {
-				intID := m.GetWindowIntID(window.ID)
-				sl := m.GetOrCreateScrollingLayout()
-				sl.RemoveWindow(intID)
-				sl.EnsureFocusedVisible(m.ScrollingViewWidth())
-				m.ScrollingSetPositions()
-			} else if m.UseBSPLayout {
-				m.RemoveWindowFromBSPTree(window)
-				m.ApplyBSPLayout()
-			} else {
-				m.TileRemainingWindows(i)
-			}
-		}
 		m.notifyDockWindowVisibility(session.EventWindowMinimized)
 	}
 }
@@ -75,23 +61,6 @@ func (m *OS) RestoreWindow(i int) {
 	if i >= 0 && i < len(m.Windows) && m.Windows[i].Minimized {
 		window := m.Windows[i]
 		defer m.notifyDockWindowVisibility(session.EventWindowRestored)
-		m.leaveStack(window)
-
-		if m.AutoTiling {
-			window.Minimized = false
-
-			if m.UseScrollingLayout && !window.IsPopup {
-				intID := m.GetWindowIntID(window.ID)
-				sl := m.GetOrCreateScrollingLayout()
-				if !sl.HasWindow(intID) {
-					sl.AddColumn(intID)
-				}
-			}
-
-			m.FocusWindow(i)
-			m.TileAllWindows()
-			return
-		}
 
 		if window.PreMinimizeWidth <= 0 || window.PreMinimizeHeight <= 0 {
 			window.PreMinimizeX, window.PreMinimizeY, window.PreMinimizeWidth, window.PreMinimizeHeight = m.NewWindowPlacement()
@@ -140,16 +109,14 @@ func (m *OS) toggleZoom() {
 		fw.Zoomed = false
 		if camera {
 			m.zoomRelayout = true
-			m.tileAllWindows()
+
 			m.FlushPTYBuffersAfterResize()
 			m.MarkAllDirty()
 			return
 		}
 		m.settleUnzoomedBorder(fw)
 		if m.animateToRect(fw, fw.PreZoomX, fw.PreZoomY, fw.PreZoomWidth, fw.PreZoomHeight) {
-			if m.AutoTiling {
-				m.TileAllWindows()
-			}
+
 			m.MarkAllDirty()
 			return
 		}
@@ -160,14 +127,12 @@ func (m *OS) toggleZoom() {
 		fw.InvalidateCache()
 		fw.Resize(fw.Width, fw.Height)
 		m.FlushPTYBuffersAfterResize()
-		if m.AutoTiling {
-			m.TileAllWindows()
-		}
+
 		m.MarkAllDirty()
 	} else {
 		retireRetile := m.zoomPane(fw)
 		if retireRetile {
-			m.tileAllWindows()
+
 		}
 		m.FlushPTYBuffersAfterResize()
 		m.MarkAllDirty()
@@ -205,7 +170,7 @@ func (m *OS) applyZoomRect(w *terminal.Window, deferring bool) {
 func (m *OS) applyZoomRectAnimated(w *terminal.Window, deferring, animate bool) {
 	m.CancelSnapAnimation(w)
 	borderChanged := false
-	borderless, settle := m.panesBorderless(), !w.IsFloating
+	borderless, settle := false, !w.IsFloating
 	if m.Settings.ZoomBorderless {
 		borderless, settle = true, true
 	} else if w.IsFloating && w.Tiled {
@@ -240,27 +205,15 @@ func (m *OS) zoomPane(w *terminal.Window) bool {
 
 	if m.zoomUsesLayout(w) {
 		m.zoomRelayout = true
-		if m.UseScrollingLayout {
-			m.ScrollingSetPositions()
-			m.RevealFocusedColumn()
-		}
+
 		return true
 	}
 	m.applyZoomRectAnimated(w, false, true)
 	return retireRetile
 }
 
-func (m *OS) takeZoomRelayout() bool {
-	if !m.zoomRelayout {
-		return false
-	}
-	m.zoomRelayout = false
-	return true
-}
-
 func (m *OS) zoomUsesLayout(w *terminal.Window) bool {
-	return m.zoomSize() < 100 &&
-		m.AutoTiling && w != nil && !w.IsFloating
+	return false
 }
 
 // ZoomFollowsFocus moves the workspace's zoom onto the pane the focus has just
@@ -292,9 +245,7 @@ func (m *OS) ZoomFollowsFocus(i int) bool {
 	if zw == nil || zw == w {
 		return false
 	}
-	if m.UseScrollingLayout && !m.Settings.ScrollZoomFollowsFocus && m.zoomUsesLayout(zw) && !w.IsFloating {
-		return false
-	}
+
 	m.settleSizes(func() {
 		m.requireRealLayout()
 		m.CancelSnapAnimation(w)
@@ -308,16 +259,14 @@ func (m *OS) ZoomFollowsFocus(i int) bool {
 func (m *OS) handOverZoom(from, to *terminal.Window) {
 	if m.zoomUsesLayout(to) {
 		m.zoomPane(to)
-		m.tileAllWindows()
+
 		return
 	}
 
 	boxX, boxY, boxW, boxH := from.X, from.Y, from.Width, from.Height
 
 	from.Zoomed = false
-	if m.AutoTiling && !from.IsFloating {
-		m.tileAllWindows()
-	} else if from.PreZoomWidth > 0 && from.PreZoomHeight > 0 {
+	if from.PreZoomWidth > 0 && from.PreZoomHeight > 0 {
 		from.X, from.Y = from.PreZoomX, from.PreZoomY
 		from.Width, from.Height = from.PreZoomWidth, from.PreZoomHeight
 		from.Resize(from.PreZoomWidth, from.PreZoomHeight)
@@ -395,9 +344,7 @@ func (m *OS) retireOtherZooms(keep *terminal.Window) bool {
 func (m *OS) unzoomPane(w *terminal.Window) bool {
 	w.Zoomed = false
 	m.settleUnzoomedBorder(w)
-	if m.AutoTiling && !w.IsFloating {
-		return true
-	}
+
 	if w.PreZoomWidth <= 0 || w.PreZoomHeight <= 0 {
 		return false
 	}
@@ -492,19 +439,8 @@ func (m *OS) ZoomWindowByID(id string, on bool) error {
 	return nil
 }
 
-func (m *OS) zoomSize() int {
-	if m.Settings.ZoomBorderless || m.FullZoom {
-		return 100
-	}
-	return m.Settings.GetZoomSize()
-}
-
-func (m *OS) zoomPeekColumns() int {
-	return m.Settings.GetZoomPeekColumns()
-}
-
 func (m *OS) settleUnzoomedBorder(w *terminal.Window) {
-	want := !w.IsFloating && m.panesBorderless()
+	want := false
 	if w.Tiled == want {
 		return
 	}

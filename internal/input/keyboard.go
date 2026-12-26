@@ -11,9 +11,7 @@ func selectWindowByIndex(num int, o *app.OS) {
 		if win.Workspace != o.CurrentWorkspace {
 			continue
 		}
-		if o.AutoTiling && win.Minimized {
-			continue
-		}
+
 		count++
 		if count == num {
 			o.FocusWindow(i)

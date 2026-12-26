@@ -645,11 +645,7 @@ func (m *OS) SidebarSetCollapsed(collapsed bool) {
 		m.secondaryCollapsed = collapsed
 		m.sidebarClearPeek()
 		m.tooltipClear()
-		if m.AutoTiling {
-			m.TileAllWindows()
-		} else {
-			m.ClampWindowsToView()
-		}
+		m.ClampWindowsToView()
 		return
 	}
 	if collapsed == m.SidebarCollapsed {
@@ -662,11 +658,7 @@ func (m *OS) SidebarSetCollapsed(collapsed bool) {
 	m.SidebarCollapsed = collapsed
 	m.sidebarClearPeek()
 	m.tooltipClear()
-	if m.AutoTiling {
-		m.TileAllWindows()
-	} else {
-		m.ClampWindowsToView()
-	}
+	m.ClampWindowsToView()
 	m.saveSidebarState()
 	m.MarkAllDirty()
 }

@@ -84,8 +84,6 @@ func tiledKeystrokeOS(tb testing.TB, n, cols, rows int) *OS {
 		Width:                cols,
 		Height:               rows,
 		Mode:                 TerminalMode,
-		AutoTiling:           true,
-		UseBSPLayout:         true,
 		MasterRatio:          0.5,
 		WorkspaceLayouts:     map[int][]WindowLayout{},
 		WorkspaceHasCustom:   map[int]bool{},
@@ -97,7 +95,7 @@ func tiledKeystrokeOS(tb testing.TB, n, cols, rows int) *OS {
 		win.Workspace = 1
 		m.Windows = append(m.Windows, win)
 	}
-	m.TileAllWindows()
+	tileForTest(m)
 	m.ApplyPendingResizes()
 	for _, w := range m.Windows {
 		fillWindow(tb, w, w.ContentWidth(), w.ContentHeight())

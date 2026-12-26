@@ -181,9 +181,6 @@ func attachClientOS(t *testing.T, name string, cols, rows int, keepExits bool) (
 	if err := m.SetupPTYOutputHandlers(); err != nil {
 		t.Fatalf("setup pty handlers: %v", err)
 	}
-	if m.AutoTiling {
-		m.TileAllWindows()
-	}
 	m.SyncDaemonPTYDimensions()
 	for _, w := range m.Windows {
 		w.EnableCallbacks()

@@ -98,16 +98,13 @@ func TestScratchShowAndHideSwitchToTheGroup(t *testing.T) {
 	if f := m.GetFocusedWindow(); f != a && f != b {
 		t.Fatal("the show did not focus a pane of the group")
 	}
-	if m.Mode != TerminalMode || !m.AutoTiling {
-		t.Fatalf("mode=%v tiling=%v, want terminal mode and a tiled group", m.Mode, m.AutoTiling)
+	if m.Mode != TerminalMode {
+		t.Fatalf("mode=%v, want terminal mode", m.Mode)
 	}
 
 	m.ToggleScratch()
 	if m.CurrentWorkspace != 1 || m.InScratchView() || m.FocusedWindow != 0 || m.Mode != WindowManagementMode {
 		t.Fatalf("after hide: current=%d focused=%d mode=%v", m.CurrentWorkspace, m.FocusedWindow, m.Mode)
-	}
-	if m.AutoTiling {
-		t.Fatal("the hide left tiling on where the user had it off")
 	}
 	if len(m.Windows) != 3 {
 		t.Fatalf("windows = %d, want 3", len(m.Windows))
@@ -118,7 +115,6 @@ func TestScratchShowAndHideSwitchToTheGroup(t *testing.T) {
 // peer is not moved onto a scratch workspace.
 func TestScratchViewIsNotTheSessionWorkspace(t *testing.T) {
 	m := scratchOS(t, false)
-	m.AutoTiling = false
 	addScratch(m, scratchName, "s1")
 	m.ToggleScratch()
 	st := m.BuildSessionState()
@@ -458,24 +454,5 @@ func TestScratchWorkspaceIsNotRenamed(t *testing.T) {
 	}
 	if got := m.dockWorkspace(); got != 1 {
 		t.Fatalf("reported workspace %d, want 1", got)
-	}
-}
-
-// A layout is not saved or loaded inside a group, and tiling stays on there.
-func TestLayoutAndTilingInsideTheGroup(t *testing.T) {
-	useTempConfig(t)
-	m := scratchOS(t, false)
-	addScratch(m, scratchName, "s1")
-	m.showScratch(1)
-	if err := SaveLayoutTemplate("in-scratch", m); err == nil {
-		t.Fatal("a layout was saved inside the group")
-	}
-	ApplyLayoutTemplate(LayoutTemplate{Windows: []LayoutWindow{{Width: 40, Height: 10}, {Width: 40, Height: 10}}}, m)
-	if len(m.Windows) != 2 {
-		t.Fatalf("a layout load inside the group made panes: %d windows", len(m.Windows))
-	}
-	m.ToggleAutoTiling()
-	if !m.AutoTiling {
-		t.Fatal("tiling went off inside the group")
 	}
 }

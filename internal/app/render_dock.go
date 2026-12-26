@@ -548,8 +548,6 @@ func (m *OS) renderDockString() (string, int) {
 	var pinnedHelp []dockCustomHit
 	var pinnedStrip dockStripHits
 	if hasNotif {
-		// The pinned cells give way only where covering the whole task list
-		// would still leave the message too little to read.
 		pinnedRoom := barWidth - actualLeftWidth - min(notif.Width, dockNotifCoverWidth)
 		buttons, rightCustom, pinnedHelp, pinnedStrip = m.renderDockPinnedCells(pinnedRoom, sysInfoStyle)
 		if lipgloss.Width(buttons) > pinnedRoom {

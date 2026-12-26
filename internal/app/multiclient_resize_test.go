@@ -59,8 +59,7 @@ func (r *rig) awaitSessionResize(what string) SessionResizeMsg {
 
 func (r *rig) tile() {
 	r.t.Helper()
-	r.m.AutoTiling = true
-	r.m.TileAllWindows()
+	tileForTest(r.m)
 	r.m.SyncDaemonPTYDimensions()
 	if _, _, ok := r.waitPaneSizesAgree(); !ok {
 		client, daemon := r.paneSizes()

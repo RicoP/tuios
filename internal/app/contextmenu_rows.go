@@ -14,7 +14,6 @@ type menuFact uint64
 const (
 	mfSelection menuFact = 1 << iota
 	mfCanPaste
-	mfCanSplit
 	mfScratch
 	mfSidebar
 	mfRestorable
@@ -87,9 +86,6 @@ var (
 		{action: "copy_selection", icon: glyphCopy, label: "Copy selection", dim: rowCond{none: mfSelection}},
 		{action: "paste_clipboard", icon: glyphPaste, label: "Paste", dim: rowCond{none: mfCanPaste}},
 		sep,
-		{action: "split_vertical", icon: glyphSplitV, label: "Split right", dim: rowCond{none: mfCanSplit}},
-		{action: "split_horizontal", icon: glyphSplitH, label: "Split down", dim: rowCond{none: mfCanSplit}},
-		sep,
 		{action: "rename_window", icon: glyphRename, label: "Rename"},
 		{action: "set_accent", icon: glyphColor, label: "Accent color", dim: rowCond{none: mfSidebar}},
 		{action: "toggle_zoom", icon: glyphZoom, label: "Zoom"},
@@ -114,12 +110,12 @@ var (
 	}
 	menuDockRows = []menuRow{
 		{action: "new_window", icon: glyphNew, label: "New window"},
-		{action: "toggle_tiling", icon: glyphTiling, label: "Toggle tiling"},
+
 		{action: "restore_all", icon: glyphRestore, label: "Restore all", dim: rowCond{none: mfMinimized}},
 	}
 	menuDesktopRows = []menuRow{
 		{action: "new_window", icon: glyphNew, label: "New window"},
-		{action: "toggle_tiling", icon: glyphTiling, label: "Toggle tiling"},
+
 		sep,
 		{action: "command_palette", icon: glyphPalette, label: "Command palette"},
 		{action: "open_settings", icon: glyphSettings, label: "Settings"},

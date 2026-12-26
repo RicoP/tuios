@@ -102,37 +102,6 @@ type StripPane struct {
 	X, Y, W, H int
 }
 
-// ScrollStrip is the scrolling layout of the workspace on screen as it will
-// settle: the viewport's offset into the strip, the strip's width, and each
-// pane's place on it. A renderer that slides the strip itself reads this
-// instead of the panes' boxes, which move through the slide. ok is false
-// outside the scrolling layout.
-func (m *OS) ScrollStrip() (viewport, width int, panes []StripPane, ok bool) {
-	if m.LayoutName() != LayoutModeScrolling {
-		return 0, 0, nil, false
-	}
-	sl := m.WorkspaceScrollingLayouts[m.CurrentWorkspace]
-	if sl == nil {
-		return 0, 0, nil, false
-	}
-	viewW := m.ScrollingViewWidth()
-	left := m.PaneLeft()
-	for id, r := range sl.ComputePositions(viewW, m.PaneHeight(), m.PaneTop()) {
-		w := m.GetWindowByIntID(id)
-		if w == nil || w.Workspace != m.CurrentWorkspace || w.Minimized || w.IsFloating {
-			continue
-		}
-		panes = append(panes, StripPane{ID: w.ID, X: r.X + sl.ViewportX + left, Y: r.Y, W: r.W, H: r.H})
-	}
-	sort.Slice(panes, func(i, j int) bool {
-		if panes[i].X != panes[j].X {
-			return panes[i].X < panes[j].X
-		}
-		return panes[i].Y < panes[j].Y
-	})
-	return sl.ViewportX, sl.TotalStripWidth(viewW), panes, true
-}
-
 // BridgeLauncherEntries are the programs the launcher offers, in the order
 // it lists them with nothing typed: launch history first.
 func (m *OS) BridgeLauncherEntries() []applist.Entry {

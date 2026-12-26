@@ -3,7 +3,6 @@ package main
 import (
 	"testing"
 
-	"github.com/Gaurav-Gosain/tuios/internal/config"
 	"github.com/Gaurav-Gosain/tuios/internal/guios/proto"
 )
 
@@ -26,7 +25,7 @@ func TestPaletteLeavesOutPrefixMenus(t *testing.T) {
 		titles[it.title] = true
 	}
 	for action := range subMenus {
-		desc := config.ActionDescriptions()[action]
+		desc := actionDescriptions()[action]
 		if desc == "" {
 			t.Fatalf("%s has no description: the test proves nothing", action)
 		}
@@ -34,8 +33,8 @@ func TestPaletteLeavesOutPrefixMenus(t *testing.T) {
 			t.Errorf("ASSERTION: the palette lists %q (%s), which guios cannot run from a row", desc, action)
 		}
 	}
-	if !titles[config.ActionDescriptions()["toggle_tiling"]] {
-		t.Fatalf("the palette has no %q row: the list proves nothing", config.ActionDescriptions()["toggle_tiling"])
+	if !titles[actionDescriptions()["toggle_tiling"]] {
+		t.Fatalf("the palette has no %q row: the list proves nothing", actionDescriptions()["toggle_tiling"])
 	}
 }
 
@@ -43,7 +42,7 @@ func TestPaletteCopyModeTracksMultifocus(t *testing.T) {
 	a := paletteTestApp()
 	a.pal.query = "copy mode"
 	single := actionTitle("gui_copy_mode")
-	multi := tuiDesc("multi_copy_mode", config.ActionDescriptions()["multi_copy_mode"])
+	multi := tuiDesc("multi_copy_mode", actionDescriptions()["multi_copy_mode"])
 	check := func(want string) {
 		t.Helper()
 		rows := a.paletteRanked()

@@ -208,7 +208,6 @@ func TestMotionFilterFeedsZenMouseMode(t *testing.T) {
 func TestMotionFilterRecordsThePointerItDrops(t *testing.T) {
 	o := filterOS(t)
 	o.Settings.Links = config.LinksOff
-	o.AutoTiling = false
 	if FilterMouseMotion(o, tea.MouseMotionMsg{X: 70, Y: 12}) != nil {
 		t.Fatal("the motion was not dropped, so this proves nothing")
 	}

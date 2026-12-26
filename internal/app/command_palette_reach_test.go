@@ -145,11 +145,11 @@ func TestPaletteStateFilterDropsCommands(t *testing.T) {
 // added: the matcher is fuzzy, and "split" is a subsequence of "spotlight".
 func TestPaletteQueryWithoutATokenIsUnchanged(t *testing.T) {
 	stateful := CommandPaletteItem{
-		Name: "Split a working pane", Category: "Sessions", AgentState: "working",
+		Name: "Rename a working pane", Category: "Sessions", AgentState: "working",
 	}
 	items := append(GetCommandPaletteItems(), stateful)
 
-	got := FilterCommandPalette(items, "split")
+	got := FilterCommandPalette(items, "rename")
 	if len(got) == 0 {
 		t.Fatal("an ordinary query stopped matching")
 	}
@@ -162,7 +162,7 @@ func TestPaletteQueryWithoutATokenIsUnchanged(t *testing.T) {
 		if it.Name == stateful.Name {
 			reachedStateful = true
 		}
-		if it.AgentState == "" && strings.Contains(strings.ToLower(it.Name), "split") {
+		if it.AgentState == "" && strings.Contains(strings.ToLower(it.Name), "rename") {
 			reachedCommand = true
 		}
 	}
@@ -171,6 +171,6 @@ func TestPaletteQueryWithoutATokenIsUnchanged(t *testing.T) {
 			paletteNames(got))
 	}
 	if !reachedCommand {
-		t.Errorf("%q no longer reaches a split command:\n%s", "split", paletteNames(got))
+		t.Errorf("%q no longer reaches a rename command:\n%s", "rename", paletteNames(got))
 	}
 }

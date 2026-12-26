@@ -55,28 +55,3 @@ func TestSetMultifocusRefusesWindowsOffScreen(t *testing.T) {
 		}
 	}
 }
-
-// ArrangePanes names its workspace. When that workspace is not showing, the
-// layout of the workspace that is showing stays as it is.
-func TestArrangePanesOnlyOnTheNamedWorkspace(t *testing.T) {
-	m := scratchOS(t, false)
-	m.AutoTiling = true
-	m.UseBSPLayout = true
-	m.CurrentWorkspace = 1
-	m.Windows = []*terminal.Window{{ID: "w-a", Workspace: 1}, {ID: "w-b", Workspace: 1}, {ID: "w-c", Workspace: 1}}
-	tree := m.GetOrCreateBSPTree()
-	before := tree.Root
-	err := m.ArrangePanesExec("even-vertical", []string{"2", "w-a"})
-	if err == nil || !strings.Contains(err.Error(), ErrNotHereYet) {
-		t.Fatalf("err = %v, want a retry on a workspace that is not showing", err)
-	}
-	if tree.Root != before {
-		t.Fatal("ArrangePanes for workspace 2 changed the layout of workspace 1")
-	}
-	if err := m.ArrangePanesExec("even-vertical", []string{"1", "w-c"}); err != nil {
-		t.Fatal(err)
-	}
-	if tree.WindowCount() != 3 {
-		t.Fatalf("the tree holds %d windows, want 3", tree.WindowCount())
-	}
-}

@@ -60,7 +60,6 @@ func TestFrameCorpus(t *testing.T) {
 		}},
 		{"lone-pane", func(tb testing.TB) *OS { return corpusContent(tb, keystrokeOS(tb, 1, 100, 30)) }},
 		{"floating-4", func(tb testing.TB) *OS { return corpusContent(tb, keystrokeOS(tb, 4, 100, 30)) }},
-		{"tiled-4", func(tb testing.TB) *OS { return corpusContent(tb, tiledKeystrokeOS(tb, 4, 100, 30)) }},
 		{"palette-dim-off", func(tb testing.TB) *OS {
 			m := corpusContent(tb, keystrokeOS(tb, 4, 100, 30))
 			m.UserConfig = config.DefaultConfig()
@@ -97,7 +96,7 @@ func TestFrameCorpus(t *testing.T) {
 				t.Skip("the help lists this system's key names, and the golden holds the Linux ones")
 			}
 			m := sc.build(t)
-			m.Settings.ShowClock = false // the time of day is not the same in two runs
+			m.Settings.ShowClock = false
 			m.UseScreen(io.Discard, []string{"TERM=xterm-256color"}, colorprofile.TrueColor, termio.Output{Raw: true})
 			t.Cleanup(m.CloseScreen)
 			got := dumpFrame(composeCells(t, m))

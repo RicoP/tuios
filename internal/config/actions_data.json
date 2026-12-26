@@ -1238,6 +1238,30 @@
     "p": true
   },
   {
+    "n": "resize_master_shrink",
+    "d": "Make the window narrower",
+    "g": true,
+    "p": true
+  },
+  {
+    "n": "resize_master_grow",
+    "d": "Make the window wider",
+    "g": true,
+    "p": true
+  },
+  {
+    "n": "resize_height_shrink",
+    "d": "Make the window shorter",
+    "g": true,
+    "p": true
+  },
+  {
+    "n": "resize_height_grow",
+    "d": "Make the window taller",
+    "g": true,
+    "p": true
+  },
+  {
     "n": "screenshot",
     "d": "Pick what to screenshot"
   },
@@ -1325,16 +1349,6 @@
     "d": "Switch to workspace"
   },
   {
-    "n": "snap_left",
-    "d": "Snap or focus left",
-    "g": true
-  },
-  {
-    "n": "snap_right",
-    "d": "Snap or focus right",
-    "g": true
-  },
-  {
     "n": "focus_up",
     "d": "Focus the pane above",
     "a": [
@@ -1360,336 +1374,6 @@
   {
     "n": "unsnap",
     "d": "Unsnap",
-    "g": true
-  },
-  {
-    "n": "snap_corner_1",
-    "d": "Snap to top-left",
-    "g": true
-  },
-  {
-    "n": "snap_corner_2",
-    "d": "Snap to top-right",
-    "g": true
-  },
-  {
-    "n": "snap_corner_3",
-    "d": "Snap to bottom-left",
-    "g": true
-  },
-  {
-    "n": "snap_corner_4",
-    "d": "Snap to bottom-right",
-    "g": true
-  },
-  {
-    "n": "toggle_tiling",
-    "d": "Toggle tiling mode",
-    "a": [
-      "window_prefix_tiling"
-    ],
-    "g": true
-  },
-  {
-    "n": "swap_left",
-    "d": "Swap left",
-    "g": true
-  },
-  {
-    "n": "swap_right",
-    "d": "Swap right",
-    "g": true
-  },
-  {
-    "n": "swap_up",
-    "d": "Swap up",
-    "g": true
-  },
-  {
-    "n": "swap_down",
-    "d": "Swap down",
-    "g": true
-  },
-  {
-    "n": "resize_master_shrink",
-    "d": "Decrease pane width",
-    "g": true,
-    "p": true
-  },
-  {
-    "n": "resize_master_grow",
-    "d": "Increase pane width",
-    "g": true,
-    "p": true
-  },
-  {
-    "n": "resize_height_shrink",
-    "d": "Decrease focused window height",
-    "g": true,
-    "p": true
-  },
-  {
-    "n": "resize_height_grow",
-    "d": "Increase focused window height",
-    "g": true,
-    "p": true
-  },
-  {
-    "n": "resize_master_shrink_left",
-    "d": "Decrease pane width from left edge",
-    "g": true,
-    "p": true
-  },
-  {
-    "n": "resize_master_grow_left",
-    "d": "Increase pane width from left edge",
-    "g": true,
-    "p": true
-  },
-  {
-    "n": "resize_height_shrink_top",
-    "d": "Decrease focused window height from top edge",
-    "g": true,
-    "p": true
-  },
-  {
-    "n": "resize_height_grow_top",
-    "d": "Increase focused window height from top edge",
-    "g": true,
-    "p": true
-  },
-  {
-    "n": "resize_width_10",
-    "d": "Set focused window width to 10%",
-    "g": true
-  },
-  {
-    "n": "resize_width_20",
-    "d": "Set focused window width to 20%",
-    "g": true
-  },
-  {
-    "n": "resize_width_30",
-    "d": "Set focused window width to 30%",
-    "g": true
-  },
-  {
-    "n": "resize_width_40",
-    "d": "Set focused window width to 40%",
-    "g": true
-  },
-  {
-    "n": "resize_width_50",
-    "d": "Set focused window width to 50%",
-    "g": true
-  },
-  {
-    "n": "resize_width_60",
-    "d": "Set focused window width to 60%",
-    "g": true
-  },
-  {
-    "n": "resize_width_70",
-    "d": "Set focused window width to 70%",
-    "g": true
-  },
-  {
-    "n": "resize_width_80",
-    "d": "Set focused window width to 80%",
-    "g": true
-  },
-  {
-    "n": "resize_width_90",
-    "d": "Set focused window width to 90%",
-    "g": true
-  },
-  {
-    "n": "resize_height_10",
-    "d": "Set focused window height to 10%",
-    "g": true
-  },
-  {
-    "n": "resize_height_20",
-    "d": "Set focused window height to 20%",
-    "g": true
-  },
-  {
-    "n": "resize_height_30",
-    "d": "Set focused window height to 30%",
-    "g": true
-  },
-  {
-    "n": "resize_height_40",
-    "d": "Set focused window height to 40%",
-    "g": true
-  },
-  {
-    "n": "resize_height_50",
-    "d": "Set focused window height to 50%",
-    "g": true
-  },
-  {
-    "n": "resize_height_60",
-    "d": "Set focused window height to 60%",
-    "g": true
-  },
-  {
-    "n": "resize_height_70",
-    "d": "Set focused window height to 70%",
-    "g": true
-  },
-  {
-    "n": "resize_height_80",
-    "d": "Set focused window height to 80%",
-    "g": true
-  },
-  {
-    "n": "resize_height_90",
-    "d": "Set focused window height to 90%",
-    "g": true
-  },
-  {
-    "n": "split_horizontal",
-    "d": "Split the window horizontally (top/bottom)",
-    "a": [
-      "prefix_split_horizontal"
-    ],
-    "g": true,
-    "ml": "hsplit",
-    "mo": 9
-  },
-  {
-    "n": "split_vertical",
-    "d": "Split the window vertically (left/right)",
-    "a": [
-      "prefix_split_vertical"
-    ],
-    "g": true,
-    "ml": "vsplit",
-    "mo": 8
-  },
-  {
-    "n": "split_ssh_horizontal",
-    "d": "Split top/bottom, and run the focused pane's ssh in the new pane"
-  },
-  {
-    "n": "split_ssh_vertical",
-    "d": "Split left/right, and run the focused pane's ssh in the new pane"
-  },
-  {
-    "n": "rotate_split",
-    "d": "Rotate split",
-    "a": [
-      "prefix_rotate_split"
-    ],
-    "g": true
-  },
-  {
-    "n": "equalize_splits",
-    "d": "Equalize all split ratios",
-    "a": [
-      "prefix_equalize_splits"
-    ],
-    "g": true
-  },
-  {
-    "n": "preselect_left",
-    "d": "Preselect left for next window",
-    "g": true
-  },
-  {
-    "n": "preselect_right",
-    "d": "Preselect right for next window",
-    "g": true
-  },
-  {
-    "n": "preselect_up",
-    "d": "Preselect up for next window",
-    "g": true
-  },
-  {
-    "n": "preselect_down",
-    "d": "Preselect down for next window",
-    "g": true
-  },
-  {
-    "n": "cycle_tiling_scheme",
-    "d": "Cycle the workspace's tiling scheme: spiral, longest side, alternate, smart split, columns",
-    "g": true
-  },
-  {
-    "n": "set_tiling_scheme_spiral",
-    "d": "Set the workspace's tiling scheme to spiral",
-    "g": true
-  },
-  {
-    "n": "set_tiling_scheme_longest_side",
-    "d": "Set the workspace's tiling scheme to longest side",
-    "g": true
-  },
-  {
-    "n": "set_tiling_scheme_alternate",
-    "d": "Set the workspace's tiling scheme to alternate",
-    "g": true
-  },
-  {
-    "n": "set_tiling_scheme_smart_split",
-    "d": "Set the workspace's tiling scheme to smart split",
-    "g": true
-  },
-  {
-    "n": "set_tiling_scheme_columns",
-    "d": "Set the workspace's tiling scheme to columns",
-    "g": true
-  },
-  {
-    "n": "cycle_master_position",
-    "d": "Move the master panes to the next side: left, right, top, bottom, center",
-    "g": true
-  },
-  {
-    "n": "set_master_position_left",
-    "d": "Put the master panes on the left",
-    "g": true
-  },
-  {
-    "n": "set_master_position_right",
-    "d": "Put the master panes on the right",
-    "g": true
-  },
-  {
-    "n": "set_master_position_top",
-    "d": "Put the master panes at the top",
-    "g": true
-  },
-  {
-    "n": "set_master_position_bottom",
-    "d": "Put the master panes at the bottom",
-    "g": true
-  },
-  {
-    "n": "set_master_position_center",
-    "d": "Put the master panes in the center, with the stack on both sides",
-    "g": true
-  },
-  {
-    "n": "add_master",
-    "d": "Make one more pane a master pane",
-    "g": true
-  },
-  {
-    "n": "remove_master",
-    "d": "Make one pane fewer a master pane",
-    "g": true
-  },
-  {
-    "n": "swap_with_master",
-    "d": "Swap the focused pane with the master pane",
-    "g": true
-  },
-  {
-    "n": "focus_master",
-    "d": "Focus the master pane",
     "g": true
   },
   {
@@ -2270,13 +1954,6 @@
     "g": true
   },
   {
-    "n": "prefix_toggle_tiling",
-    "d": "Toggle tiling mode",
-    "g": true,
-    "ml": "tile",
-    "mo": 7
-  },
-  {
     "n": "prefix_workspace",
     "d": "Enter workspace prefix"
   },
@@ -2322,106 +1999,6 @@
     "g": true,
     "ml": "zoom",
     "mo": 5
-  },
-  {
-    "n": "mark_pane",
-    "d": "Mark the focused pane, or clear the mark"
-  },
-  {
-    "n": "join_marked_left",
-    "d": "Join the marked pane left of this one"
-  },
-  {
-    "n": "join_marked_right",
-    "d": "Join the marked pane right of this one"
-  },
-  {
-    "n": "join_marked_up",
-    "d": "Join the marked pane above this one"
-  },
-  {
-    "n": "join_marked_down",
-    "d": "Join the marked pane below this one"
-  },
-  {
-    "n": "resize_pane_left_5",
-    "d": "Narrow the focused pane by 5",
-    "p": true
-  },
-  {
-    "n": "resize_pane_right_5",
-    "d": "Widen the focused pane by 5",
-    "p": true
-  },
-  {
-    "n": "resize_pane_up_5",
-    "d": "Shorten the focused pane by 5",
-    "p": true
-  },
-  {
-    "n": "resize_pane_down_5",
-    "d": "Heighten the focused pane by 5",
-    "p": true
-  },
-  {
-    "n": "resize_pane_left_20",
-    "d": "Narrow the focused pane by 20",
-    "p": true
-  },
-  {
-    "n": "resize_pane_right_20",
-    "d": "Widen the focused pane by 20",
-    "p": true
-  },
-  {
-    "n": "resize_pane_up_20",
-    "d": "Shorten the focused pane by 20",
-    "p": true
-  },
-  {
-    "n": "resize_pane_down_20",
-    "d": "Heighten the focused pane by 20",
-    "p": true
-  },
-  {
-    "n": "move_divider_left_5",
-    "d": "Move the pane divider left by 5",
-    "p": true
-  },
-  {
-    "n": "move_divider_right_5",
-    "d": "Move the pane divider right by 5",
-    "p": true
-  },
-  {
-    "n": "move_divider_up_5",
-    "d": "Move the pane divider up by 5",
-    "p": true
-  },
-  {
-    "n": "move_divider_down_5",
-    "d": "Move the pane divider down by 5",
-    "p": true
-  },
-  {
-    "n": "move_divider_left_20",
-    "d": "Move the pane divider left by 20",
-    "p": true
-  },
-  {
-    "n": "move_divider_right_20",
-    "d": "Move the pane divider right by 20",
-    "p": true
-  },
-  {
-    "n": "move_divider_up_20",
-    "d": "Move the pane divider up by 20",
-    "p": true
-  },
-  {
-    "n": "move_divider_down_20",
-    "d": "Move the pane divider down by 20",
-    "p": true
   },
   {
     "n": "new_workspace",
@@ -2472,10 +2049,6 @@
   {
     "n": "toggle_mouse",
     "d": "Turn mouse capture off or on (off: the terminal selects text)"
-  },
-  {
-    "n": "cycle_layout",
-    "d": "Cycle the layout: BSP, master-stack, scrolling"
   },
   {
     "n": "prefix_scrollback",
@@ -2714,11 +2287,6 @@
     "d": "Rename the window"
   },
   {
-    "n": "window_prefix_float",
-    "d": "Float the pane or tile it. A TML popup becomes a pane, and a TML pane a popup",
-    "g": true
-  },
-  {
     "n": "prefix_tuios",
     "d": "Open the tuios menu: the tuios keys a preset moved"
   },
@@ -2739,10 +2307,6 @@
     "d": "Open a new window on another machine"
   },
   {
-    "n": "toggle_shared_borders",
-    "d": "Toggle shared borders between neighbouring panes"
-  },
-  {
     "n": "next_saved_layout",
     "d": "Load the next saved layout"
   },
@@ -2753,22 +2317,6 @@
   {
     "n": "clear_multifocus",
     "d": "Take every pane out of multifocus"
-  },
-  {
-    "n": "layout_bsp",
-    "d": "Tile the workspace as a BSP tree"
-  },
-  {
-    "n": "layout_master_stack",
-    "d": "Tile the workspace as master and stack"
-  },
-  {
-    "n": "layout_scrolling",
-    "d": "Tile the workspace as scrolling columns"
-  },
-  {
-    "n": "layout_off",
-    "d": "Turn tiling off on the workspace"
   },
   {
     "n": "all_windows",
@@ -2857,52 +2405,11 @@
     "g": true
   },
   {
-    "n": "scroll_consume",
-    "h": true
-  },
-  {
-    "n": "scroll_cycle_width",
-    "h": true,
-    "p": true
-  },
-  {
-    "n": "scroll_expel",
-    "h": true
-  },
-  {
-    "n": "scroll_focus_left",
-    "h": true,
-    "p": true
-  },
-  {
-    "n": "scroll_focus_right",
-    "h": true,
-    "p": true
-  },
-  {
-    "n": "scroll_maximize",
-    "h": true
-  },
-  {
-    "n": "scroll_move_left",
-    "h": true,
-    "p": true
-  },
-  {
-    "n": "scroll_move_right",
-    "h": true,
-    "p": true
-  },
-  {
     "n": "session_new_worktree",
     "h": true
   },
   {
     "n": "session_unlock_worktree",
-    "h": true
-  },
-  {
-    "n": "smart_split",
     "h": true
   },
   {

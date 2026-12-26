@@ -31,23 +31,6 @@ func TestTouchWidensATiledDividerGrab(t *testing.T) {
 	}
 }
 
-// The desktop keeps the exact cell. The cells either side belong to somebody's
-// shell, and a pointer can hit one column.
-func TestAPointerStillNeedsTheDividerItself(t *testing.T) {
-	prev := config.Global.SharedBorders
-	config.Global.SharedBorders = true
-	defer func() { config.Global.SharedBorders = prev }()
-
-	for _, off := range []int{-1, 1} {
-		o, wa, wb := twoPaneBSP(t)
-		left, _ := leftPaneOf(wa, wb)
-		handleMouseClick(clickMsg(left.X+left.Width+off, left.Y+left.Height/2), o)
-		if o.BorderResizing {
-			t.Errorf("a pointer %+d cells from the divider grabbed it anyway", off)
-		}
-	}
-}
-
 // The slop is one cell and no more: two cells off is a click in a pane, and a
 // grab that reached that far would swallow the content column beside it.
 func TestTheTouchGrabStopsAtOneCell(t *testing.T) {

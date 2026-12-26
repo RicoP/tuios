@@ -226,8 +226,7 @@ func TestHintsAllPanesCloseWhenFocusMoves(t *testing.T) {
 func TestHintsAllPanesDrawOnEveryPane(t *testing.T) {
 	swapBool(t, &config.Global.SharedBorders, true)
 	m := gapTestOS(t, 2)
-	m.UseBSPLayout = true
-	m.TileAllWindows()
+	tileForTest(m)
 	m.UserConfig = config.DefaultConfig()
 	left, right := m.Windows[0], m.Windows[1]
 	left.WriteOutput([]byte("left deadbee01\r\n"))

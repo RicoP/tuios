@@ -794,7 +794,6 @@ func (m *model) handle(c Command) tea.Cmd {
 		var cmd tea.Cmd
 		err := checkAction(c.Name)
 		if err == nil {
-			err = m.splitRefusal(c.Name)
 		}
 		if err == nil {
 			cmd, err = m.os.RunActionCmd(c.Name)
@@ -846,10 +845,9 @@ func (m *model) export() {
 		Workspace:      o.CurrentWorkspace,
 		NumWorkspaces:  o.NumWorkspaces,
 		WorkspaceNames: o.WorkspaceNames,
-		Tiling:         o.AutoTiling,
+		Tiling:         false,
 		Windows:        make([]Window, 0, len(o.Windows)),
 		Layout:         o.LayoutName(),
-		Trees:          exportTrees(o),
 		SessionSize:    Size{Cols: view.Cols, Rows: view.Rows},
 		ClientSize:     Size{Cols: view.ClientCols, Rows: view.ClientRows},
 		AgentSeen:      o.AgentsSeen(),
@@ -867,13 +865,6 @@ func (m *model) export() {
 		r := rectOf(box)
 		st.ScratchBox = &r
 		st.ScratchOver = o.ScratchOver()
-	}
-	if vp, width, panes, ok := o.ScrollStrip(); ok {
-		strip := &Strip{Viewport: vp, Width: width, Panes: make([]StripPane, 0, len(panes))}
-		for _, p := range panes {
-			strip.Panes = append(strip.Panes, StripPane{ID: p.ID, X: p.X, Y: p.Y, W: p.W, H: p.H})
-		}
-		st.Strip = strip
 	}
 	occupied := map[int]bool{}
 	if f := o.GetFocusedWindow(); f != nil {

@@ -1,8 +1,6 @@
 package app
 
 import (
-	"strconv"
-
 	tea "charm.land/bubbletea/v2"
 	"github.com/Gaurav-Gosain/tuios/internal/config"
 	"github.com/Gaurav-Gosain/tuios/internal/session"
@@ -113,76 +111,4 @@ func (m *OS) adoptPaneGeometry(state *session.SessionState) bool {
 		changed = true
 	}
 	return changed
-}
-
-func (m *OS) sharedBordersItem() settingItem {
-	item := boolItem(
-		settingLabel("appearance.shared_borders"),
-		registryDescription("appearance.shared_borders"),
-		func() bool { return m.SharedBorders },
-		func(m *OS, v bool) {
-			m.SetSharedBordersSetting(v)
-		},
-	)
-	item.differs = differsFromDefault("appearance.shared_borders", func(m *OS) string { return strconv.FormatBool(m.SharedBorders) })
-	return item
-}
-
-func (m *OS) paneGapItem() settingItem {
-	return settingItem{
-		Label:   settingLabel("appearance.gap"),
-		Desc:    registryDescription("appearance.gap"),
-		Control: controlInt,
-		value:   func(m *OS) string { return strconv.Itoa(m.PaneGap) },
-		adjust: func(m *OS, dir int) {
-			m.SetPaneGapSetting(m.PaneGap + dir)
-		},
-		setNum:  func(m *OS, v int) { m.SetPaneGapSetting(v) },
-		numMin:  0,
-		numMax:  config.PaneGapMax,
-		differs: differsFromDefault("appearance.gap", func(m *OS) string { return strconv.Itoa(m.PaneGap) }),
-	}
-}
-
-func (m *OS) masterRatioItem() settingItem {
-	return percentItem("appearance.master_ratio",
-		config.MasterRatioMin, config.MasterRatioMax,
-		(*OS).MasterRatioPercent,
-		(*OS).SetMasterRatioSetting)
-}
-
-func (m *OS) scrollColumnWidthItem() settingItem {
-	return percentItem("appearance.scroll_column_width",
-		config.ScrollColumnWidthMin, m.scrollColumnMax(),
-		func(m *OS) int {
-			return clampInt(m.ScrollColumnWidth, config.ScrollColumnWidthMin, m.scrollColumnMax())
-		},
-		(*OS).SetScrollColumnWidthSetting)
-}
-
-func percentItem(path string, lo, hi int, get func(*OS) int, set func(*OS, int)) settingItem {
-	return settingItem{
-		Label:   settingLabel(path),
-		Desc:    registryDescription(path),
-		Control: controlInt,
-		value:   func(m *OS) string { return strconv.Itoa(get(m)) + "%" },
-		adjust:  func(m *OS, dir int) { set(m, get(m)+dir) },
-		setNum:  func(m *OS, v int) { set(m, v) },
-		numMin:  lo,
-		numMax:  hi,
-		meter: func(m *OS) float64 {
-			if hi <= lo {
-				return 0
-			}
-			return float64(clampInt(get(m), lo, hi)-lo) / float64(hi-lo)
-		},
-		differs: differsFromDefault(path, func(m *OS) string { return strconv.Itoa(get(m)) }),
-	}
-}
-
-func registryDescription(path string) string {
-	if o, ok := config.LookupOption(path); ok {
-		return o.Description
-	}
-	return ""
 }

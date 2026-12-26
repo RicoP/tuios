@@ -83,7 +83,7 @@ func (m *OS) onNvimNavigation(msg NvimNavigationMsg) {
 	m.pendingNvimNavigation = nil
 	previous := m.FocusTerminalDirection(msg.Direction)
 	if m.FocusedWindow != previous {
-		m.RevealFocusedColumn()
+
 		m.SyncStateToDaemon()
 	}
 }
@@ -97,15 +97,7 @@ func (m *OS) FocusTerminalDirection(direction string) int {
 	if m.SidebarFocused {
 		return previous
 	}
-	if m.AutoTiling && m.UseScrollingLayout && (direction == "left" || direction == "right") {
-		if direction == "left" {
-			m.ScrollingFocusLeft()
-		} else {
-			m.ScrollingFocusRight()
-		}
-	} else {
-		_ = m.FocusDirection(direction)
-	}
+	_ = m.FocusDirection(direction)
 	if m.FocusedWindow != previous {
 		if focused := m.GetFocusedWindow(); focused != nil {
 			focused.InvalidateCache()

@@ -50,8 +50,6 @@ func extentOSStyled(t *testing.T, n int, dock, sidebar, borderStyle string) *OS 
 		CurrentWorkspace: 1,
 		Width:            160,
 		Height:           48,
-		AutoTiling:       true,
-		UseBSPLayout:     true,
 		MasterRatio:      0.5,
 	}
 	for i := range n {
@@ -59,7 +57,7 @@ func extentOSStyled(t *testing.T, n int, dock, sidebar, borderStyle string) *OS 
 		win.Workspace = 1
 		m.Windows = append(m.Windows, win)
 	}
-	m.TileAllWindows()
+	tileForTest(m)
 	return m
 }
 
@@ -77,35 +75,4 @@ func sidebarName(side string) string {
 		return "no-sidebar"
 	}
 	return side + "-sidebar"
-}
-
-// TestDividerNeverPaintsPaneCells is the invariant the extension must not break:
-// a divider cell belongs to no pane. It runs with the sidebar on each side and
-// off, because the content region's bounds move with it and the extension is
-// measured from them.
-func TestDividerNeverPaintsPaneCells(t *testing.T) {
-	for _, dock := range []string{"top", "bottom"} {
-		for _, side := range []string{"left", "right", ""} {
-			for _, n := range []int{2, 3, 4} {
-				t.Run(fmt.Sprintf("%s-dock/%s/%d-panes", dock, sidebarName(side), n), func(t *testing.T) {
-					m := extentOS(t, n, dock, side)
-					paintMarkers(m)
-					g := frameCells(t, m)
-					for i, w := range m.Windows {
-						want := paneMarker(i)
-						if w.Y >= len(g) {
-							t.Fatalf("pane %d is at row %d, past the %d-row frame", i, w.Y, len(g))
-						}
-						row := g[w.Y]
-						if w.X+len(want) > len(row) {
-							t.Fatalf("pane %d row is %d cells, too short for its marker at column %d", i, len(row), w.X)
-						}
-						if got := string(row[w.X : w.X+len(want)]); got != want {
-							t.Errorf("pane %d first columns are %q, want %q: a divider is drawn on pane content", i, got, want)
-						}
-					}
-				})
-			}
-		}
-	}
 }

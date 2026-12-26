@@ -56,7 +56,6 @@ func TestSelectWindowStillWorksOnItsDigit(t *testing.T) {
 // action they had bound in its place.
 func TestSelectWindowDoesNotFallBackToCornerSnap(t *testing.T) {
 	o := threePaneOS(t, map[string][]string{"select_window_1": {"z"}})
-	o.AutoTiling = false
 	wantX, wantY := o.Windows[0].X, o.Windows[0].Y
 	wantW, wantH := o.Windows[0].Width, o.Windows[0].Height
 	o, _ = HandleWindowManagementModeKey(tea.KeyPressMsg{Code: 'z', Text: "z"}, o)

@@ -59,10 +59,6 @@ func (c configSnapshot) restore() {
 	config.Global.SidebarWidth, config.Global.WhichKeyEnabled = c.sidebarWidth, c.whichKey
 }
 
-func newFuzzTarget(stateDir string) (fuzz.Target, error) {
-	return &fuzzOS{saved: snapshotConfig(), dir: func() string { return stateDir }}, nil
-}
-
 const (
 	fuzzTick   = 16 * time.Millisecond
 	fuzzWidth  = 120
@@ -112,8 +108,6 @@ func (f *fuzzOS) Reset() error {
 		ConfigReadOnly:  true,
 	})
 	SetInputHandler(fuzzInput)
-	m.AutoTiling = true
-	m.UseBSPLayout = true
 	m.CurrentWorkspace = 1
 	m.SidebarCollapsed = false
 
@@ -127,7 +121,7 @@ func (f *fuzzOS) Reset() error {
 		}
 	}
 	m.FocusedWindow = 0
-	m.TileAllWindows()
+	tileForTest(m)
 	f.drawable, f.calls = drawableSizes(m), callCounts(f.told)
 	f.settledDrawable, f.settledCalls = drawableSizes(m), callCounts(f.told)
 	f.movedSinceSettled = map[string]bool{}
@@ -152,23 +146,6 @@ func (f *fuzzOS) addPane() error {
 	f.told[id] = rec
 	f.m.Windows = append(f.m.Windows, win)
 	return nil
-}
-
-func adoptFuzzPane(m *OS, w *terminal.Window) {
-	x, y, width, height := m.NewWindowPlacement()
-	if bw, bh, tiled, ok := m.newPaneBox(w); ok {
-		width, height = bw, bh
-		w.Tiled = tiled
-	}
-	w.X, w.Y = x, y
-	w.Resize(width, height)
-	w.InvalidateCache()
-	if m.AutoTiling {
-		w.Opening = true
-		if m.UseScrollingLayout {
-			m.ScrollingOnWindowAdded(w)
-		}
-	}
 }
 
 func (f *fuzzOS) releaseWindows() {
@@ -206,135 +183,6 @@ func (f *fuzzOS) send(msg tea.Msg) {
 	case <-f.m.PTYDataChan:
 	default:
 	}
-}
-
-func (f *fuzzOS) Apply(a fuzz.Action) error {
-	f.lastAction = a
-	if f.m.QuitRequested {
-		return nil
-	}
-	f.drawable, f.calls = drawableSizes(f.m), callCounts(f.told)
-	m := f.m
-
-	switch a.Kind {
-	case fuzz.Key:
-		f.send(keyMsg(a.S))
-	case fuzz.Chord:
-		f.send(keyMsg(m.Settings.LeaderKey))
-		f.noteMoves()
-		f.send(keyMsg(a.S))
-	case fuzz.Text:
-		for _, r := range a.S {
-			f.send(tea.KeyPressMsg{Code: r, Text: string(r)})
-			f.noteMoves()
-		}
-	case fuzz.MousePress:
-		f.send(tea.MouseClickMsg{X: a.A, Y: a.B, Button: mouseButton(a.C)})
-	case fuzz.MouseMotion:
-		f.send(tea.MouseMotionMsg{X: a.A, Y: a.B, Button: mouseButton(a.C)})
-	case fuzz.MouseRelease:
-		f.send(tea.MouseReleaseMsg{X: a.A, Y: a.B, Button: mouseButton(a.C)})
-		f.send(InteractionSettledMsg{})
-	case fuzz.MouseWheel:
-		b := tea.MouseWheelUp
-		if a.C != 0 {
-			b = tea.MouseWheelDown
-		}
-		f.send(tea.MouseWheelMsg{X: a.A, Y: a.B, Button: b})
-	case fuzz.Resize:
-		f.send(tea.WindowSizeMsg{Width: a.A, Height: a.B})
-	case fuzz.NewPane:
-		if len(m.Windows) < 12 {
-			if err := f.addPane(); err != nil {
-				return err
-			}
-			adoptFuzzPane(m, m.Windows[len(m.Windows)-1])
-			m.FocusedWindow = len(m.Windows) - 1
-			if m.AutoTiling {
-				m.TileAllWindows()
-			}
-			m.SyncDaemonPTYDimensions()
-		}
-	case fuzz.ClosePane:
-		if n := len(m.Windows); n > 1 {
-			i := a.A % n
-			w := m.Windows[i]
-			w.Close()
-			delete(f.told, w.ID)
-			m.DeleteWindow(i)
-			m.TileAllWindows()
-			m.SyncDaemonPTYDimensions()
-		}
-	case fuzz.ZoomPane:
-		m.ToggleZoom()
-	case fuzz.FocusPane:
-		if n := len(m.Windows); n > 0 {
-			m.FocusWindow(a.A % n)
-		}
-	case fuzz.MovePane:
-		m.FocusDirection([]string{"left", "right", "up", "down"}[a.A%4])
-	case fuzz.SwitchWorkspace:
-		m.SwitchToWorkspace(clampFuzzWorkspace(a.A, m.NumWorkspaces))
-	case fuzz.SwitchSession:
-		m.CycleSession(a.A%2*2 - 1)
-	case fuzz.ToggleTiling:
-		m.ToggleAutoTiling()
-	case fuzz.ToggleShared:
-		setSharedBorders(m, !m.Settings.SharedBorders)
-	case fuzz.LayoutMode:
-		switch a.A % 3 {
-		case 0:
-			m.EnableBSPLayout()
-		case 1:
-			m.EnableMasterStackLayout()
-		default:
-			m.EnableScrollingLayout()
-		}
-	case fuzz.ToggleSidebar:
-		m.ToggleSidebar()
-	case fuzz.SidebarCollapse:
-		m.SidebarSetCollapsed(!m.SidebarCollapsed)
-	case fuzz.SidebarPosition:
-		m.Settings.SidebarPosition = []string{"left", "right"}[a.A%2]
-		m.applyAppearanceLive(true)
-	case fuzz.OpenOverlay:
-		f.openOverlay(a.A)
-	case fuzz.CloseOverlay:
-		f.send(keyMsg("esc"))
-	case fuzz.Rename:
-		if w := m.GetFocusedWindow(); w != nil {
-			m.BeginRenameWindow(w)
-			m.SetRenameText(a.S)
-			m.CommitRename()
-		}
-	case fuzz.Detach:
-		m.FireDetached()
-		m.EndPointerGrabs()
-	case fuzz.Attach:
-		m.FireAttached()
-		m.SyncDaemonPTYDimensions()
-	case fuzz.Setting:
-		applyFuzzSetting(m, a.A, a.B)
-	case fuzz.Tick:
-		f.awaitLocalShells()
-		if m.viewportResizing {
-			f.send(ViewportResizeSettledMsg{Gen: m.viewportResizeGen})
-		}
-		f.clock = f.clock.Add(fuzzTick)
-		f.send(TickerMsg(f.clock))
-	case fuzz.Guest:
-		f.guestWrite(a.S)
-	case fuzz.AltScreen:
-		if a.A%2 == 1 {
-			f.guestWrite("\x1b[?1049h\x1b[2J\x1b[H")
-		} else {
-			f.guestWrite("\x1b[?1049l")
-		}
-	case fuzz.Burst:
-		f.guestWrite(burstText(a.A))
-	case fuzz.SecondClient, fuzz.DaemonRestart:
-	}
-	return nil
 }
 
 func (f *fuzzOS) awaitLocalShells() {

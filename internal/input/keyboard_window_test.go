@@ -39,14 +39,6 @@ func TestArrowKeysNudgeAFloatingWindow(t *testing.T) {
 	if w.X != o.PaneLeft() {
 		t.Fatalf("the window left the pane area: x %d", w.X)
 	}
-
-	tiled := sideBySide(t, true)
-	tw := tiled.Windows[0]
-	x := tw.X
-	HandleWindowManagementModeKey(tea.KeyPressMsg{Code: tea.KeyRight, Mod: tea.ModCtrl | tea.ModShift}, tiled)
-	if tw.X != x {
-		t.Fatalf("a tiled window moved from %d to %d", x, tw.X)
-	}
 }
 
 // TestShiftF10OpensThePaneMenu: Shift+F10 and the Menu key open the menu

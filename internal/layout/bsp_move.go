@@ -144,13 +144,6 @@ func (t *BSPTree) SetSplitRatio(id uint64, ratio float64, bounds Rect, gap int) 
 	return ratio, true
 }
 
-// SplitBounds divides a split's box between its two children, as the layout
-// does. It is childBounds for a caller outside the package that walks the tree
-// itself.
-func SplitBounds(node *TileNode, bounds Rect, gap int) (near, far Rect) {
-	return childBounds(node, bounds, gap)
-}
-
 func (t *BSPTree) shareRatio(side Side, share float64) float64 {
 	if share <= 0 || share >= 1 {
 		return t.splitRatio()

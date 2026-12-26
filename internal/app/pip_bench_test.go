@@ -35,7 +35,7 @@ func pipFloodOS(b *testing.B, pinned bool) (*OS, func()) {
 	m := gapTestOS(b, 2)
 	m.Width, m.Height = 160, 44
 	m.UserConfig = config.DefaultConfig()
-	m.TileAllWindows()
+	tileForTest(m)
 	m.FocusWindow(0)
 	m.MoveWindowToWorkspace(1, 2)
 	src := m.Windows[1]

@@ -18,102 +18,8 @@ func vio(rule, format string, args ...any) []fuzz.Violation {
 	return []fuzz.Violation{{Rule: rule, Detail: fmt.Sprintf(format, args...)}}
 }
 
-var fuzzRules = []struct {
-	rules []fuzz.RuleInfo
-	check func(*fuzzOS) []fuzz.Violation
-}{
-	{[]fuzz.RuleInfo{
-		{Name: "panic", Family: "process", Doc: "Update swallowed a panic, so a frame did nothing and said nothing"},
-	}, checkNoRecoveredPanic},
-
-	{[]fuzz.RuleInfo{
-		{Name: "focus-index", Family: "model", Doc: "the focused pane index is outside the pane slice"},
-		{Name: "workspace-range", Family: "model", Doc: "a workspace number is outside the configured range"},
-		{Name: "nil-pane", Family: "model", Doc: "the pane slice holds a nil"},
-	}, checkModelIndexes},
-
-	{[]fuzz.RuleInfo{
-		{Name: "pane-size", Family: "geometry", Doc: "a guest was told a size its emulator does not hold"},
-		{Name: "pane-overflow", Family: "geometry", Doc: "a pane rendered a frame larger than the box it is clipped to"},
-	}, checkPaneSizeAgreement},
-
-	{[]fuzz.RuleInfo{
-		{Name: "spurious-winch", Family: "geometry", Doc: "a pane whose drawable size did not move was resized anyway"},
-	}, checkNoSpuriousResize},
-
-	{[]fuzz.RuleInfo{
-		{Name: "layout-overlap", Family: "layout", Doc: "two tiled panes claim the same cell"},
-	}, checkLayoutIsDisjoint},
-
-	{[]fuzz.RuleInfo{
-		{Name: "stuck-gesture", Family: "input", Doc: "a drag is live with no button held, so the pane stops taking input"},
-	}, checkGestureNeedsAButton},
-
-	{[]fuzz.RuleInfo{
-		{Name: "stuck-slide", Family: "geometry", Doc: "a slide started after the model's clock or outlived its length, so its pane never lands"},
-	}, checkSlidesLand},
-
-	{[]fuzz.RuleInfo{
-		{Name: "scrollbar-column", Family: "render", Doc: "a scrollbar sits outside its own pane's last column"},
-	}, checkScrollbarColumn},
-
-	{[]fuzz.RuleInfo{
-		{Name: "frame-size", Family: "layout", Doc: "the frame handed to the host is wider or taller than the host"},
-	}, checkFrameFitsTheHost},
-
-	{[]fuzz.RuleInfo{
-		{Name: "rail-hits-nav", Family: "rail", Doc: "a rail hit target lands on a row the rail does not own"},
-		{Name: "rail-hit-band", Family: "rail", Doc: "a rail hit target leaves the rail's own column band"},
-		{Name: "rail-hit-cells", Family: "rail", Doc: "a rail hit rectangle does not cover the cells it was painted on"},
-		{Name: "rail-cursor", Family: "rail", Doc: "the rail's cursor points at a row that is not selectable"},
-	}, checkRailAddressing},
-
-	{[]fuzz.RuleInfo{
-		{Name: "rail-signature", Family: "rail", Doc: "the rail's drawn output moved and its cache signature did not"},
-	}, checkRailSignatureFollowsTheRail},
-
-	{[]fuzz.RuleInfo{
-		{Name: "guest-cells", Family: "render", Doc: "something painted into a cell a pane's guest owns"},
-	}, checkGuestCellsAreNotPaintedOver},
-
-	{[]fuzz.RuleInfo{
-		{Name: "divider-glyph", Family: "render", Doc: "a divider cell holds a glyph from outside the active border style"},
-	}, checkDividersUseTheirOwnGlyphs},
-}
-
 var fuzzCheckRules = []fuzz.RuleInfo{
 	{Name: "render-panic", Family: "process", Doc: "a rule panicked composing a frame, which in the real render loop kills the process"},
-}
-
-func (f *fuzzOS) Rules() []fuzz.RuleInfo {
-	out := make([]fuzz.RuleInfo, 0, len(fuzzRules)+len(fuzzCheckRules))
-	for _, r := range fuzzRules {
-		out = append(out, r.rules...)
-	}
-	return append(out, fuzzCheckRules...)
-}
-
-func (f *fuzzOS) Check() (found []fuzz.Violation) {
-	if f.m.QuitRequested {
-		return nil
-	}
-	defer func() {
-		if r := recover(); r != nil {
-			found = vio("render-panic", "%v (after %s, %d panes, %dx%d)",
-				r, f.lastAction, len(f.m.Windows), f.m.Width, f.m.Height)
-		}
-	}()
-	m := f.m
-	for _, entry := range fuzzRules {
-		if vs := entry.check(f); len(vs) > 0 {
-			for i := range vs {
-				vs[i].Detail += fmt.Sprintf(" [after %s, %d panes, %dx%d]",
-					f.lastAction, len(m.Windows), m.Width, m.Height)
-			}
-			return vs
-		}
-	}
-	return nil
 }
 
 func checkNoRecoveredPanic(f *fuzzOS) []fuzz.Violation {
@@ -538,25 +444,6 @@ func (f *fuzzOS) deferring() bool {
 		f.m.announceGestureHeld
 }
 
-func checkDividersUseTheirOwnGlyphs(f *fuzzOS) []fuzz.Violation {
-	m := f.m
-	if !f.m.Settings.SharedBorders || !f.framePaintsPanes() {
-		return nil
-	}
-	own := styleGlyphs(lipgloss.Border(f.m.Settings.GetBorderForStyle()))
-	if own == "" {
-		return nil
-	}
-	g := f.renderGrid()
-	for _, c := range dividerCells(m) {
-		if got := cellAt(g, c.X, c.Y); !strings.ContainsRune(own, got) {
-			return vio("divider-glyph", "divider cell (%d,%d) is %q, outside style %q's own glyphs %q",
-				c.X, c.Y, string(got), f.m.Settings.BorderStyle, own)
-		}
-	}
-	return nil
-}
-
 func animationInFlight(m *OS) bool {
 	if m.motion.exiting > 0 {
 		return true
@@ -594,7 +481,7 @@ func (f *fuzzOS) framePaintsPanes() bool {
 }
 
 func (f *fuzzOS) hasRoomToDraw() bool {
-	b := f.m.GetBSPBounds()
+	b := usableForTest(f.m)
 	return b.W > 0 && b.H > 0 && f.m.GetRenderWidth() > 0 && f.m.GetRenderHeight() > 0
 }
 

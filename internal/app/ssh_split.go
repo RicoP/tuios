@@ -1,22 +1,9 @@
 package app
 
 import (
-	"github.com/Gaurav-Gosain/tuios/internal/layout"
 	"github.com/Gaurav-Gosain/tuios/internal/session"
 	"github.com/Gaurav-Gosain/tuios/internal/terminal"
 )
-
-// SplitFocusedHorizontalSSH is SplitFocusedHorizontal that follows the
-// focused pane into ssh.
-func (m *OS) SplitFocusedHorizontalSSH() {
-	m.splitFocused(layout.PreselectionDown, true)
-}
-
-// SplitFocusedVerticalSSH is SplitFocusedVertical that follows the focused
-// pane into ssh.
-func (m *OS) SplitFocusedVerticalSSH() {
-	m.splitFocused(layout.PreselectionRight, true)
-}
 
 // NewWindowSSH is NewWindowHere that follows the focused pane into ssh.
 func (m *OS) NewWindowSSH() {

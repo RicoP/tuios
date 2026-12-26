@@ -636,7 +636,6 @@ An action in `[keybindings.gui]` can also have the name of its guios menu comman
 
 ```toml
 [keybindings.gui]
-split_vertical = ["ctrl+alt+v"]
 "pane.split.right" = ["ctrl+alt+v"]
 ```
 
@@ -1785,7 +1784,6 @@ section:
 
 ```toml
 [keybindings.layout_prefix]
-set_master_position_center = ["c"]
 ```
 
 See [LAYOUT_MODES.md](LAYOUT_MODES.md#master-stack-layout).
@@ -2000,8 +1998,6 @@ on the workspace in the multifocus set, so typing goes to all of them. See
 
 ```toml
 [keybindings.window_prefix]
-mark_pane = ["m"]
-join_marked_right = ["J"]
 ```
 
 ## Menus nested under the leader
@@ -2102,10 +2098,6 @@ title = "Resize"
 exclusive = true
 
 [keybindings.modes.resize.keys]
-resize_pane_left_5 = ["h"]
-resize_pane_down_5 = ["j"]
-resize_pane_up_5 = ["k"]
-resize_pane_right_5 = ["l"]
 "enter_mode:split" = ["s"]
 
 [keybindings.modes.split]
@@ -2113,8 +2105,6 @@ title = "Split"
 once = true
 
 [keybindings.modes.split.keys]
-split_vertical = ["v"]
-split_horizontal = ["x"]
 ```
 
 `Ctrl+B y` turns on the resize mode. Then `h h h` narrows the pane by three
@@ -2178,8 +2168,6 @@ window-management mode:
 
 ```toml
 [keybindings.layout]
-split_ssh_vertical = ["alt+v"]
-split_ssh_horizontal = ["alt+s"]
 new_window_ssh = ["alt+w"]
 ```
 
@@ -2656,7 +2644,6 @@ the splits key and give `=` to the list:
 
 ```toml
 [keybindings.prefix_mode]
-equalize_splits = ["E"]
 choose_buffer = ["="]
 ```
 
@@ -3940,7 +3927,6 @@ Put the key in a section where it should work, such as `window_management` or `g
 
 ```toml
 [keybindings.window_management]
-layout_bsp = ["alt+b"]
 
 [keybindings.global]
 theme_picker = ["alt+t"]

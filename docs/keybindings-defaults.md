@@ -74,35 +74,17 @@ Run `tuios keybinds list` to see the keys that your config sets.
 | `alt+7` | `switch_workspace_7` | Switch to workspace 7 |
 | `alt+8` | `switch_workspace_8` | Switch to workspace 8 |
 | `alt+9` | `switch_workspace_9` | Switch to workspace 9 |
-| `=` | `equalize_splits` | Equalize all split ratios |
 | `j` | `focus_down` | Focus the pane below |
 | `k` | `focus_up` | Focus the pane above |
 | `ctrl+shift+down` | `nudge_window_down` | Move the floating window down |
 | `ctrl+shift+left` | `nudge_window_left` | Move the floating window left |
 | `ctrl+shift+right` | `nudge_window_right` | Move the floating window right |
 | `ctrl+shift+up` | `nudge_window_up` | Move the floating window up |
-| `alt+j` | `preselect_down` | Preselect down for next window |
-| `alt+h` | `preselect_left` | Preselect left for next window |
-| `alt+l` | `preselect_right` | Preselect right for next window |
-| `alt+k` | `preselect_up` | Preselect up for next window |
-| `}`, `shift+]` | `resize_height_grow` | Increase focused window height |
-| `]` | `resize_height_grow_top` | Increase focused window height from top edge |
-| `{`, `shift+[` | `resize_height_shrink` | Decrease focused window height |
-| `[` | `resize_height_shrink_top` | Decrease focused window height from top edge |
-| `>`, `shift+.` | `resize_master_grow` | Increase pane width |
-| `.` | `resize_master_grow_left` | Increase pane width from left edge |
-| `<`, `shift+,` | `resize_master_shrink` | Decrease pane width |
-| `R` | `rotate_split` | Rotate split |
+| `}` | `resize_height_grow` | Make the window taller |
+| `{` | `resize_height_shrink` | Make the window shorter |
+| `>` | `resize_master_grow` | Make the window wider |
+| `<` | `resize_master_shrink` | Make the window narrower |
 | `f` | `snap_fullscreen` | Fullscreen |
-| `h` | `snap_left` | Snap or focus left |
-| `l` | `snap_right` | Snap or focus right |
-| `-` | `split_horizontal` | Split the window horizontally (top/bottom) |
-| `\|`, `\` | `split_vertical` | Split the window vertically (left/right) |
-| `J`, `ctrl+down` | `swap_down` | Swap down |
-| `H`, `ctrl+left` | `swap_left` | Swap left |
-| `L`, `ctrl+right` | `swap_right` | Swap right |
-| `K`, `ctrl+up` | `swap_up` | Swap up |
-| `t` | `toggle_tiling` | Toggle tiling mode |
 | `u` | `unsnap` | Unsnap |
 | `i`, `enter` | `enter_terminal_mode` | Enter terminal mode |
 | `esc` | `enter_window_mode` | Enter window management mode |
@@ -528,7 +510,6 @@ Run `tuios keybinds list` to see the keys that your config sets.
 | `ctrl+b y` | `copy_last_output` | Copy the output of the last command |
 | `ctrl+b Q` | `display_panes` | Label the panes and focus one by its label |
 | `ctrl+b E` | `edit_scrollback` | Open the scrollback in the editor |
-| `ctrl+b =` | `equalize_splits` | Equalize all split ratios |
 | `ctrl+b down` | `focus_down` | Focus the pane below |
 | `ctrl+b up` | `focus_up` | Focus the pane above |
 | `ctrl+b G` | `goto_picker` | Go to an agent, session, workspace or pane |
@@ -584,17 +565,13 @@ Run `tuios keybinds list` to see the keys that your config sets.
 | `ctrl+b T` | `prefix_tape` | Enter tape manager prefix |
 | `ctrl+b H` | `prefix_toggle_other_rail` | Toggle the opposite sidebar |
 | `ctrl+b b` | `prefix_toggle_sidebar` | Toggle the session sidebar |
-| `ctrl+b space` | `prefix_toggle_tiling` | Toggle tiling mode |
 | `ctrl+b u` | `prefix_transfers` | Show the copies between machines |
 | `ctrl+b t` | `prefix_window` | Enter window prefix |
 | `ctrl+b w` | `prefix_workspace` | Enter workspace prefix |
 | `ctrl+b W` | `prefix_workspace_switcher` | Go to a workspace of this session |
 | `ctrl+b K` | `prev_agent` | Previous agent pane, in the rail's order |
 | `ctrl+b (` | `prev_session` | Previous session |
-| `ctrl+b R` | `rotate_split` | Rotate split |
 | `ctrl+b I` | `set_note` | Write a note for the session: what it is for or what comes next |
-| `ctrl+b -` | `split_horizontal` | Split the window horizontally (top/bottom) |
-| `ctrl+b \|`, `ctrl+b \` | `split_vertical` | Split the window vertically (left/right) |
 | `ctrl+b left` | `terminal_focus_left` | Focus the pane to the left |
 | `ctrl+b right` | `terminal_focus_right` | Focus the pane to the right |
 | `ctrl+b Z` | `toggle_calm` | Calm mode |
@@ -612,19 +589,9 @@ Run `tuios keybinds list` to see the keys that your config sets.
 | `ctrl+b t esc` | `prefix_cancel` | Cancel the window prefix |
 | `ctrl+b t tab` | `prefix_next_window` | Next window |
 | `ctrl+b t shift+tab` | `prefix_prev_window` | Previous window |
-| `ctrl+b t }`, `ctrl+b t shift+]` | `resize_height_grow` | Increase focused window height |
-| `ctrl+b t {`, `ctrl+b t shift+[` | `resize_height_shrink` | Decrease focused window height |
-| `ctrl+b t >`, `ctrl+b t shift+.` | `resize_master_grow` | Increase pane width |
-| `ctrl+b t <`, `ctrl+b t shift+,` | `resize_master_shrink` | Decrease pane width |
 | `ctrl+b t C` | `slow_commands` | Show the slow commands |
-| `ctrl+b t J` | `swap_down` | Swap down |
-| `ctrl+b t H` | `swap_left` | Swap left |
-| `ctrl+b t L` | `swap_right` | Swap right |
-| `ctrl+b t K` | `swap_up` | Swap up |
 | `ctrl+b t o` | `toggle_pane_log` | Log the focused pane to a file, or stop its log |
-| `ctrl+b t t` | `toggle_tiling` | Toggle tiling mode |
 | `ctrl+b t m` | `toggle_time_marks` | Show or hide when commands and agent turns ran |
-| `ctrl+b t f` | `window_prefix_float` | Float or tile the pane |
 | `ctrl+b t r` | `window_prefix_rename` | Rename window |
 
 ## Minimize prefix (ctrl+b m)
@@ -696,28 +663,9 @@ Run `tuios keybinds list` to see the keys that your config sets.
 
 | Keys | Action | Description |
 |---|---|---|
-| `ctrl+b L i` | `add_master` | Make one more pane a master pane |
-| `ctrl+b L o` | `cycle_master_position` | Move the master panes to the next side: left, right, top, bottom, center |
-| `ctrl+b L m` | `focus_master` | Focus the master pane |
 | `ctrl+b L l` | `layout_prefix_load` | Open the layout picker |
 | `ctrl+b L s` | `layout_prefix_save` | Save the current layout |
 | `ctrl+b L esc` | `prefix_cancel` | Leave the prefix menu |
-| `ctrl+b L d` | `remove_master` | Make one pane fewer a master pane |
-| `ctrl+b L shift+5` | `resize_height_50` | Set focused window height to 50% |
-| `ctrl+b L shift+6` | `resize_height_60` | Set focused window height to 60% |
-| `ctrl+b L shift+7` | `resize_height_70` | Set focused window height to 70% |
-| `ctrl+b L shift+8` | `resize_height_80` | Set focused window height to 80% |
-| `ctrl+b L shift+9` | `resize_height_90` | Set focused window height to 90% |
-| `ctrl+b L 5` | `resize_width_50` | Set focused window width to 50% |
-| `ctrl+b L 6` | `resize_width_60` | Set focused window width to 60% |
-| `ctrl+b L 7` | `resize_width_70` | Set focused window width to 70% |
-| `ctrl+b L 8` | `resize_width_80` | Set focused window width to 80% |
-| `ctrl+b L 9` | `resize_width_90` | Set focused window width to 90% |
-| `ctrl+b L 1` | `snap_corner_1` | Snap to top-left |
-| `ctrl+b L 2` | `snap_corner_2` | Snap to top-right |
-| `ctrl+b L 3` | `snap_corner_3` | Snap to bottom-left |
-| `ctrl+b L 4` | `snap_corner_4` | Snap to bottom-right |
-| `ctrl+b L enter` | `swap_with_master` | Swap the focused pane with the master pane |
 
 ## Lists
 
@@ -751,7 +699,7 @@ Run `tuios keybinds list` to see the keys that your config sets.
 | `ctrl+shift+l` | `add_machine` | Add a machine |
 | `ctrl+shift+w` | `close_window` | Close window |
 | `ctrl+shift+p` | `command_palette` | Open the command palette |
-| `ctrl+shift+=` | `equalize_splits` | Equalize all split ratios |
+| `ctrl+shift+=` | `equalize_splits` | equalize splits |
 | `alt+down` | `focus_down` | Focus the pane below |
 | `alt+up` | `focus_up` | Focus the pane above |
 | `ctrl+alt+a` | `gui_agent_artifacts` | Show what the selected agent has shown, such as a TML form |
@@ -810,7 +758,7 @@ Run `tuios keybinds list` to see the keys that your config sets.
 | `ctrl+shift+j` | `prefix_next_attention` | Jump to the oldest item needing you |
 | `ctrl+shift+[` | `prev_session` | Previous session |
 | `alt+pgup` | `prev_workspace` | Switch to the previous workspace that has panes |
-| `ctrl+shift+alt+r` | `rotate_split` | Rotate split |
+| `ctrl+shift+alt+r` | `rotate_split` | rotate split |
 | `ctrl+alt+1` | `send_to_workspace_1` | Send the focused pane to workspace 1 |
 | `ctrl+alt+2` | `send_to_workspace_2` | Send the focused pane to workspace 2 |
 | `ctrl+alt+3` | `send_to_workspace_3` | Send the focused pane to workspace 3 |
@@ -820,12 +768,12 @@ Run `tuios keybinds list` to see the keys that your config sets.
 | `ctrl+alt+7` | `send_to_workspace_7` | Send the focused pane to workspace 7 |
 | `ctrl+alt+8` | `send_to_workspace_8` | Send the focused pane to workspace 8 |
 | `ctrl+alt+9` | `send_to_workspace_9` | Send the focused pane to workspace 9 |
-| `ctrl+shift+e` | `split_horizontal` | Split the window horizontally (top/bottom) |
-| `ctrl+shift+d` | `split_vertical` | Split the window vertically (left/right) |
-| `ctrl+shift+alt+down` | `swap_down` | Swap down |
-| `ctrl+shift+alt+left` | `swap_left` | Swap left |
-| `ctrl+shift+alt+right` | `swap_right` | Swap right |
-| `ctrl+shift+alt+up` | `swap_up` | Swap up |
+| `ctrl+shift+e` | `split_horizontal` | split horizontal |
+| `ctrl+shift+d` | `split_vertical` | split vertical |
+| `ctrl+shift+alt+down` | `swap_down` | swap down |
+| `ctrl+shift+alt+left` | `swap_left` | swap left |
+| `ctrl+shift+alt+right` | `swap_right` | swap right |
+| `ctrl+shift+alt+up` | `swap_up` | swap up |
 | `alt+1` | `switch_workspace_1` | Switch to workspace 1 |
 | `alt+2` | `switch_workspace_2` | Switch to workspace 2 |
 | `alt+3` | `switch_workspace_3` | Switch to workspace 3 |
@@ -928,8 +876,6 @@ Run `tuios keybinds list` to see the keys that your config sets.
 |  | `close_workspace` | Close every pane on a workspace, after a confirmation |
 |  | `copy_mode_first_nonblank` | Copy mode: go to the first nonblank character of the line |
 |  | `copy_mode_top` | Copy mode: go to the first line |
-|  | `cycle_layout` | Cycle the layout: BSP, master-stack, scrolling |
-|  | `cycle_tiling_scheme` | Cycle the workspace's tiling scheme: spiral, longest side, alternate, smart split, columns |
 |  | `dispatch_pause` | Pause all task dispatch |
 |  | `dispatch_resume` | Start task dispatch again |
 |  | `edit_theme` | Edit the current theme |
@@ -939,30 +885,13 @@ Run `tuios keybinds list` to see the keys that your config sets.
 |  | `host_disconnect` | Close the link to a machine until you connect it again |
 |  | `host_mute` | Keep a machine's finished and errored agents out of the Inbox |
 |  | `host_unmute` | Show all of a machine's rows in the Inbox again |
-|  | `join_marked_down` | Join the marked pane below this one |
-|  | `join_marked_left` | Join the marked pane left of this one |
-|  | `join_marked_right` | Join the marked pane right of this one |
-|  | `join_marked_up` | Join the marked pane above this one |
 |  | `kill_session` | Kill the session the menu was opened on |
 |  | `kill_session_next` | Kill session, go to next |
 |  | `kill_session_quit` | Kill session and quit |
 |  | `last_session` | Go back to the last session |
 |  | `last_workspace` | Go back to the last workspace |
-|  | `layout_bsp` | Tile the workspace as a BSP tree |
-|  | `layout_master_stack` | Tile the workspace as master and stack |
-|  | `layout_off` | Turn tiling off on the workspace |
-|  | `layout_scrolling` | Tile the workspace as scrolling columns |
 |  | `leave_mode` | Turn off the key mode on top |
 |  | `look_picker` | Choose a look: a theme with its borders and dock |
-|  | `mark_pane` | Mark the focused pane, or clear the mark |
-|  | `move_divider_down_20` | Move the pane divider down by 20 |
-|  | `move_divider_down_5` | Move the pane divider down by 5 |
-|  | `move_divider_left_20` | Move the pane divider left by 20 |
-|  | `move_divider_left_5` | Move the pane divider left by 5 |
-|  | `move_divider_right_20` | Move the pane divider right by 20 |
-|  | `move_divider_right_5` | Move the pane divider right by 5 |
-|  | `move_divider_up_20` | Move the pane divider up by 20 |
-|  | `move_divider_up_5` | Move the pane divider up by 5 |
 |  | `move_workspace_left` | Swap this workspace with the one before it |
 |  | `move_workspace_right` | Swap this workspace with the one after it |
 |  | `multi_copy_mode` | Copy mode in every pane of the multifocus set |
@@ -988,23 +917,6 @@ Run `tuios keybinds list` to see the keys that your config sets.
 |  | `reload_config` | Reload the config file |
 |  | `rename_session` | Rename the session the menu was opened on |
 |  | `rename_workspace` | Rename the workspace the session is showing |
-|  | `resize_height_10` | Set focused window height to 10% |
-|  | `resize_height_20` | Set focused window height to 20% |
-|  | `resize_height_30` | Set focused window height to 30% |
-|  | `resize_height_40` | Set focused window height to 40% |
-|  | `resize_master_shrink_left` | Decrease pane width from left edge |
-|  | `resize_pane_down_20` | Heighten the focused pane by 20 |
-|  | `resize_pane_down_5` | Heighten the focused pane by 5 |
-|  | `resize_pane_left_20` | Narrow the focused pane by 20 |
-|  | `resize_pane_left_5` | Narrow the focused pane by 5 |
-|  | `resize_pane_right_20` | Widen the focused pane by 20 |
-|  | `resize_pane_right_5` | Widen the focused pane by 5 |
-|  | `resize_pane_up_20` | Shorten the focused pane by 20 |
-|  | `resize_pane_up_5` | Shorten the focused pane by 5 |
-|  | `resize_width_10` | Set focused window width to 10% |
-|  | `resize_width_20` | Set focused window width to 20% |
-|  | `resize_width_30` | Set focused window width to 30% |
-|  | `resize_width_40` | Set focused window width to 40% |
 |  | `restart_daemon` | Restart the daemon with the newest tuios installed |
 |  | `rex_detach` | Rex: detach the pane and keep its shell running on the Rex server |
 |  | `screenshot` | Pick what to screenshot |
@@ -1015,21 +927,9 @@ Run `tuios keybinds list` to see the keys that your config sets.
 |  | `selection_search` | Agents view: search the thread for the selected text |
 |  | `send_prefix` | Send the leader key to the focused pane |
 |  | `set_accent` | Accent color |
-|  | `set_master_position_bottom` | Put the master panes at the bottom |
-|  | `set_master_position_center` | Put the master panes in the center, with the stack on both sides |
-|  | `set_master_position_left` | Put the master panes on the left |
-|  | `set_master_position_right` | Put the master panes on the right |
-|  | `set_master_position_top` | Put the master panes at the top |
 |  | `set_session_accent` | Session color |
-|  | `set_tiling_scheme_alternate` | Set the workspace's tiling scheme to alternate |
-|  | `set_tiling_scheme_columns` | Set the workspace's tiling scheme to columns |
-|  | `set_tiling_scheme_longest_side` | Set the workspace's tiling scheme to longest side |
-|  | `set_tiling_scheme_smart_split` | Set the workspace's tiling scheme to smart split |
-|  | `set_tiling_scheme_spiral` | Set the workspace's tiling scheme to spiral |
 |  | `settings_sidebar` | Sidebar settings |
 |  | `share_look` | Share my look |
-|  | `split_ssh_horizontal` | Split top/bottom, and run the focused pane's ssh in the new pane |
-|  | `split_ssh_vertical` | Split left/right, and run the focused pane's ssh in the new pane |
 |  | `stop_recording` | Stop tape recording |
 |  | `switch_session_1` | Switch to session 1 |
 |  | `switch_session_2` | Switch to session 2 |
@@ -1048,7 +948,6 @@ Run `tuios keybinds list` to see the keys that your config sets.
 |  | `toggle_logs` | Toggle log viewer |
 |  | `toggle_mouse` | Turn mouse capture off or on (off: the terminal selects text) |
 |  | `toggle_multifocus_all` | Add all panes on the workspace to multifocus, or clear it |
-|  | `toggle_shared_borders` | Toggle shared borders between neighbouring panes |
 |  | `url_copy` | Link: copy the web link under the pointer |
 |  | `url_forward` | Link: forward the port of the link under the pointer from the machine of its pane |
 |  | `url_open` | Link: open the web link under the pointer, through a forward for a pane on another machine |

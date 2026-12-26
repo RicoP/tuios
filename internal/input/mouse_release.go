@@ -3,8 +3,6 @@ package input
 import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/Gaurav-Gosain/tuios/internal/app"
-	"github.com/Gaurav-Gosain/tuios/internal/layout"
-	"github.com/Gaurav-Gosain/tuios/internal/terminal"
 	uv "github.com/charmbracelet/ultraviolet"
 )
 
@@ -14,7 +12,7 @@ func handleMouseRelease(msg tea.MouseReleaseMsg, o *app.OS) (*app.OS, tea.Cmd) {
 		o.EndCtrlDrag()
 		o.EndPointerGesture()
 		o.ReleaseGestureAnnouncements()
-		o.ReleaseClickReveal(msg.X, msg.Y)
+
 	}()
 
 	if pointerCaptureRelease(o, msg.Mouse()) {
@@ -189,61 +187,7 @@ func handleMouseRelease(msg tea.MouseReleaseMsg, o *app.OS) (*app.OS, tea.Cmd) {
 		}
 	}
 
-	if draggedWindow := o.LiveWindowDrag(); draggedWindow != nil && o.AutoTiling {
-		mouse := msg.Mouse()
-
-		dragDistance := tiledDragDistance(o, mouse.X, mouse.Y)
-
-		if draggedWindow.IsFloating {
-			o.DraggedWindowIndex = -1
-		} else if o.UseScrollingLayout {
-			swapped := false
-			if dragDistance >= o.DragThreshold() {
-				if target := o.DropTargetAt(mouse.X, mouse.Y); target >= 0 {
-					sl := o.GetOrCreateScrollingLayout()
-					draggedIntID := o.GetWindowIntID(draggedWindow.ID)
-					targetIntID := o.GetWindowIntID(o.Windows[target].ID)
-					dragCol, targetCol := -1, -1
-					for ci, col := range sl.Columns {
-						for _, wid := range col.WindowIDs {
-							if wid == draggedIntID {
-								dragCol = ci
-							}
-							if wid == targetIntID {
-								targetCol = ci
-							}
-						}
-					}
-					if dragCol >= 0 && targetCol >= 0 && dragCol != targetCol {
-						sl.Columns[dragCol], sl.Columns[targetCol] = sl.Columns[targetCol], sl.Columns[dragCol]
-						sl.FocusedCol = targetCol
-						draggedWindow.IsBeingManipulated = false
-						o.ScrollingSetPositions()
-						swapped = true
-					}
-				}
-			}
-			if !swapped {
-				snapBack(o, draggedWindow)
-			}
-			o.DraggedWindowIndex = -1
-		} else if dragDistance >= o.DragThreshold() {
-			if drop, ok := o.TiledDropAt(mouse.X, mouse.Y); ok && drop.Dir != layout.PreselectionNone {
-				if !o.MoveWindowIntoSplit(draggedWindow, drop.Target, drop.Dir) {
-					snapBack(o, draggedWindow)
-				}
-			} else if target := o.DropTargetAt(mouse.X, mouse.Y); target >= 0 {
-				o.SwapWindowsWithOriginal(o.DraggedWindowIndex, target, o.TiledX, o.TiledY, o.TiledWidth, o.TiledHeight)
-			} else {
-				snapBack(o, draggedWindow)
-			}
-		} else {
-			snapBack(o, draggedWindow)
-		}
-		o.DraggedWindowIndex = -1
-	}
-
-	if o.LiveWindowDrag() != nil && !o.AutoTiling {
+	if o.LiveWindowDrag() != nil {
 		mouse := msg.Mouse()
 		dragDistance := abs(mouse.X-o.DragStartX) + abs(mouse.Y-o.DragStartY)
 		if dragDistance >= o.DragThreshold() {
@@ -274,42 +218,16 @@ func handleMouseRelease(msg tea.MouseReleaseMsg, o *app.OS) (*app.OS, tea.Cmd) {
 			o.FlushPTYBuffersAfterResize()
 		}
 
-		tiledResize := wasResizing && resizedWindowIndex >= 0 && resizedWindowIndex < len(o.Windows) &&
-			o.ResizesWithTiling(o.Windows[resizedWindowIndex])
+		tiledResize := false
 
-		if tiledResize && o.UseScrollingLayout {
-			if resizedWindowIndex >= 0 && resizedWindowIndex < len(o.Windows) &&
-				o.Windows[resizedWindowIndex].Width != o.PreResizeState.Width {
-				win := o.Windows[resizedWindowIndex]
-				sl := o.GetOrCreateScrollingLayout()
-				intID := o.GetWindowIntID(win.ID)
-				for ci := range sl.Columns {
-					for _, wid := range sl.Columns[ci].WindowIDs {
-						if wid == intID {
-							sl.Columns[ci].FixedWidth = win.Width
-							sl.Columns[ci].Proportion = 0
-						}
-					}
-				}
-			}
-		}
+		if tiledResize {
 
-		if tiledResize && !o.UseScrollingLayout {
-			o.SyncMasterStackFromGeometry()
-			o.MarkLayoutCustom()
-			o.SyncBSPTreeFromGeometry()
 		}
 
 		for i := range o.Windows {
 			o.Windows[i].IsBeingManipulated = false
 			o.Windows[i].ContentDirty = true
 			o.Windows[i].CachedLayer = nil
-		}
-
-		if tiledResize && o.UseScrollingLayout {
-			o.ScrollingSetPositions()
-		} else if o.PanesBorderless() {
-			o.TileAllWindows()
 		}
 
 		if wasResizing && resizedWindowIndex >= 0 && resizedWindowIndex < len(o.Windows) {
@@ -323,7 +241,6 @@ func handleMouseRelease(msg tea.MouseReleaseMsg, o *app.OS) (*app.OS, tea.Cmd) {
 		o.DragStartX = 0
 		o.DragStartY = 0
 		o.DraggedWindowIndex = -1
-		o.ClearDropZone()
 
 		if wasResizing {
 			settleCmd = app.InteractionSettleCmd()
@@ -342,14 +259,6 @@ func handleMouseRelease(msg tea.MouseReleaseMsg, o *app.OS) (*app.OS, tea.Cmd) {
 	}
 
 	return o, settleCmd
-}
-
-func tiledDragDistance(o *app.OS, x, y int) int {
-	return abs(x-o.DragStartX) + abs(y-o.DragStartY)
-}
-
-func snapBack(o *app.OS, win *terminal.Window) {
-	o.ReturnToDragSlot(win)
 }
 
 func cancelRightClickResize(o *app.OS) {

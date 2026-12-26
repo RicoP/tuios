@@ -56,22 +56,6 @@ func (m *OS) snapInFlight(w *terminal.Window) *ui.Animation {
 	return nil
 }
 
-func (m *OS) animateWindow(w *terminal.Window, x, y, width, height int, dur time.Duration) *ui.Animation {
-	if m.wsSlide.running() || m.arriving {
-		dur = 0
-	}
-	if a := m.snapInFlight(w); a != nil {
-		if dur > 0 {
-			a.Retarget(x, y, width, height, dur, m.layoutClock())
-			return a
-		}
-		m.CancelSnapAnimation(w)
-	}
-	anim := m.newSnapAnimation(w, x, y, width, height, dur)
-	m.addAnimation(anim)
-	return anim
-}
-
 func (m *OS) addAnimation(anim *ui.Animation) {
 	if anim == nil {
 		return
@@ -153,13 +137,6 @@ func (m *OS) calculateDockPosition(windowIndex int) (int, int) {
 		}
 	}
 	return m.GetRenderWidth() / 2, m.GetDockbarContentYPosition()
-}
-
-func (m *OS) layoutAnimationDuration() time.Duration {
-	if m.layoutInstant {
-		return 0
-	}
-	return m.Settings.GetAnimationDuration()
 }
 
 func (m *OS) layoutClock() time.Time {

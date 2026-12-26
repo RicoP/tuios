@@ -5,7 +5,6 @@ import (
 	"github.com/Gaurav-Gosain/tuios/internal/terminal"
 )
 
-// taskListFallbackName labels a window that has not been given a title.
 const taskListFallbackName = "Terminal"
 
 // TaskListWindows returns the windows the dock's task list shows: every window

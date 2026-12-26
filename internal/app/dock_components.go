@@ -382,8 +382,6 @@ func (m *OS) DockComponents() []DockComponentInfo {
 	return out
 }
 
-// dockStripHits is where a workspace strip drawn on the right can be clicked,
-// relative to the block it was drawn in.
 type dockStripHits struct {
 	tabs   []dockWorkspaceHit
 	arrows []dockWorkspaceArrowHit
@@ -400,8 +398,6 @@ func (h *dockStripHits) shift(dx int) {
 	}
 }
 
-// dockPinned reports whether a right-hand component stays on the bar while a
-// notification or a key legend takes the rest of that side.
 func dockPinned(name string) bool {
 	return name == config.DockComponentButtons || name == config.DockComponentWorkspaces || name == config.DockComponentClock
 }
@@ -413,8 +409,6 @@ func (m *OS) renderDockPinnedCells(room int, meterStyle lipgloss.Style) (string,
 	return m.renderDockRightCells(room, meterStyle, dockPinned)
 }
 
-// renderDockRightCells draws the right-hand components. only, when not nil,
-// limits them to the ones it accepts.
 func (m *OS) renderDockRightCells(room int, meterStyle lipgloss.Style, only func(string) bool) (string, []dockCustomHit, []dockCustomHit, dockStripHits) {
 	type segment struct {
 		text    string

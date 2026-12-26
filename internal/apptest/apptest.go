@@ -159,16 +159,15 @@ func New(t testing.TB, opts ...Option) *Fixture {
 
 func (f *Fixture) attach(s *setup) {
 	f.t.Helper()
-	f.M.ApplyLayoutModeName(app.LayoutModeBSP)
-	f.M.AutoTiling = true
+
 	state := &session.SessionState{
 		Name:             "apptest",
 		CurrentWorkspace: 1,
 		NumWorkspaces:    9,
-		AutoTiling:       true,
-		LayoutMode:       app.LayoutModeBSP,
-		WorkspaceFocus:   map[int]string{},
-		Version:          1,
+
+		LayoutMode:     app.LayoutModeBSP,
+		WorkspaceFocus: map[int]string{},
+		Version:        1,
 	}
 	n := 0
 	wsKeys := make([]int, 0, len(s.panes))

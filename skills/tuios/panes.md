@@ -496,7 +496,7 @@ tuios resize-window -s work up 10 -w logs      # the border moves up by 10 perce
 - `split-window` takes a side (`left`, `right`, `up`, `down`) and the flags of
   `new-window`: a command after `--`, `--cwd`, `--keep-open` and `--name`.
   Without `--cwd` the new pane starts in your directory. It prints the new
-  pane's id, and turns tiling on when it is off.
+  pane's id.
 - `--ratio` is the new or moved pane's share of the space, in percent.
 - `zoom-window` without `--on` or `--off` toggles. Zooming a pane on the
   workspace the person sees also focuses it, so zoom only when asked.
@@ -509,14 +509,9 @@ tuios resize-window -s work up 10 -w logs      # the border moves up by 10 perce
 These need a client attached, and say `needs_client` without one:
 
 ```sh
-tuios set-layout -s work --tiling true --equalize
-tuios set-layout -s work --rotate
-tuios set-layout -s work --master-position center --masters 1
 tuios focus-window -s work --direction left
 ```
 
-`--equalize` gives every tiled pane an equal share. In the master-stack layout
-it puts the master back at its configured ratio and shares the rest equally.
 `tuios list-clients` says whether a client shows the session
 (`tuios --skill clients`).
 

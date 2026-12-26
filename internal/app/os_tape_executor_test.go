@@ -189,7 +189,6 @@ func TestApplyStateSyncSkipsInvalidWindows(t *testing.T) {
 // looked built and was not.
 func TestSplitWithoutTilingIsLoud(t *testing.T) {
 	m := focusedOS(t, "")
-	m.AutoTiling = false
 
 	for name, call := range map[string]func() error{
 		"SplitVertical":   m.SplitVertical,

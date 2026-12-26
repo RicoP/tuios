@@ -11,7 +11,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/Gaurav-Gosain/tuios/internal/errfmt"
 	"github.com/Gaurav-Gosain/tuios/internal/jsonx"
-	"github.com/Gaurav-Gosain/tuios/internal/layout"
 	"github.com/Gaurav-Gosain/tuios/internal/layouttmpl"
 	"github.com/Gaurav-Gosain/tuios/internal/listnav"
 	"github.com/Gaurav-Gosain/tuios/internal/terminal"
@@ -48,7 +47,7 @@ func SaveLayoutTemplate(name string, m *OS) error {
 		Name:         name,
 		CreatedAt:    time.Now(),
 		Version:      2,
-		AutoTiling:   m.AutoTiling,
+		AutoTiling:   false,
 		MasterRatio:  m.MasterRatio,
 		ScreenWidth:  m.GetRenderWidth(),
 		ScreenHeight: m.GetRenderHeight(),
@@ -368,8 +367,6 @@ func ApplyLayoutTemplate(tmpl LayoutTemplate, m *OS) {
 		}
 	}
 
-	m.AutoTiling = false
-
 	scaleX, scaleY := 1.0, 1.0
 	if tmpl.ScreenWidth > 0 && tmpl.ScreenHeight > 0 {
 		scaleX = float64(m.GetRenderWidth()) / float64(tmpl.ScreenWidth)
@@ -447,25 +444,11 @@ func ApplyLayoutTemplate(tmpl LayoutTemplate, m *OS) {
 		existingWindows[i].Minimized = true
 	}
 
-	m.AutoTiling = tmpl.AutoTiling
 	if tmpl.MasterRatio > 0 {
 		m.MasterRatio = tmpl.MasterRatio
 	}
 
-	if m.AutoTiling {
-		if m.UseScrollingLayout {
-			m.TileAllWindows()
-		} else {
-			if tmpl.TilingScheme != "" {
-				if tree := m.GetOrCreateBSPTree(); tree != nil {
-					tree.AutoScheme = layout.ParseAutoScheme(tmpl.TilingScheme)
-				}
-			}
-			m.RebuildBSPTreeFromPositions()
-		}
-	} else {
-		m.ClampWindowsToView()
-	}
+	m.ClampWindowsToView()
 
 	if first != nil {
 		if i := slices.Index(m.Windows, first); i >= 0 {

@@ -1,16 +1,10 @@
 package input
 
 import (
-	"fmt"
 	"image/color"
 	"sort"
 	"strconv"
 	"strings"
-	"testing"
-
-	"github.com/Gaurav-Gosain/tuios/internal/app"
-	"github.com/Gaurav-Gosain/tuios/internal/config"
-	"github.com/Gaurav-Gosain/tuios/internal/theme"
 )
 
 type rgb struct {
@@ -96,73 +90,4 @@ func unfocusedColumns(rows []map[int]rgb, y int, unfocused rgb) []int {
 	}
 	sort.Ints(cols)
 	return cols
-}
-
-// TestSharedBorderDragKeepsFocusedSeparatorHighlighted is the regression guard
-// for a visual artifact: during a shared-borders drag the focused pane's moving
-// divider briefly rendered in the unfocused border color, so a red separator
-// showed up beside the highlighted one and read as an afterimage.
-//
-// The overlay takes its two inputs from different places. Separator positions
-// are collected from the BSP tree, while the highlight is the focused window's
-// perimeter, taken from live window geometry. A frame composed while those two
-// disagree draws the divider at the tree's stale position, which is no longer on
-// the perimeter, so it loses the focus color.
-//
-// The drag is interleaved with PTY output because that is what makes the
-// disagreement observable: terminal output composes a frame on a path that knows
-// nothing about the drag, so it lands between a motion event and the ratio sync
-// that motion deferred.
-func TestSharedBorderDragKeepsFocusedSeparatorHighlighted(t *testing.T) {
-	app.SetInputHandler(HandleInput)
-
-	prev := config.Global.SharedBorders
-	config.Global.SharedBorders = true
-	t.Cleanup(func() { config.Global.SharedBorders = prev })
-
-	m := benchResizeOS(t, 4)
-	startX, startY := m.ResizeStartX, m.ResizeStartY
-
-	unfocused := rgbOf(theme.BorderUnfocused())
-	focused := rgbOf(theme.BorderFocusedWindow())
-	if unfocused == focused {
-		t.Fatal("theme border colors are identical; the check cannot tell them apart")
-	}
-
-	_ = m.View()
-
-	var bad []string
-	const steps = 24
-	for i := 1; i <= steps; i++ {
-		_, _ = m.Update(motionAt(startX-i, startY))
-		m.SettlePointerMotion()
-		_, _ = m.Update(app.PTYDataMsg{})
-
-		frame := m.View().Content
-		win := m.GetFocusedWindow()
-		if win == nil {
-			t.Fatal("no focused window mid-drag")
-		}
-		edge := win.X + win.Width
-		rows := frameFG(frame)
-
-		reds, cyans := 0, 0
-		for y := win.Y; y < win.Y+win.Height && y < len(rows); y++ {
-			switch rows[y][edge] {
-			case unfocused:
-				reds++
-			case focused:
-				cyans++
-			}
-		}
-		if reds > 0 || cyans == 0 {
-			bad = append(bad, fmt.Sprintf("frame %d (edge x=%d): %d unfocused cells, %d focused cells; unfocused columns on row %d: %v",
-				i, edge, reds, cyans, win.Y+1, unfocusedColumns(rows, win.Y+1, unfocused)))
-		}
-	}
-
-	if len(bad) > 0 {
-		t.Fatalf("the focused pane's divider was not drawn in the focus color on %d of %d frames:\n  %s",
-			len(bad), steps, strings.Join(bad, "\n  "))
-	}
 }

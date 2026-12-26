@@ -214,7 +214,7 @@ func (m *OS) followWindowLink(target tuiosLink, rawURL string, sessions []sessio
 		return nil
 	}
 	m.FocusWindow(i)
-	m.RevealFocusedColumn()
+
 	return nil
 }
 

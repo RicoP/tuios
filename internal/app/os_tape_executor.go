@@ -287,9 +287,6 @@ func (m *OS) GetSessionInfoData() map[string]any {
 	}
 
 	tilingMode := "floating"
-	if m.AutoTiling {
-		tilingMode = "tiling"
-	}
 
 	dockbarPosition := m.Settings.DockbarPosition
 	if dockbarPosition == "" {
@@ -320,7 +317,7 @@ func (m *OS) GetSessionInfoData() map[string]any {
 		"total_windows":      len(m.Windows),
 		"focused_window_id":  focusedWindowID,
 		"mode":               mode,
-		"tiling_enabled":     m.AutoTiling,
+		"tiling_enabled":     false,
 		"tiling_mode":        tilingMode,
 		"layout_mode":        m.LayoutModeName(),
 		"theme":              themeName,
@@ -428,11 +425,9 @@ func (m *OS) SwitchWorkspace(workspace int) error {
 	return nil
 }
 
-// ToggleTiling toggles tiling mode.
+// ToggleTiling is refused: there is no tiling to turn on.
 func (m *OS) ToggleTiling() error {
-	m.ToggleAutoTiling()
-	m.MarkAllDirty()
-	return nil
+	return errNoTiling
 }
 
 // SetMode sets the interaction mode.
@@ -490,7 +485,7 @@ func (m *OS) FocusWindowByID(windowID string) error {
 				m.RestoreWindow(i)
 			}
 			m.FocusWindow(i)
-			m.RevealFocusedColumn()
+
 			m.MarkAllDirty()
 			return nil
 		}
@@ -580,17 +575,13 @@ func (m *OS) RestoreWindowByName(name string) error {
 	return m.RestoreWindowByID(win.ID)
 }
 
-// EnableTiling enables tiling mode.
+// EnableTiling is refused: there is no tiling to turn on.
 func (m *OS) EnableTiling() error {
-	m.SetAutoTiling(true)
-	m.MarkAllDirty()
-	return nil
+	return errNoTiling
 }
 
-// DisableTiling disables tiling mode.
+// DisableTiling succeeds: tiling is always off, so old tapes keep running.
 func (m *OS) DisableTiling() error {
-	m.SetAutoTiling(false)
-	m.MarkAllDirty()
 	return nil
 }
 
@@ -598,11 +589,7 @@ func (m *OS) DisableTiling() error {
 // off, or when the pane floats above a tiled workspace, where the tiler does
 // not own its rectangle.
 func (m *OS) CanSnapFocused() bool {
-	if !m.AutoTiling {
-		return true
-	}
-	fw := m.GetFocusedWindow()
-	return fw != nil && fw.IsFloating && !fw.Minimized
+	return true
 }
 
 // SnapByDirection snaps the focused window to a direction with tiling off,
@@ -674,112 +661,41 @@ func (m *OS) MoveAndFollowWorkspaceByID(windowID string, workspace int) error {
 	return errfmt.Errorf("window not found: %s", windowID)
 }
 
-var errTilingOff = errors.New("tiling is off. Run EnableTiling before this command")
+var errNoTiling = errors.New("this build of tuios has no tiling")
 
 var errNoFocusedWindow = errors.New("no focused window")
 
 // SplitHorizontal splits the focused window horizontally.
 func (m *OS) SplitHorizontal() error {
-	if !m.AutoTiling {
-		return errTilingOff
-	}
-	if m.GetFocusedWindow() == nil {
-		return errNoFocusedWindow
-	}
-	before := len(m.Windows)
-	m.SplitFocusedHorizontal()
-	m.awaitNewWindow(before)
-	m.MarkAllDirty()
-	return nil
+	return errNoTiling
 }
 
 // SplitVertical splits the focused window vertically.
 func (m *OS) SplitVertical() error {
-	if !m.AutoTiling {
-		return errTilingOff
-	}
-	if m.GetFocusedWindow() == nil {
-		return errNoFocusedWindow
-	}
-	before := len(m.Windows)
-	m.SplitFocusedVertical()
-	m.awaitNewWindow(before)
-	m.MarkAllDirty()
-	return nil
+	return errNoTiling
 }
 
 // SplitToward splits the focused window and puts the new one on side of it:
 // left, right, up or down. horizontal and vertical are down and right.
 func (m *OS) SplitToward(side string) error {
-	if !m.AutoTiling {
-		return errTilingOff
-	}
-	if m.GetFocusedWindow() == nil {
-		return errNoFocusedWindow
-	}
-	var dir layout.PreselectionDir
-	switch side {
-	case "left":
-		dir = layout.PreselectionLeft
-	case "right":
-		dir = layout.PreselectionRight
-	case "up":
-		dir = layout.PreselectionUp
-	case "down":
-		dir = layout.PreselectionDown
-	default:
-		return errfmt.Errorf("unknown split side %q (use left, right, up or down)", side)
-	}
-	before := len(m.Windows)
-	m.splitFocused(dir, false)
-	m.awaitNewWindow(before)
-	m.MarkAllDirty()
-	return nil
+	return errNoTiling
 }
 
 // RotateSplit rotates the split direction at the focused window. When the
 // layout on screen cannot rotate, it reports why, so set-layout --rotate and
 // run-command RotateSplit say what the dock says.
 func (m *OS) RotateSplit() error {
-	if !m.AutoTiling {
-		return errTilingOff
-	}
-	msg, level := m.RotateFocusedSplit()
-	m.MarkAllDirty()
-	if level == "warning" {
-		return errors.New(msg)
-	}
-	return nil
+	return errNoTiling
 }
 
 // EqualizeSplitsExec equalizes all split ratios.
 func (m *OS) EqualizeSplitsExec() error {
-	if !m.AutoTiling {
-		return errTilingOff
-	}
-	m.EqualizeSplits()
-	m.MarkAllDirty()
-	return nil
+	return errNoTiling
 }
 
 // Preselect sets the preselection direction for the next window.
 func (m *OS) Preselect(direction string) error {
-	if !m.AutoTiling {
-		return errTilingOff
-	}
-	switch direction {
-	case "left":
-		m.SetPreselection(layout.PreselectionLeft)
-	case "right":
-		m.SetPreselection(layout.PreselectionRight)
-	case "up":
-		m.SetPreselection(layout.PreselectionUp)
-	case "down":
-		m.SetPreselection(layout.PreselectionDown)
-	default:
-		m.ClearPreselection()
-	}
-	return nil
+	return errNoTiling
 }
 
 func (m *OS) remember(path, value string) {
@@ -955,14 +871,7 @@ func (m *OS) ShowNotificationCmd(message, notificationType string) error {
 }
 
 func (m *OS) focusTiledNeighbour(direction string) error {
-	if m.UseScrollingLayout {
-		if direction == "left" {
-			m.ScrollingFocusLeft()
-		} else {
-			m.ScrollingFocusRight()
-		}
-		return nil
-	}
+
 	return m.FocusDirection(direction)
 }
 
@@ -981,7 +890,7 @@ func (m *OS) FocusDirection(direction string) error {
 		return errfmt.Errorf("no window %s of the focused one", direction)
 	}
 	m.FocusWindow(targetIndex)
-	m.RevealFocusedColumn()
+
 	m.MarkAllDirty()
 
 	return nil
@@ -991,37 +900,7 @@ func (m *OS) FocusDirection(direction string) error {
 // error says what was wrong and what the command takes, because run-command
 // shows it to the caller.
 func (m *OS) MasterLayoutExec(command tape.CommandType, args []string) error {
-	if !m.AutoTiling {
-		return errfmt.Errorf("%s needs tiling. Turn tiling on first", command)
-	}
-	switch command {
-	case tape.CommandTypeSetMasterPosition:
-		if !m.SetMasterPosition(args[0]) {
-			return errfmt.Errorf("%q is not a master position. Use %s", args[0], strings.Join(config.MasterPositions, ", "))
-		}
-	case tape.CommandTypeSetMasterCount:
-		n, err := strconv.Atoi(args[0])
-		if err != nil || !config.ValidMasterCount(n) {
-			return errfmt.Errorf("%q is not a master count. Use a number from %d to %d", args[0], config.MasterCountMin, config.MasterCountMax)
-		}
-		m.SetMasterCount(n)
-	case tape.CommandTypeCycleMasterPosition:
-		m.CycleMasterPosition()
-	case tape.CommandTypeAddMaster:
-		m.AddMaster()
-	case tape.CommandTypeRemoveMaster:
-		m.RemoveMaster()
-	case tape.CommandTypeSwapWithMaster:
-		if !m.SwapWithMaster() {
-			return errfmt.Errorf("%s needs the master-stack layout and a pane to swap with", command)
-		}
-	case tape.CommandTypeFocusMaster:
-		if !m.FocusMaster() {
-			return errfmt.Errorf("%s needs the master-stack layout and a pane", command)
-		}
-	}
-	m.MarkAllDirty()
-	return nil
+	return errfmt.Errorf("%s: %w", command, errNoTiling)
 }
 
 // ToggleZoomExec toggles zoom on the focused window (tape executor interface).
@@ -1047,16 +926,7 @@ func (m *OS) ScreenshotExec() error {
 
 // SmartSplitFocusedExec performs a smart split on the focused window (tape executor interface).
 func (m *OS) SmartSplitFocusedExec() error {
-	if !m.AutoTiling {
-		return errTilingOff
-	}
-	if m.GetFocusedWindow() == nil {
-		return errNoFocusedWindow
-	}
-	before := len(m.Windows)
-	m.SmartSplitFocused()
-	m.awaitNewWindow(before)
-	return nil
+	return errNoTiling
 }
 
 // ShowCommandPaletteExec opens the command palette (tape executor interface).
@@ -1295,15 +1165,10 @@ func (m *OS) findWindowInDirection(from *terminal.Window, side layout.Side) int 
 	if from.Zoomed && !m.zoomUsesLayout(from) && from.PreZoomWidth > 0 && from.PreZoomHeight > 0 {
 		origin = layout.Rect{X: from.PreZoomX, Y: from.PreZoomY, W: from.PreZoomWidth, H: from.PreZoomHeight}
 	}
-	if n := layout.Neighbour(origin, cands, side, !m.AutoTiling); n >= 0 {
+	if n := layout.Neighbour(origin, cands, side, true); n >= 0 {
 		return index[n]
 	}
-	if m.AutoTiling && m.Settings.FocusWrap &&
-		(!m.UseScrollingLayout || side == layout.SideUp || side == layout.SideDown) {
-		if n := layout.Wrap(origin, cands, side); n >= 0 {
-			return index[n]
-		}
-	}
+
 	return -1
 }
 

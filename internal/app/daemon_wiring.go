@@ -320,13 +320,12 @@ func (m *OS) adoptEmptySessionVersion(state *session.SessionState) {
 	m.focusGivenSet, m.tilingGivenSet = false, false
 	if state != nil {
 		defer m.noteStateGiven(state)
-		m.AutoTiling = state.AutoTiling
+
 		m.WorkspaceLayoutMode = make(map[int]string, len(state.WorkspaceLayoutModes))
 		maps.Copy(m.WorkspaceLayoutMode, state.WorkspaceLayoutModes)
-		m.ApplyLayoutModeName(state.LayoutMode)
-		m.adoptSessionLayoutMode(state)
+
 	} else {
-		m.AutoTiling = false
+
 	}
 	m.joinSession(state)
 }
@@ -338,26 +337,11 @@ func (m *OS) rehydrateWindows(state *session.SessionState) {
 	if err := m.SetupPTYOutputHandlers(); err != nil {
 		m.LogWarn("Failed to set up PTY handlers: %v", err)
 	}
-	if m.AutoTiling {
-		m.TileAllWindows()
-	}
+
 	m.SyncDaemonPTYDimensions()
 	m.pushArrivalLayout(state)
 }
 
 func (m *OS) pushArrivalLayout(state *session.SessionState) {
-	if !m.AutoTiling || !m.answersLayout() {
-		return
-	}
-	byID := make(map[string]*session.WindowState, len(state.Windows))
-	for i := range state.Windows {
-		byID[state.Windows[i].ID] = &state.Windows[i]
-	}
-	if m.laidOutOffState(byID) {
-		m.SyncStateToDaemon()
-	}
-}
-
-func (m *OS) answersLayout() bool {
-	return m.DaemonClient != nil && !m.DaemonClient.IsViewOnly()
+	return
 }

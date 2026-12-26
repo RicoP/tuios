@@ -21,8 +21,6 @@ func twoPaneBSP(t *testing.T) (*OS2, *terminal.Window, *terminal.Window) {
 		WorkspaceFocus:       make(map[int]int),
 		Width:                cols,
 		Height:               rows,
-		AutoTiling:           true,
-		UseBSPLayout:         true,
 		SharedBorders:        config.Global.SharedBorders,
 		FocusedWindow:        0,
 		PendingResizes:       make(map[string][2]int),
@@ -50,19 +48,9 @@ func twoPaneBSP(t *testing.T) (*OS2, *terminal.Window, *terminal.Window) {
 		}
 		t.Cleanup(win.Close)
 		win.Workspace = 1
-		win.Tiled = true
 		m.Windows = append(m.Windows, win)
 	}
-	m.TileAllWindows()
-	tree := m.WorkspaceTrees[m.CurrentWorkspace]
-	if tree == nil {
-		t.Fatal("no BSP tree")
-	}
-	for intID, rect := range tree.ApplyLayout(m.GetBSPBounds(), sharedGap()) {
-		if win := m.GetWindowByIntID(intID); win != nil {
-			win.X, win.Y, win.Width, win.Height = rect.X, rect.Y, rect.W, rect.H
-		}
-	}
+	tileForTest(m)
 	return (*OS2)(m), m.Windows[0], m.Windows[1]
 }
 

@@ -28,9 +28,11 @@
   <img alt="TUIOS" src="./assets/demo.gif">
 </picture>
 
-TUIOS is a modern terminal multiplexer and window manager built with Go. It provides a vim-like modal interface with multiple terminal panes, workspaces, BSP tiling, kitty graphics protocol support, and a command palette, all running inside your existing terminal. A daemon keeps sessions alive, reaches sessions on your other machines, and lets the coding agents in your panes report their state and message each other.
+TUIOS is a modern terminal multiplexer and window manager built with Go. It provides a vim-like modal interface with multiple terminal panes, workspaces, a taskbar, kitty graphics protocol support, and a command palette, all running inside your existing terminal. A daemon keeps sessions alive, reaches sessions on your other machines, and lets the coding agents in your panes report their state and message each other.
 
 Built on the Charm stack (Bubble Tea v2, Lipgloss v2), TUIOS features event-driven rendering for near-zero idle CPU usage, flicker-free kitty image passthrough, and comprehensive keyboard/mouse interaction.
+
+> **This branch has no tiling.** Windows float and are moved and resized like on a traditional desktop. The bar is at the bottom: session buttons on the left, the windows of the current workspace next to them, then the workspace list and the clock. One click in a window selects it. Drop a window on the top edge to maximize it. Much of the documentation below and on tuios.dev was written for the tiling version.
 
 ## Documentation
 
@@ -41,8 +43,6 @@ What changed in v0.13.3 is in the [release notes](docs/release-notes/v0.13.3.md)
 ### Quick Links
 - **[Getting Started](https://tuios.dev/docs/getting-started)**: Install and first session
 - **[Keybindings](docs/KEYBINDINGS.md)**: Default keys and how to rebind them
-- **[BSP Tiling](docs/BSP_TILING.md)**: Tiling with preselection and split control
-- **[Layout Modes](docs/LAYOUT_MODES.md)**: BSP, master-stack and scrolling layouts, every window, multifocus
 - **[Configuration](docs/CONFIGURATION.md)**: Customize keybindings, themes, and behavior
 - **[Hooks](docs/HOOKS.md)**: Run shell commands on window, session and agent events
 - **[Themes](docs/THEMES.md)**: Built-in themes and custom theme JSON
@@ -224,15 +224,6 @@ The guide is [docs/AGENT_STATE.md](docs/AGENT_STATE.md).
 - **Desktop App (experimental)**: guios shows the sessions, panes and agents of the daemon in one window, on macOS, Linux and Windows ([docs](cmd/guios/README.md))
 - **Phone App (experimental)**: tuios-mobile shows the Inbox on Android. Answer approvals and open panes from the phone ([docs](cmd/tuios-mobile/README.md))
 
-### Tiling
-- **BSP Tiling**: Binary Space Partitioning with spiral layout
-- **Scrolling Layout**: niri-style columns on an infinite horizontal strip ([docs](docs/LAYOUT_MODES.md))
-- **Master-Stack Layout**: One master pane with the rest stacked beside it
-- **Smart Auto-Split**: Aspect-ratio-aware splitting (opt-in)
-- **Shared Borders**: tmux-style separator lines between panes (`--shared-borders`)
-- **Preselection**: Control where the next pane spawns
-- **Equalize Splits**: Reset all splits to balanced ratios
-
 ### Scrollback & Copy Mode
 - **Vim-Style Copy Mode**: Navigate 10,000-line scrollback with hjkl, search down with `/` and up with `?`, yank with `y`
 - **Multi Copy Mode**: Copy mode on every pane of the multifocus set at once. Search once, select with `v`/`V` in each pane, and yank all selections as plain text, markdown or JSON, to the clipboard or a file ([docs](docs/LAYOUT_MODES.md#multi-copy-mode))
@@ -297,8 +288,8 @@ tuios --standalone       # Launch without the daemon, for this run only
 ```
 
 `tuios` attaches to a daemon-backed session, so the session outlives the
-terminal window it started in. New panes are tiled. See
-[SESSIONS.md](docs/SESSIONS.md) to turn either off.
+terminal window it started in. See
+[SESSIONS.md](docs/SESSIONS.md) to turn the daemon off.
 
 ### Essential Keys
 
@@ -311,7 +302,6 @@ terminal window it started in. New panes are tiled. See
 | <kbd>Prefix</kbd>+<kbd>Esc</kbd> or <kbd>Alt</kbd>+<kbd>Esc</kbd> | Back to Window Management mode (a bare <kbd>Esc</kbd> goes to the shell) |
 | <kbd>Prefix</kbd>+<kbd>d</kbd> | Detach in a daemon session, otherwise back to Window Management mode |
 | <kbd>z</kbd> (WM) or <kbd>Prefix</kbd>+<kbd>z</kbd> | Toggle pane zoom |
-| <kbd>Prefix</kbd>+<kbd>Space</kbd> | Toggle BSP tiling |
 | <kbd>Prefix</kbd>+<kbd>[</kbd> | Enter copy mode (vim scrollback) |
 | <kbd>Prefix</kbd>+<kbd>S</kbd> | Go to a session |
 | <kbd>Prefix</kbd>+<kbd>L</kbd> then <kbd>l</kbd>/<kbd>s</kbd> | Load/Save layout template |
@@ -360,7 +350,6 @@ TUIOS follows the Model-View-Update pattern on Bubble Tea v2. For details, see [
 **Key design decisions:**
 - **Event-driven rendering**: PTY reader goroutines signal bubbletea via a buffered channel. No fixed-rate ticking for terminal content.
 - **Kitty graphics passthrough**: Image IDs are reused across frames for flicker-free video. Output is batched with the render cycle and wrapped in mode 2026 sync.
-- **BSP tiling**: Binary space partitioning tree with configurable schemes (spiral, smart split). Shared borders mode overlaps window rects and draws separator lines as a separate layer.
 - **Copy mode**: Full vim navigation over scrollback. Wheel scrolling and mouse selection borrow the same machinery through an implicit session that presents as nothing at all, plus scrollbar interaction and selection auto-scroll (timer-based continuous drag scrolling).
 
 **Core Components:**

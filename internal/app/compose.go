@@ -412,7 +412,7 @@ func (m *OS) composeLayers(canvas *frameCanvas, layers []*lipgloss.Layer, paneLa
 	paneSizes := m.kept.paneSizes(panes)
 
 	quiet := keep != nil && keep.keepable && !sliding && !view.on && popup == "" && !fading && !exiting && !shimmer &&
-		!m.gradient.on && m.hints == nil && m.paneLabels == nil && !m.dropZoneShown && !m.dropRingOn()
+		!m.gradient.on && m.hints == nil && m.paneLabels == nil && !m.dropRingOn()
 	if quiet && m.Settings.ModalDim > 0 {
 		for i := range ordered {
 			if l := ordered[i].layer; l != nil && scrimBehind(l.GetID()) {
@@ -499,9 +499,6 @@ func (m *OS) composeLayers(canvas *frameCanvas, layers []*lipgloss.Layer, paneLa
 			if m.paneLabels != nil {
 				m.applyPaneLabels(canvas, cl.layer.GetID())
 			}
-			if m.dropZoneShown {
-				m.applyDropZone(canvas, cl.layer.GetID())
-			}
 			if m.dropRingOn() {
 				m.applyDropRing(canvas, cl.layer.GetID())
 			}
@@ -545,9 +542,6 @@ func (m *OS) composeLayers(canvas *frameCanvas, layers []*lipgloss.Layer, paneLa
 		}
 		if m.paneLabels != nil {
 			m.applyPaneLabels(canvas, cl.layer.GetID())
-		}
-		if m.dropZoneShown {
-			m.applyDropZone(canvas, cl.layer.GetID())
 		}
 		if m.dropRingOn() {
 			m.applyDropRing(canvas, cl.layer.GetID())

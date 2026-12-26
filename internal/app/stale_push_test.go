@@ -65,44 +65,6 @@ func guestGridsMatchTheDaemon(t *testing.T, r *rig, m *OS) {
 	}
 }
 
-// TestOpeningAPaneDoesNotPushTheOldLayout is the bug as the user meets it: two
-// clients on one session, one of them opens a pane, and the pane that should
-// have been split for it stays at its full width on somebody's screen.
-//
-// NEGATIVE CONTROL: measured. Taking the daemonWindowIntent guard out of
-// SyncStateToDaemon (the one thing that declines the pre-mutation snapshot)
-// fails it on the overlap, with the pane that was split still holding the whole
-// box and the new pane inside it.
-func TestOpeningAPaneDoesNotPushTheOldLayout(t *testing.T) {
-	r, p, ex := twoClientsOnOneTiledSession(t)
-
-	before := len(tiledPanes(r.m))
-	t.Logf("before, A: %s", rects(r.m))
-	t.Logf("before, B: %s", rects(p.m))
-
-	r.m.AddWindow("")
-	r.m.SyncStateToDaemon()
-	settlePanes(t, r, p, ex, before+1)
-
-	t.Logf("after, A: %s", rects(r.m))
-	t.Logf("after, B: %s", rects(p.m))
-
-	if n := len(tiledPanes(r.m)); n != before+1 {
-		t.Fatalf("the pane never arrived: %d panes, wanted %d", n, before+1)
-	}
-	if o := overlapping(r.m); o != "" {
-		t.Fatalf("A is drawing two panes on the same cells: %s", o)
-	}
-	if o := overlapping(p.m); o != "" {
-		t.Fatalf("B is drawing two panes on the same cells: %s", o)
-	}
-	if d := sameLayout(r.m, p.m); d != "" {
-		t.Fatalf("the two clients disagree about the layout: %s", d)
-	}
-	guestGridsMatchTheDaemon(t, r, r.m)
-	guestGridsMatchTheDaemon(t, r, p.m)
-}
-
 func paneInsideTheSpan(m *OS) int {
 	ps := tiledPanes(m)
 	if len(ps) < 3 {

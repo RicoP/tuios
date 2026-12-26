@@ -438,7 +438,7 @@ func (m *OS) helpDockComponent() helpComponent {
 			"restore_all", "prefix_session_switcher", "prefix_detach",
 			"prefix_close_session", "prefix_quit", "prefix_inbox", "prefix_mail",
 			"prefix_jump_notif", "prefix_last_message", "prefix_next_attention",
-			"prefix_toggle_tiling", "prefix_next_window", "prefix_prev_window"),
+			"prefix_next_window", "prefix_prev_window"),
 		cli:  cli,
 		rect: rect,
 	}
@@ -560,8 +560,6 @@ func (m *OS) helpDockCellComponent(name, parent string, rect image.Rectangle) he
 		c.purpose = "The input mode: window management or terminal. It answers where the next " +
 			"key goes, and it changes while the leader waits for its key."
 		c.values = []helpKey{
-			{press: "H", desc: "Tiling is on and the next split is stacked."},
-			{press: "V", desc: "Tiling is on and the next split is side by side."},
 			{press: "HOLD", desc: "The hold key has borrowed window mode while it is held."},
 			{press: "HINTS", desc: "Hints mode owns the keyboard."},
 			{press: "SIDEBAR", desc: "The rail owns the keyboard."},
@@ -569,10 +567,9 @@ func (m *OS) helpDockCellComponent(name, parent string, rect image.Rectangle) he
 			{press: "row:col", desc: "The focused pane is in copy mode, at that row and column."},
 			{press: "Z", desc: "A pane of this workspace is zoomed."},
 		}
-		c.keys = m.helpKeys("prefix_window", "toggle_help", "prefix_toggle_tiling")
+		c.keys = m.helpKeys("prefix_window", "toggle_help")
 		c.cli = []string{
 			"tuios set-config appearance.dock_mode_pill input",
-			"tuios set-config appearance.dock_mode_split_letter false",
 			"tuios set-config appearance.dock_prefix_indicator badge",
 			"tuios keybinds list",
 		}
@@ -609,13 +606,12 @@ func (m *OS) helpDesktopComponent() helpComponent {
 		id:    "desktop",
 		title: "Workspace",
 		purpose: "The desktop behind the panes, on the current workspace. Clicking it " +
-			"leaves terminal mode. Tiling arranges the panes here, and the scratch pane " +
-			"opens over them.",
+			"leaves terminal mode. The windows and the scratch pane open over it.",
 		keys: helpCap(m.helpKeys(
-			"prefix_workspace", "prefix_toggle_tiling", "prefix_next_window",
+			"prefix_workspace", "prefix_next_window",
 			"prefix_prev_window", "next_workspace", "prev_workspace"), 7),
 		allKeys: m.helpKeys(
-			"prefix_workspace", "prefix_toggle_tiling", "prefix_next_window",
+			"prefix_workspace", "prefix_next_window",
 			"prefix_prev_window", "new_workspace", "close_workspace", "last_workspace",
 			"next_workspace", "prev_workspace", "toggle_scratch"),
 		cli: []string{

@@ -57,26 +57,8 @@ func GetHelpCategories(registry *config.KeybindRegistry, s *config.Settings) []H
 		{
 			Name: "Layout",
 			Bindings: generateCategoryBindings(registry, "Layout", []string{
-				"snap_left", "snap_right", "focus_up", "focus_down",
+				"focus_up", "focus_down",
 				"snap_fullscreen", "unsnap",
-				"snap_corner_1", "snap_corner_2", "snap_corner_3", "snap_corner_4",
-			}),
-		},
-		{
-			Name: "Tiling",
-			Bindings: generateCategoryBindings(registry, "Tiling", []string{
-				"toggle_tiling", "swap_left", "swap_right", "swap_up", "swap_down",
-				"resize_master_shrink", "resize_master_grow", "resize_height_shrink", "resize_height_grow",
-				"resize_master_shrink_left", "resize_master_grow_left", "resize_height_shrink_top", "resize_height_grow_top",
-				"cycle_master_position", "swap_with_master", "focus_master", "add_master", "remove_master",
-			}),
-		},
-		{
-			Name: "BSP",
-			Bindings: generateCategoryBindings(registry, "BSP", []string{
-				"split_horizontal", "split_vertical", "split_ssh_horizontal", "split_ssh_vertical",
-				"rotate_split", "equalize_splits",
-				"preselect_left", "preselect_right", "preselect_up", "preselect_down",
 			}),
 		},
 		{
@@ -777,11 +759,11 @@ func generatePrefixBindings(registry *config.KeybindRegistry, s *config.Settings
 		"prefix_select_0", "prefix_select_1", "prefix_select_2",
 		"prefix_select_3", "prefix_select_4", "prefix_select_5",
 		"prefix_select_6", "prefix_select_7", "prefix_select_8", "prefix_select_9",
-		"prefix_toggle_tiling", "prefix_workspace", "prefix_minimize",
+		"prefix_workspace", "prefix_minimize",
 		"prefix_window", "prefix_detach", "prefix_close_session", "prefix_selection",
 		"toggle_help", "prefix_quit", "prefix_fullscreen", "open_settings",
-		"split_horizontal", "split_vertical", "rotate_split",
-		"equalize_splits", "prefix_layout",
+
+		"prefix_layout",
 		"prefix_scrollback", "prefix_screenshot", "command_palette", "prefix_session_switcher",
 		"prefix_workspace_switcher", "choose_tree", "goto_picker", "new_worktree", "set_note",
 		"prefix_toggle_sidebar", "toggle_spotlight", "prefix_explore",

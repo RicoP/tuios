@@ -67,7 +67,7 @@ func (d *Daemon) runsAction(sess *Session, command string, args []string) bool {
 		default:
 			return false
 		}
-	case "RotateSplit", "EqualizeSplits", "ToggleTiling", "AddMaster", "RemoveMaster", "SwapWithMaster", "CycleMasterPosition":
+	case "RotateSplit", "EqualizeSplits", "AddMaster", "RemoveMaster", "SwapWithMaster", "CycleMasterPosition":
 		if len(args) != 0 {
 			return false
 		}

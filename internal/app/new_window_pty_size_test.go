@@ -33,8 +33,6 @@ func newTilingClient(t testing.TB, width, height, workspace int) *OS {
 		WorkspaceHasCustom:   make(map[int]bool),
 		Width:                width,
 		Height:               height,
-		AutoTiling:           true,
-		UseBSPLayout:         true,
 	}
 	closeWindowsAtEnd(t, m)
 	return m
@@ -79,7 +77,6 @@ func TestNewWindowPTYMatchesPaneAfterRepeatedUnplacedSync(t *testing.T) {
 	daemonState := &session.SessionState{
 		Name:             "tiling",
 		CurrentWorkspace: 1,
-		AutoTiling:       true,
 		WorkspaceFocus:   map[int]string{},
 		Version:          1,
 	}

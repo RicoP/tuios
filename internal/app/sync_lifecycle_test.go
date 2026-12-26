@@ -102,7 +102,6 @@ func TestSyncPlacesUnplacedWindow(t *testing.T) {
 	closeWindowsAtEnd(t, m)
 	m.Width, m.Height = 100, 40
 	m.CurrentWorkspace = 1
-	m.AutoTiling = false
 
 	ws := syncWindow("fresh")
 	ws.Unplaced = true
@@ -134,7 +133,6 @@ func TestSyncLeavesPlacedWindowAlone(t *testing.T) {
 	closeWindowsAtEnd(t, m)
 	m.Width, m.Height = 100, 40
 	m.CurrentWorkspace = 1
-	m.AutoTiling = false
 
 	ws := syncWindow("settled")
 	ws.X, ws.Y, ws.Width, ws.Height = 7, 3, 33, 11

@@ -30,18 +30,15 @@ func (m *OS) Snap(i int, quarter SnapQuarter) *OS {
 	return m
 }
 
-// SnapZoneAt names the snap a pointer released at (x, y) asks for, or NoSnap.
-//
-// It reads the zones off snapRegion, the box calculateSnapBounds fills. The
-// two were once computed in different places by different rules: the bounds
-// partitioned the content region while the zones were read off the raw
-// screen, so with a right-hand sidebar the right zone sat underneath the
-// rail. A pane dragged to the visible right edge snapped nothing, and
-// reaching the zone at all meant dragging into the sidebar. Both rules live
-// in internal/layout now, beside each other, where the desktop app reads
-// them too.
+// SnapZoneAt is where a window dragged to (x, y) lands: maximized when it is
+// dropped on the top edge, and where it was left otherwise. Windows do not tile
+// against the sides or the corners.
 func (m *OS) SnapZoneAt(x, y int) SnapQuarter {
-	return layout.SnapZoneAt(m.snapRegion(), x, y)
+	region := m.snapRegion()
+	if y <= region.Y+layout.SnapEdge {
+		return SnapFullScreen
+	}
+	return NoSnap
 }
 
 func (m *OS) snapRegion() layout.Rect {
@@ -58,9 +55,6 @@ func (m *OS) calculateSnapBounds(quarter SnapQuarter) (x, y, width, height int) 
 // oldWidth/oldHeight are the terminal dimensions when state was saved.
 // newWidth/newHeight are the current terminal dimensions.
 func (m *OS) ScaleWindowsToTerminal(oldWidth, oldHeight, newWidth, newHeight int) {
-	if m.AutoTiling {
-		return
-	}
 
 	if oldWidth <= 0 || oldHeight <= 0 || newWidth <= 0 || newHeight <= 0 {
 		return
@@ -124,9 +118,6 @@ func (m *OS) ScaleWindowsToTerminal(oldWidth, oldHeight, newWidth, newHeight int
 // This is called when reattaching with a smaller terminal or when the terminal shrinks.
 // Windows that would be off-screen are repositioned to remain visible.
 func (m *OS) ClampWindowsToView() {
-	if m.AutoTiling {
-		return
-	}
 
 	usableHeight := m.GetUsableHeight()
 	renderWidth := m.GetRenderWidth()

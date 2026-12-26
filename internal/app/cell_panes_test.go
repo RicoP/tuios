@@ -160,7 +160,7 @@ func canvasDiff(a, b *frameCanvas) string {
 
 func retileFilled(tb testing.TB, m *OS) {
 	tb.Helper()
-	m.TileAllWindows()
+	tileForTest(m)
 	m.ApplyPendingResizes()
 	for _, w := range m.Windows {
 		fillWindow(tb, w, w.ContentWidth(), w.ContentHeight())

@@ -1648,34 +1648,25 @@ func defaultKeybindings() KeybindingsConfig {
 		},
 		Navigation:       map[string][]string{},
 		RestoreMinimized: parseKeybindTable("restore_minimized_1\tshift+1\t!\nrestore_minimized_2\tshift+2\t@\nrestore_minimized_3\tshift+3\t#\nrestore_minimized_4\tshift+4\t$\nrestore_minimized_5\tshift+5\t%\nrestore_minimized_6\tshift+6\t^\nrestore_minimized_7\tshift+7\t&\nrestore_minimized_8\tshift+8\t*\nrestore_minimized_9\tshift+9\t("),
-		PrefixMode:       parseKeybindTable("new_window\tc\nclose_window\tx\nprefix_rename_window\tr\nopen_settings\t,\nprefix_keybinds\tk\nprefix_next_window\tn\ttab\nprefix_prev_window\tp\tshift+tab\nlast_pane\tl\nterminal_focus_left\tleft\nterminal_focus_right\tright\nfocus_up\tup\nfocus_down\tdown\nnext_session\t)\nprev_session\t(\nnext_agent\tJ\nprev_agent\tK\nlauncher\ta\ncommand_line\t:\nprefix_select_0\t0\nprefix_select_1\t1\nprefix_select_2\t2\nprefix_select_3\t3\nprefix_select_4\t4\nprefix_select_5\t5\nprefix_select_6\t6\nprefix_select_7\t7\nprefix_select_8\t8\nprefix_select_9\t9\nprefix_toggle_tiling\tspace\nprefix_workspace\tw\nprefix_minimize\tm\nprefix_window\tt\nprefix_detach\td\nprefix_close_session\tX\nprefix_exit_mode\tesc\nprefix_selection\t[\ntoggle_help\t?\nprefix_debug\tD\nprefix_tape\tT\nprefix_quit\tq\nprefix_fullscreen\tz\nsplit_horizontal\t-\nsplit_vertical\t|\t\\\nrotate_split\tR\nequalize_splits\t=\nprefix_scrollback\ts\nprefix_screenshot\tC\ncommand_palette\tP\nprefix_file_search\tf\nprefix_toggle_sidebar\tb\nprefix_toggle_other_rail\tH\ntoggle_spotlight\tB\nprefix_session_switcher\tS\nprefix_new_task\t+\nprefix_workspace_switcher\tW\ngoto_picker\tG\nnew_worktree\tU\nchoose_tree\t/\nprefix_layout\tL\nprefix_explore\te\nprefix_jump_notif\tj\nprefix_last_message\tN\nprefix_mail\tM\nprefix_inbox\ti\nprefix_next_attention\to\nprefix_review\tv\nprefix_next_finished\tO\nprefix_agents_settings\tA\nhints\tF\npick_path\t.\nnest\tenter\ndisplay_panes\tQ\ntoggle_scratch\tg\ntoggle_calm\tZ\npaste_image\tV\npaste_buffer\t]\nchoose_buffer\t#\nprefix_transfers\tu\nedit_scrollback\tE\ncopy_last_output\ty\nset_note\tI"),
+		PrefixMode:       parseKeybindTable("new_window\tc\nclose_window\tx\nprefix_rename_window\tr\nopen_settings\t,\nprefix_keybinds\tk\nprefix_next_window\tn\ttab\nprefix_prev_window\tp\tshift+tab\nlast_pane\tl\nterminal_focus_left\tleft\nterminal_focus_right\tright\nfocus_up\tup\nfocus_down\tdown\nnext_session\t)\nprev_session\t(\nnext_agent\tJ\nprev_agent\tK\nlauncher\ta\ncommand_line\t:\nprefix_select_0\t0\nprefix_select_1\t1\nprefix_select_2\t2\nprefix_select_3\t3\nprefix_select_4\t4\nprefix_select_5\t5\nprefix_select_6\t6\nprefix_select_7\t7\nprefix_select_8\t8\nprefix_select_9\t9\nprefix_workspace\tw\nprefix_minimize\tm\nprefix_window\tt\nprefix_detach\td\nprefix_close_session\tX\nprefix_exit_mode\tesc\nprefix_selection\t[\ntoggle_help\t?\nprefix_debug\tD\nprefix_tape\tT\nprefix_quit\tq\nprefix_fullscreen\tz\nprefix_scrollback\ts\nprefix_screenshot\tC\ncommand_palette\tP\nprefix_file_search\tf\nprefix_toggle_sidebar\tb\nprefix_toggle_other_rail\tH\ntoggle_spotlight\tB\nprefix_session_switcher\tS\nprefix_new_task\t+\nprefix_workspace_switcher\tW\ngoto_picker\tG\nnew_worktree\tU\nchoose_tree\t/\nprefix_layout\tL\nprefix_explore\te\nprefix_jump_notif\tj\nprefix_last_message\tN\nprefix_mail\tM\nprefix_inbox\ti\nprefix_next_attention\to\nprefix_review\tv\nprefix_next_finished\tO\nprefix_agents_settings\tA\nhints\tF\npick_path\t.\nnest\tenter\ndisplay_panes\tQ\ntoggle_scratch\tg\ntoggle_calm\tZ\npaste_image\tV\npaste_buffer\t]\nchoose_buffer\t#\nprefix_transfers\tu\nedit_scrollback\tE\ncopy_last_output\ty\nset_note\tI"),
 		WindowPrefix: map[string][]string{
 			"new_window":           {"n"},
 			"close_window":         {"x"},
 			"window_prefix_rename": {"r"},
 			"prefix_next_window":   {"tab"},
 			"prefix_prev_window":   {"shift+tab"},
-			"toggle_tiling":        {"t"},
-			"window_prefix_float":  {"f"},
-			ActionTogglePaneLog:    {"o"},
-			ActionToggleTimeMarks:  {"m"},
-			"ports_picker":         {"P"},
-			"slow_commands":        {"C"},
-			"prefix_cancel":        {"esc"},
-			"swap_left":            {"H"},
-			"swap_down":            {"J"},
-			"swap_up":              {"K"},
-			"swap_right":           {"L"},
-			"resize_master_shrink": {"<", "shift+,"},
-			"resize_master_grow":   {">", "shift+."},
-			"resize_height_shrink": {"{", "shift+["},
-			"resize_height_grow":   {"}", "shift+]"},
+
+			ActionTogglePaneLog:   {"o"},
+			ActionToggleTimeMarks: {"m"},
+			"ports_picker":        {"P"},
+			"slow_commands":       {"C"},
+			"prefix_cancel":       {"esc"},
 		},
 		MinimizePrefix:  parseKeybindTable("minimize_prefix_focused\tm\nminimize_prefix_restore_1\t1\nminimize_prefix_restore_2\t2\nminimize_prefix_restore_3\t3\nminimize_prefix_restore_4\t4\nminimize_prefix_restore_5\t5\nminimize_prefix_restore_6\t6\nminimize_prefix_restore_7\t7\nminimize_prefix_restore_8\t8\nminimize_prefix_restore_9\t9\nrestore_all\tM\nminimize_prefix_focus_only\tf\nprefix_cancel\tesc"),
 		WorkspacePrefix: parseKeybindTable("workspace_prefix_switch_1\t1\nworkspace_prefix_switch_2\t2\nworkspace_prefix_switch_3\t3\nworkspace_prefix_switch_4\t4\nworkspace_prefix_switch_5\t5\nworkspace_prefix_switch_6\t6\nworkspace_prefix_switch_7\t7\nworkspace_prefix_switch_8\t8\nworkspace_prefix_switch_9\t9\nworkspace_prefix_move_1\t!\nworkspace_prefix_move_2\t@\nworkspace_prefix_move_3\t#\nworkspace_prefix_move_4\t$\nworkspace_prefix_move_5\t%\nworkspace_prefix_move_6\t^\nworkspace_prefix_move_7\t&\nworkspace_prefix_move_8\t*\nworkspace_prefix_move_9\t(\nworkspace_prefix_rename\tr\nprefix_cancel\tesc"),
 		DebugPrefix:     parseKeybindTable("debug_prefix_logs\tl\ndebug_prefix_cache\tc\ndebug_prefix_animations\ta\ndebug_prefix_showkeys\tk\nprefix_cancel\tesc"),
 		TapePrefix:      parseKeybindTable("toggle_tape_manager\tm\ntape_prefix_review\tt\ntape_prefix_record\tr\ntape_prefix_stop\ts\nrecord_screen\tv\nrecord_mark\tn\nprefix_cancel\tesc"),
-		LayoutPrefix:    parseKeybindTable("layout_prefix_load\tl\nlayout_prefix_save\ts\nprefix_cancel\tesc\nsnap_corner_1\t1\nsnap_corner_2\t2\nsnap_corner_3\t3\nsnap_corner_4\t4\nresize_width_50\t5\nresize_width_60\t6\nresize_width_70\t7\nresize_width_80\t8\nresize_width_90\t9\nresize_height_50\tshift+5\nresize_height_60\tshift+6\nresize_height_70\tshift+7\nresize_height_80\tshift+8\nresize_height_90\tshift+9\ncycle_master_position\to\nswap_with_master\tenter\nfocus_master\tm\nadd_master\ti\nremove_master\td"),
+		LayoutPrefix:    parseKeybindTable("layout_prefix_load\tl\nlayout_prefix_save\ts\nprefix_cancel\tesc"),
 		TerminalMode:    getDefaultTerminalModeKeybinds(),
 		Sidebar:         getDefaultSidebarKeybinds(),
 		SidebarFiles:    getDefaultSidebarFilesKeybinds(),
@@ -2004,18 +1995,10 @@ func getDefaultWorkspaceKeybinds() map[string][]string {
 }
 
 func getDefaultLayoutKeybinds() map[string][]string {
-	layout := parseKeybindTable("snap_left\th\nsnap_right\tl\nfocus_down\tj\nfocus_up\tk\nsnap_fullscreen\tf\nunsnap\tu\ntoggle_tiling\tt\nswap_left\tH\tctrl+left\nswap_right\tL\tctrl+right\nswap_up\tK\tctrl+up\nswap_down\tJ\tctrl+down\nresize_master_shrink\t<\tshift+,\nresize_master_grow\t>\tshift+.\nresize_height_shrink\t{\tshift+[\nresize_height_grow\t}\tshift+]\nresize_master_grow_left\t.\nresize_height_shrink_top\t[\nresize_height_grow_top\t]\nsplit_horizontal\t-\nsplit_vertical\t|\t\\\nrotate_split\tR\nequalize_splits\t=\nnudge_window_left\tctrl+shift+left\nnudge_window_right\tctrl+shift+right\nnudge_window_up\tctrl+shift+up\nnudge_window_down\tctrl+shift+down")
+	layout := parseKeybindTable("focus_down\tj\nfocus_up\tk\nsnap_fullscreen\tf\nunsnap\tu\nnudge_window_left\tctrl+shift+left\nnudge_window_right\tctrl+shift+right\nnudge_window_up\tctrl+shift+up\nnudge_window_down\tctrl+shift+down\nresize_master_shrink\t<\nresize_master_grow\t>\nresize_height_shrink\t{\nresize_height_grow\t}")
 
 	if isMacOS() {
-		layout["preselect_left"] = []string{"opt+h"}
-		layout["preselect_right"] = []string{"opt+l"}
-		layout["preselect_up"] = []string{"opt+k"}
-		layout["preselect_down"] = []string{"opt+j"}
 	} else {
-		layout["preselect_left"] = []string{"alt+h"}
-		layout["preselect_right"] = []string{"alt+l"}
-		layout["preselect_up"] = []string{"alt+k"}
-		layout["preselect_down"] = []string{"alt+j"}
 	}
 
 	return layout

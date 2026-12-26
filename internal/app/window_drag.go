@@ -1,7 +1,6 @@
 package app
 
 import (
-	"github.com/Gaurav-Gosain/tuios/internal/layout"
 	"github.com/Gaurav-Gosain/tuios/internal/terminal"
 )
 
@@ -36,21 +35,6 @@ func (m *OS) LiveWindowDrag() *terminal.Window {
 	return w
 }
 
-func (m *OS) noteDragSlot(win *terminal.Window, rect layout.Rect) bool {
-	if win == nil || win != m.LiveWindowDrag() {
-		return false
-	}
-	m.TiledX, m.TiledY, m.TiledWidth, m.TiledHeight = rect.X, rect.Y, rect.W, rect.H
-	return true
-}
-
-func (m *OS) dragSlotOf(win *terminal.Window) (x, y, w, h int) {
-	if win != nil && win == m.LiveWindowDrag() {
-		return m.TiledX, m.TiledY, m.TiledWidth, m.TiledHeight
-	}
-	return win.X, win.Y, win.Width, win.Height
-}
-
 // ReturnToDragSlot puts a dragged tiled pane back in the slot the drag took it
 // from, at once, so a drop that moves nothing leaves the layout as it was.
 //
@@ -59,7 +43,7 @@ func (m *OS) dragSlotOf(win *terminal.Window) (x, y, w, h int) {
 // shared borders turned on or off mid-drag would otherwise come back as a pane
 // in the old mode inside a slot sized for the new one.
 func (m *OS) ReturnToDragSlot(win *terminal.Window) {
-	win.Tiled = m.panesBorderless()
+	win.Tiled = false
 	win.X = m.TiledX
 	win.Y = m.TiledY
 	win.Width = m.TiledWidth
@@ -86,13 +70,9 @@ func (m *OS) CancelWindowDrag() bool {
 	if win == nil {
 		return false
 	}
-	if m.AutoTiling && !win.IsFloating {
-		m.ReturnToDragSlot(win)
-	} else {
-		win.X, win.Y = m.DragStartX-m.DragOffsetX, m.DragStartY-m.DragOffsetY
-		win.MarkPositionDirty()
-		win.InvalidateCache()
-	}
+	win.X, win.Y = m.DragStartX-m.DragOffsetX, m.DragStartY-m.DragOffsetY
+	win.MarkPositionDirty()
+	win.InvalidateCache()
 	m.CtrlDragging = false
 	m.CtrlDragPending = false
 	m.ClickToTypePending = false
@@ -101,9 +81,7 @@ func (m *OS) CancelWindowDrag() bool {
 	m.endLostGesture()
 	m.DragOffsetX, m.DragOffsetY = 0, 0
 	m.DragStartX, m.DragStartY = 0, 0
-	if m.AutoTiling && m.PanesBorderless() {
-		m.TileAllWindows()
-	}
+
 	m.SyncStateToDaemon()
 	return true
 }
@@ -150,9 +128,7 @@ func (m *OS) CancelWindowResize() bool {
 	m.ClickToTypePending = false
 	m.endLostGesture()
 	m.ResizeStartX, m.ResizeStartY = 0, 0
-	if m.AutoTiling && !m.UseScrollingLayout {
-		m.TileAllWindows()
-	}
+
 	m.tellKeptDeferredSizes(pending)
 	m.SyncStateToDaemon()
 	return true

@@ -5,10 +5,8 @@ import (
 	"time"
 
 	"github.com/Gaurav-Gosain/tuios/internal/federation"
-	"github.com/Gaurav-Gosain/tuios/internal/layout"
 	"github.com/Gaurav-Gosain/tuios/internal/session"
 	"github.com/Gaurav-Gosain/tuios/internal/sessiontree"
-	"github.com/Gaurav-Gosain/tuios/internal/terminal"
 )
 
 func pickerOS(t *testing.T) *OS {
@@ -175,79 +173,6 @@ func TestTurningTheGlobalSessionOffRemovesTheGroup(t *testing.T) {
 	here := []sessiontree.Node{{Kind: sessiontree.KindSession, ID: "work", Title: "work"}}
 	if at, _ := railGlobalGroup(t, m, here); at != -1 {
 		t.Error("the group was drawn with the setting off and nothing in it")
-	}
-}
-
-// TestEveryWayOfMakingAWindowInAGlobalSessionAsksWhichMachine.
-//
-// The picker was wired into the key, the rail's "+" and the palette, and the
-// splits were not: they called AddWindow directly, so ctrl+b | and ctrl+b -
-// made a local pane in the one session whose point is that the machine is
-// chosen. A question asked by three routes out of five is not a rule anybody
-// can rely on.
-//
-// Negative control: putting AddWindow back in the daemon branch of either
-// split leaves ShowHostPicker false and this fails.
-func TestEveryWayOfMakingAWindowInAGlobalSessionAsksWhichMachine(t *testing.T) {
-	for _, tc := range []struct {
-		name  string
-		split func(*OS)
-	}{
-		{"split down", (*OS).SplitFocusedHorizontal},
-		{"split right", (*OS).SplitFocusedVertical},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			m := pickerOS(t)
-			m.SessionGlobal = true
-			m.AutoTiling = true
-			m.Windows = []*terminal.Window{{ID: "w1", Width: 40, Height: 20, Workspace: 1}}
-			m.CurrentWorkspace = 1
-			m.FocusedWindow = 0
-
-			tc.split(m)
-
-			if !m.ShowHostPicker {
-				t.Error("the split did not ask which machine the pane runs on")
-			}
-			if m.pendingSplitTarget != "w1" {
-				t.Errorf("the split recorded %q as the pane to split against, want w1", m.pendingSplitTarget)
-			}
-		})
-	}
-}
-
-// TestCancellingThePickerForgetsTheSplit.
-//
-// A split records the direction and the pane before it asks for the window,
-// because the window is made by the daemon and arrives later. If the question
-// is cancelled that record has to go: otherwise the next window made for any
-// reason lands split against a pane the user has since forgotten about.
-//
-// Negative control: closing the picker with a bare ShowHostPicker = false
-// leaves the target set and this fails.
-func TestCancellingThePickerForgetsTheSplit(t *testing.T) {
-	m := pickerOS(t)
-	m.SessionGlobal = true
-	m.AutoTiling = true
-	m.Windows = []*terminal.Window{{ID: "w1", Width: 40, Height: 20, Workspace: 1}}
-	m.CurrentWorkspace = 1
-	m.FocusedWindow = 0
-
-	m.SplitFocusedHorizontal()
-	if m.pendingSplitTarget == "" {
-		t.Fatal("ASSERTION: the split recorded nothing, so there is nothing to forget")
-	}
-
-	m.CloseHostPicker()
-
-	if m.ShowHostPicker {
-		t.Error("the picker is still open")
-	}
-	if m.pendingSplitTarget != "" {
-		t.Errorf("a cancelled split still points at %q", m.pendingSplitTarget)
-	}
-	if m.pendingSplitDir != layout.PreselectionNone {
-		t.Error("a cancelled split still forces a direction")
 	}
 }
 

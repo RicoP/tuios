@@ -9,27 +9,6 @@ import (
 
 const resizeDeferralTimeout = 500 * time.Millisecond
 
-func (m *OS) resizeDeferralActive() bool {
-	if !m.Resizing && !m.viewportResizing {
-		return false
-	}
-
-	now := time.Now()
-	fresh := false
-	if m.Resizing && !m.lastPointerAt.IsZero() && now.Sub(m.lastPointerAt) <= resizeDeferralTimeout {
-		fresh = true
-	}
-	if m.viewportResizing && !m.viewportResizeAt.IsZero() && now.Sub(m.viewportResizeAt) <= resizeDeferralTimeout {
-		fresh = true
-	}
-	if fresh {
-		return true
-	}
-
-	m.endResizeDeferral()
-	return false
-}
-
 func (m *OS) resizePane(win *terminal.Window, width, height int, deferring bool) {
 	if deferring {
 		win.ResizeVisual(width, height)
@@ -42,12 +21,6 @@ func (m *OS) resizePane(win *terminal.Window, width, height int, deferring bool)
 func (m *OS) resizeNow(win *terminal.Window, width, height int) {
 	delete(m.PendingResizes, win.ID)
 	win.Resize(width, height)
-}
-
-func (m *OS) retargetPendingResize(win *terminal.Window, width, height int) {
-	if _, ok := m.PendingResizes[win.ID]; ok {
-		m.PendingResizes[win.ID] = [2]int{width, height}
-	}
 }
 
 func (m *OS) placePaneAt(win *terminal.Window, x, y, width, height int, deferring bool) {
@@ -96,10 +69,6 @@ func (m *OS) requireRealLayout() {
 	})
 }
 
-func (m *OS) requireRealRelayout() {
-	m.settleSizes(m.endResizeDeferralIfAny)
-}
-
 func (m *OS) endResizeDeferralIfAny() {
 	if m.viewportResizing || len(m.PendingResizes) > 0 {
 		m.endResizeDeferral()
@@ -107,7 +76,6 @@ func (m *OS) endResizeDeferralIfAny() {
 }
 
 func (m *OS) endLostGesture() {
-	wasResizing := m.Resizing
 	m.Dragging = false
 	m.Resizing = false
 	m.BorderResizing = false
@@ -115,7 +83,7 @@ func (m *OS) endLostGesture() {
 	m.RightClickPending = false
 	m.InteractionMode = false
 	m.DraggedWindowIndex = -1
-	m.ClearDropZone()
+
 	m.ScrollbarDragging = false
 	m.ScrollbarDragWindowIndex = -1
 	m.ScrollbarGrabOffset = 0
@@ -125,10 +93,6 @@ func (m *OS) endLostGesture() {
 	m.releaseGestureAnnouncements()
 	m.clearStaleManipulation()
 
-	if wasResizing && m.AutoTiling && !m.UseScrollingLayout {
-		m.SyncMasterStackFromGeometry()
-		m.SyncBSPTreeFromGeometry()
-	}
 	m.renderSkipped = false
 }
 

@@ -6,33 +6,10 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/Gaurav-Gosain/tuios/internal/app"
 	"github.com/Gaurav-Gosain/tuios/internal/config"
-	"github.com/Gaurav-Gosain/tuios/internal/layout"
 	"github.com/Gaurav-Gosain/tuios/internal/rexclient"
 )
 
 func (d *ActionDispatcher) registerPrefixTreeHandlers() {
-	d.Register("mark_pane", func(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-		o.MarkPane()
-		return o, nil
-	})
-	for name, dir := range map[string]layout.PreselectionDir{
-		"left": layout.PreselectionLeft, "right": layout.PreselectionRight,
-		"up": layout.PreselectionUp, "down": layout.PreselectionDown,
-	} {
-		d.Register("join_marked_"+name, func(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-			o.JoinMarkedPane(dir)
-			return o, nil
-		})
-	}
-
-	for _, step := range []int{5, 20} {
-		for name, dx := range map[string][2]int{
-			"left": {-step, 0}, "right": {step, 0}, "up": {0, -step}, "down": {0, step},
-		} {
-			d.Register("resize_pane_"+name+"_"+strconv.Itoa(step), makeResizeStepHandler(dx[0], dx[1]))
-			d.Register("move_divider_"+name+"_"+strconv.Itoa(step), makeMoveDividerHandler(dx[0], dx[1]))
-		}
-	}
 
 	d.Register("new_workspace", handleNewWorkspace)
 	d.Register("last_workspace", func(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
@@ -90,32 +67,7 @@ func (d *ActionDispatcher) registerPrefixTreeHandlers() {
 		o.ToggleMouse()
 		return o, nil
 	})
-	d.Register("cycle_layout", func(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-		o.ToggleLayoutMode()
-		return o, nil
-	})
-}
 
-func makeResizeStepHandler(dx, dy int) ActionHandler {
-	return func(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-		if !o.AutoTiling {
-			return o, nil
-		}
-		if dx != 0 {
-			o.ResizeFocusedWindowWidth(dx)
-		}
-		if dy != 0 {
-			o.ResizeFocusedWindowHeight(dy)
-		}
-		return o, nil
-	}
-}
-
-func makeMoveDividerHandler(dx, dy int) ActionHandler {
-	return func(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-		o.MoveFocusedDivider(dx, dy)
-		return o, nil
-	}
 }
 
 func handleNewWorkspace(msg tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {

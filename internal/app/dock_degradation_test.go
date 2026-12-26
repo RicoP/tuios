@@ -121,7 +121,7 @@ func TestDockDropsTheMetersBeforeTheEntries(t *testing.T) {
 			for _, it := range layout.VisibleItems {
 				name := strings.TrimSpace(it.Label)
 				if strings.Count(row, name) != 1 {
-					continue // two names cut to the same letters
+					continue
 				}
 				x0, x1 := dockEntryColumns(t, m, name)
 				for _, x := range []int{x0, x1 - 1} {

@@ -44,7 +44,7 @@ func clientsOnOneTiledSession(t *testing.T, panes int, shared bool) (*rig, *peer
 	r.m.SyncStateToDaemon()
 	deadline := time.Now().Add(rigWait)
 	for {
-		if st := daemonState.Load(); st != nil && len(st.WorkspaceTrees) > 0 {
+		if st := daemonState.Load(); st != nil && len(st.Windows) > 0 {
 			break
 		}
 		if time.Now().After(deadline) {
@@ -55,7 +55,6 @@ func clientsOnOneTiledSession(t *testing.T, panes int, shared bool) (*rig, *peer
 
 	config.Global.SidebarPosition = "right"
 	p := joinPeerOS(t, r, holderCols-14, holderRows-4)
-	p.m.AutoTiling = true
 	config.Global.SidebarPosition = "left"
 
 	ex := &exchange{t: t}
@@ -66,7 +65,7 @@ func clientsOnOneTiledSession(t *testing.T, panes int, shared bool) (*rig, *peer
 	p.m.AnnounceLayoutReserve()
 	ex.settleBox(r, p)
 
-	p.m.TileAllWindows()
+	tileForTest(p.m)
 	ex.settle(60, 300*time.Millisecond)
 	return r, p, ex
 }
@@ -100,7 +99,6 @@ func paneFrame(m *OS) string {
 	if v := m.computeSessionView(); v.on {
 		left, width = v.clip.Min.X, v.clip.Dx()
 	}
-	// The pane rows only: the dock names every window, hidden ones included.
 	rows := strings.Split(frame(m), "\n")
 	top := min(m.GetTopMargin(), len(rows))
 	rows = rows[top:max(top, len(rows)-m.GetBottomMargin())]
@@ -161,7 +159,7 @@ func TestZoomTravelsToTheOtherClient(t *testing.T) {
 		t.Fatalf("the two clients put the zoomed pane in different boxes:\n A %s\n B %s", rectOf(a), rectOf(b))
 	}
 
-	bounds := p.m.GetBSPBounds()
+	bounds := usableForTest(p.m)
 	if b.X != bounds.X || b.Y != bounds.Y || b.Width != bounds.W || b.Height != bounds.H {
 		t.Fatalf("B's zoom box %s is not the box the panes go in %+v", rectOf(b), bounds)
 	}
@@ -198,8 +196,6 @@ func TestZoomTravelsToTheOtherClient(t *testing.T) {
 func TestUnzoomOutsideTilingRestoresTheRectangle(t *testing.T) {
 	r, p, ex := twoClientsOnOneTiledSession(t)
 	zoomPTY, _ := nameZoomPanes(t, r, ex)
-
-	r.m.AutoTiling = false
 	r.m.SyncStateToDaemon()
 	ex.settle(60, 300*time.Millisecond)
 	if p.m.AutoTiling {
@@ -284,41 +280,6 @@ func TestAPeersZoomIsDrawnWhoeverIsFocused(t *testing.T) {
 	}
 }
 
-// TestNoDividersAcrossAPeersZoom is the same question for the shared borders.
-// The divider grid is drawn from the tiling splits, which are still there
-// behind a zoom, so the overlay has to be told a zoom is up, and it has to be
-// told by the session rather than by this client's focus.
-//
-// NEGATIVE CONTROL: measured. Putting renderSeparatorOverlay back on
-// GetFocusedWindow().Zoomed fails it with a divider column drawn down the middle
-// of the zoomed pane.
-func TestNoDividersAcrossAPeersZoom(t *testing.T) {
-	r, p, ex := clientsOnOneTiledSession(t, 2, true)
-	zoomPTY, _ := nameZoomPanes(t, r, ex)
-
-	focusElsewhere(t, p.m, zoomPTY)
-	if n := len(p.m.renderSeparatorOverlay()); n == 0 {
-		t.Fatalf("this session draws no dividers, so there is nothing to keep off the zoom")
-	} else {
-		t.Logf("tiled, B draws %d divider layers", n)
-	}
-
-	r.m.FocusedWindow = 0
-	r.m.ToggleZoom()
-	r.m.SyncStateToDaemon()
-	ex.settle(60, 300*time.Millisecond)
-
-	focusElsewhere(t, p.m, zoomPTY)
-	if n := len(p.m.renderSeparatorOverlay()); n != 0 {
-		t.Fatalf("B drew %d divider layers across a pane the session has zoomed", n)
-	}
-	fb := paneFrame(p.m)
-	t.Logf("B's frame while zoomed, shared borders on:\n%s", fb)
-	if strings.Contains(fb, "│") {
-		t.Fatalf("B drew a divider across the zoomed pane:\n%s", fb)
-	}
-}
-
 // TestZoomOfTheOnlyPaneStillTravels is the case where the flag is the entire
 // news. One pane on a workspace already fills the box, so zooming it moves
 // nothing: the rectangle before and the rectangle after are the same numbers,
@@ -371,7 +332,6 @@ func TestAClientAttachingFindsTheZoom(t *testing.T) {
 	ex.settle(60, 300*time.Millisecond)
 
 	c := joinPeerOS(t, r, holderCols, holderRows)
-	c.m.AutoTiling = true
 	ex.route(c.c, c.m, "C")
 	c.m.AnnounceLayoutReserve()
 	ex.settle(60, 300*time.Millisecond)
@@ -382,7 +342,7 @@ func TestAClientAttachingFindsTheZoom(t *testing.T) {
 	if cw == nil || !cw.Zoomed {
 		t.Fatalf("C attached without the zoom: %s", rectOf(cw))
 	}
-	bounds := c.m.GetBSPBounds()
+	bounds := usableForTest(c.m)
 	if cw.X != bounds.X || cw.Y != bounds.Y || cw.Width != bounds.W || cw.Height != bounds.H {
 		t.Fatalf("C put the zoomed pane at %s, not in the box the panes go in %+v", rectOf(cw), bounds)
 	}

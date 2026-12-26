@@ -10,6 +10,9 @@ import (
 func cursorFixture(t *testing.T) (f *apptest.Fixture, x, y int) {
 	t.Helper()
 	f = apptest.New(t, apptest.Panes(1))
+	w := f.M.GetFocusedWindow()
+	w.X, w.Y = 0, 0
+	w.MarkPositionDirty()
 	f.Output("prompt$ ")
 	x, y, ok := f.Cursor()
 	if !ok {

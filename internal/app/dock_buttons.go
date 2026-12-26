@@ -23,7 +23,7 @@ type dockButton struct {
 var dockButtons = [...]dockButton{
 	{"Menu", config.OpenMenuPrefix + "start", fa.Bars.String(), "=", "Open the menu"},
 	{"New", "new_window", fa.Plus.String(), "+", "Open a new terminal"},
-	{"Split", "split_vertical", fa.Columns.String(), "|", "Split this pane side by side"},
+
 	{"Close", "close_window", fa.Times.String(), "x", "Close this pane"},
 	{"Help", "toggle_help", fa.Question.String(), "?", "Show help"},
 	{"Settings", "open_settings", fa.Cog.String(), "*", "Open settings"},
@@ -31,7 +31,7 @@ var dockButtons = [...]dockButton{
 
 const dockButtonMenu = 0
 
-var dockButtonRowAll = []int{0, 1, 2, 3, 4, 5}
+var dockButtonRowAll = []int{0, 1, 2, 3, 4}
 
 func (m *OS) dockButtonRow() []int {
 	if m.Settings.Simple {

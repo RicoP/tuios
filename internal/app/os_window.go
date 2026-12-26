@@ -38,37 +38,14 @@ func (m *OS) ToggleFloating() {
 }
 
 func (m *OS) liftFromLayout(fw *terminal.Window) {
-	if m.AutoTiling {
-		if m.UseScrollingLayout {
-			sl := m.GetOrCreateScrollingLayout()
-			sl.RemoveWindow(m.GetWindowIntID(fw.ID))
-			m.ScrollingSetPositions()
-		} else if m.UseBSPLayout {
-			m.RemoveWindowFromBSPTree(fw)
-		} else {
-			m.TileAllWindows()
-		}
-	}
+
 	fw.SetTiled(false)
 	fw.InvalidateCache()
 	m.RecalcZOrder()
 }
 
 func (m *OS) addToLayout(fw *terminal.Window) {
-	if m.AutoTiling {
-		if m.UseScrollingLayout {
-			intID := m.GetWindowIntID(fw.ID)
-			sl := m.GetOrCreateScrollingLayout()
-			if !sl.HasWindow(intID) {
-				sl.AddColumn(intID)
-			}
-			m.TileAllWindows()
-		} else if m.UseBSPLayout {
-			m.AddWindowToBSPTree(fw)
-		} else {
-			m.TileAllWindows()
-		}
-	}
+
 	fw.InvalidateCache()
 	m.RecalcZOrder()
 }
@@ -383,11 +360,6 @@ func (m *OS) FocusWindow(i int) *OS {
 
 	m.FireHook(hooks.AfterFocusChange, m.Windows[i].ID, m.Windows[i].Title())
 
-	if m.AutoTiling && m.UseScrollingLayout && !m.scrollingFocusSyncing {
-		m.LogInfo("[SCROLL-FOCUS] FocusWindow(%d) -> triggering ScrollingOnFocusChange (old=%d)", i, oldFocused)
-		m.ScrollingOnFocusChange()
-	}
-
 	return m
 }
 
@@ -481,7 +453,7 @@ func (m *OS) NewWindowPlacement() (x, y, width, height int) {
 	width = contentWidth / 2
 	height = screenHeight / 2
 
-	if px, py := m.PointerSeen(); !m.AutoTiling && px > 0 && py > 0 {
+	if px, py := m.PointerSeen(); px > 0 && py > 0 {
 		px, py = m.sessionView.toLayout(px, py)
 		x = min(px, leftMargin+contentWidth-width)
 		y = min(py, screenHeight-height)
@@ -622,11 +594,6 @@ func (m *OS) addLocalWindow(dir, name string, command []string) *OS {
 	m.LogInfo("Creating new window: %s (workspace %d)", title, m.CurrentWorkspace)
 
 	x, y, width, height := m.NewWindowPlacement()
-	if m.AutoTiling {
-		if cols, rows, ok := m.newPaneContentSize(); ok {
-			width, height = cols+2, rows+2
-		}
-	}
 
 	caps := m.hostCaps()
 	window, err := terminal.NewWindowInCell(dir, newID, title, x, y, width, height, len(m.Windows), m.WindowExitChan, m.PTYDataChan, m.Settings.ScrollbackLines, caps.CellWidth, caps.CellHeight, command...)
@@ -656,38 +623,18 @@ func (m *OS) addLocalWindow(dir, name string, command []string) *OS {
 	m.LogInfo("Window created successfully: %s (ID: %s, total windows: %d)", title, newID[:8], len(m.Windows))
 	m.FireHook(hooks.AfterNewWindow, newID, title)
 
-	if m.AutoTiling && m.UseScrollingLayout {
-		m.ScrollingOnWindowAdded(window)
-	}
-
-	if m.AutoTiling {
-		window.Opening = true
-		if m.UseScrollingLayout || !m.UseBSPLayout {
-			m.TileAllWindows()
-		} else {
-			tree := m.GetOrCreateBSPTree()
-			if tree != nil {
-				m.AddWindowToBSPTree(window)
-			} else {
-				m.TileAllWindows()
-			}
-		}
-	}
-
 	m.FocusWindow(len(m.Windows) - 1)
-	m.RevealFocusedColumn()
 
 	return m
 }
 
 func (m *OS) applyStartupTiling() {
-	if m.UserConfig == nil || !m.UserConfig.Startup.Tiled || m.AutoTiling {
+	if m.UserConfig == nil || !m.UserConfig.Startup.Tiled {
 		return
 	}
 	m.layoutInstant = true
 	defer func() { m.layoutInstant = false }()
-	m.ApplyLayoutModeName(m.UserConfig.Startup.Layout)
-	m.ToggleAutoTiling()
+
 }
 
 func (m *OS) applyStartupPreferences() {
@@ -789,7 +736,6 @@ func (m *OS) DeleteWindow(i int) *OS {
 	}
 
 	windowIntID := m.GetWindowIntID(deletedWindow.ID)
-	deletedWorkspace := deletedWindow.Workspace
 
 	if m.WindowToBSPID != nil {
 		delete(m.WindowToBSPID, deletedWindow.ID)
@@ -863,43 +809,11 @@ func (m *OS) DeleteWindow(i int) *OS {
 		m.FocusMostRecentVisibleWindow()
 	}
 
-	if m.AutoTiling {
-		if m.UseScrollingLayout {
-			if windowIntID > 0 {
-				m.ScrollingOnWindowRemoved(windowIntID)
-			}
-		} else {
-			if owner := m.WorkspaceTrees[deletedWorkspace]; owner != nil && windowIntID > 0 {
-				owner.RemoveWindow(windowIntID)
-				m.openOrphanStacks()
-				m.LogInfo("BSP: Removed window from the workspace %d tree, which now has %d windows",
-					deletedWorkspace, owner.WindowCount())
-				if owner.IsEmpty() {
-					m.LogInfo("BSP: Tree is now empty, clearing workspace tree")
-					m.WorkspaceTrees[deletedWorkspace] = nil
-				}
-			}
-
-			hasVisibleInWorkspace := false
-			for _, w := range m.Windows {
-				if w.Workspace == m.CurrentWorkspace && !w.Minimized {
-					hasVisibleInWorkspace = true
-					break
-				}
-			}
-			if hasVisibleInWorkspace {
-				m.TileAllWindows()
-			}
-		}
-	}
-
 	if wasZoomed && !deletedWasPopup {
 		if fw := m.GetFocusedWindow(); fw != nil && !fw.IsPopup && !fw.Zoomed {
 			m.settleSizes(func() {
 				m.requireRealLayout()
-				if m.zoomPane(fw) && m.AutoTiling {
-					m.tileAllWindows()
-				}
+
 				m.FlushPTYBuffersAfterResize()
 				m.MarkAllDirty()
 			})

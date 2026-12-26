@@ -16,9 +16,6 @@ const (
 	glyphClose    = ""
 	glyphMinimize = ""
 	glyphZoom     = ""
-	glyphSplitV   = ""
-	glyphSplitH   = ""
-	glyphTiling   = ""
 	glyphPalette  = ""
 	glyphColor    = ""
 	glyphCamera   = ""
@@ -212,7 +209,6 @@ func (m *OS) paneMenu(windowIndex int) (string, []ContextMenuItem) {
 	return contextMenuWindowName(m, windowIndex, "Pane"), m.menu("pane",
 		is(win.HasSelection(), mfSelection)|
 			is(m.Mode == TerminalMode && m.ClipboardReadUnsupportedReason() == "", mfCanPaste)|
-			is(m.AutoTiling, mfCanSplit)|
 			is(isScratch(win), mfScratch)|
 			is(m.SidebarActive(), mfSidebar))
 }

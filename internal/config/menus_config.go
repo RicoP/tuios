@@ -16,8 +16,7 @@ var MenuTargets = []string{"pane", "selection", "desktop", "dock", "dock_item", 
 var shippedMenus = map[string]MenuSpec{
 	"start": {Title: "Menu", Items: []any{
 		map[string]any{"action": "new_window", "key": "n", "label": "New terminal"},
-		map[string]any{"action": "split_vertical", "key": "s", "label": "Split side by side"},
-		map[string]any{"action": "split_horizontal", "key": "d", "label": "Split top and bottom"},
+
 		map[string]any{"action": "toggle_zoom", "key": "z", "label": "Make this pane full screen"},
 		map[string]any{"action": "close_window", "key": "x", "label": "Close this pane"},
 		MenuSeparator,

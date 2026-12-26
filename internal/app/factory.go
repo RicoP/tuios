@@ -276,9 +276,6 @@ func NewOS(opts OSOptions) *OS {
 		lastConfigSharedBorders: seed.SharedBorders,
 		lastConfigPaneGap:       seed.PaneGap,
 		lastConfigScrollWidth:   seed.ScrollColumnWidth,
-		lastConfigMaster: normalMasterLayout(session.MasterLayoutState{
-			Position: seed.MasterPosition, Count: seed.MasterCount, NoGrid: seed.MasterNoGrid,
-		}),
 	}
 
 	os.loadSidebarState()
@@ -341,8 +338,6 @@ func NewOS(opts OSOptions) *OS {
 		}
 		os.HookManager.ReplaceFrom(clientHookTable(cfg))
 	}
-
-	os.UseBSPLayout = true
 
 	if os.asksHostColors() {
 		os.seedHostColors(caps)

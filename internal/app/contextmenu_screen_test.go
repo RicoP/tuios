@@ -194,25 +194,25 @@ func TestContextMenuClickRunsTheRowUnderThePointer(t *testing.T) {
 	hoverEveryRow(t, f)
 
 	box, _, rows := menuOnScreen(t, f)
-	tiling := f.M.AutoTiling
+	panes := len(f.M.Windows)
 	for _, r := range rows {
 		if r.sep {
 			f.Click(box.X0+4, r.y)
-			if !f.M.ContextMenuActive() || f.M.AutoTiling != tiling {
+			if !f.M.ContextMenuActive() || len(f.M.Windows) != panes {
 				t.Error("a click on the separator closed the menu or ran something")
 			}
 		}
 	}
 	f.Click(box.X0+4, box.Y0+1)
-	if !f.M.ContextMenuActive() || f.M.AutoTiling != tiling {
+	if !f.M.ContextMenuActive() || len(f.M.Windows) != panes {
 		t.Error("a click on the menu's title closed it or ran something")
 	}
-	f.Click(box.X0+4, rowLabeled(t, rows, "Toggle tiling").y)
+	f.Click(box.X0+4, rowLabeled(t, rows, "Command palette").y)
 	if f.M.ContextMenuActive() {
 		t.Error("the menu stayed open after a row ran")
 	}
-	if f.M.AutoTiling == tiling {
-		t.Error("a click on Toggle tiling did not toggle tiling")
+	if !f.M.ShowCommandPalette {
+		t.Error("a click on Command palette did not open it")
 	}
 }
 
@@ -223,14 +223,14 @@ func TestContextMenuClickRunsTheRowUnderThePointer(t *testing.T) {
 func TestContextMenuClickOutsideClosesWithoutFiring(t *testing.T) {
 	f := menuFixture(t)
 	box, _, rows := menuOnScreen(t, f)
-	f.Hover(box.X0+4, rowLabeled(t, rows, "Toggle tiling").y)
-	tiling := f.M.AutoTiling
+	f.Hover(box.X0+4, rowLabeled(t, rows, "New window").y)
+	panes := len(f.M.Windows)
 
 	f.Click(box.X0-3, box.Y0+2)
 	if f.M.ContextMenuActive() {
 		t.Error("clicking away from the menu left it open")
 	}
-	if f.M.AutoTiling != tiling {
+	if len(f.M.Windows) != panes {
 		t.Error("clicking away from the menu ran its selected row")
 	}
 }

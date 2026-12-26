@@ -65,19 +65,6 @@ func (m *OS) UpdatePointerForPosition(x, y int) {
 		return
 	}
 
-	if m.panesBorderless() {
-		for _, s := range m.separatorSplits() {
-			if s.Vertical && x == s.Pos && y >= s.From && y <= s.To {
-				m.SetPointerShape(PointerEWResize)
-				return
-			}
-			if !s.Vertical && !m.UseScrollingLayout && y == s.Pos && x >= s.From && x <= s.To {
-				m.SetPointerShape(PointerNSResize)
-				return
-			}
-		}
-	}
-
 	topIdx := -1
 	topZ := -1
 	for i, win := range m.Windows {

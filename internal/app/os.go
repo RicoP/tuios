@@ -532,7 +532,6 @@ type OS struct {
 
 	dropWashMap, dropTintMap, dropSolidMap styleMap[[6]uint32]
 	canvasIsFrame                          bool
-	separatorMemo                          separatorMemo
 	layerCells                             map[string]*cellLayer
 	anonLayerCells                         map[string]*cellLayer
 	kit                                    kitLayers
@@ -658,16 +657,12 @@ type OS struct {
 	// MultiCopy is multi copy mode while it is on, or nil. See multicopy.go.
 	MultiCopy *MultiCopy
 
-	hints                *hintsState
-	paneLabels           *paneLabelsState
-	dropZone             *Drop
-	dropZoneShown        bool
-	dropZoneGen          uint64
-	dropZoneX, dropZoneY int
-	dropLook             dropLook
-	fileDrag             fileDragState
-	sidebarPressCopy     bool
-	dropLayout           map[int]layout.Rect
+	hints            *hintsState
+	paneLabels       *paneLabelsState
+	dropLook         dropLook
+	fileDrag         fileDragState
+	sidebarPressCopy bool
+	dropLayout       map[int]layout.Rect
 
 	prefixRepeatUntil time.Time
 
@@ -921,8 +916,6 @@ type OS struct {
 	// mouse reports, so the host terminal selects text itself, as tmux's
 	// mouse off does.
 	MouseOff bool
-	// MarkedPaneID is the pane mark_pane marked, for join_marked_*.
-	MarkedPaneID string
 	// ProcessingRemoteKeys is true while the client handles a key that
 	// send-keys typed, and between the keys of a send-keys chain that is
 	// still running. Every gate that asks "did the person press this" reads

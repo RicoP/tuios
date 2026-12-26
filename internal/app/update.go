@@ -5,7 +5,6 @@ import (
 	"math"
 	"runtime/debug"
 	"slices"
-	"strconv"
 	"sync/atomic"
 	"time"
 
@@ -2022,10 +2021,6 @@ func (m *OS) dispatchMsg(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 		m.renderSkipped = false
 		return m, nil
 
-	case dropZoneDueMsg:
-		m.showDropZone(msg)
-		return m, nil
-
 	case loadingShownMsg:
 		m.renderSkipped = false
 		return m, nil
@@ -2143,26 +2138,12 @@ func (m *OS) dispatchMsg(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 			m.RestoredFromState = false
 			sizeChanged := oldWidth != msg.Width || oldHeight != msg.Height
 			if sizeChanged {
-				if m.IsDaemonSession && m.AutoTiling {
-					m.LogInfo("[RESIZE] Daemon mode restore: tiling to %dx%d (was %dx%d)",
-						msg.Width, msg.Height, oldWidth, oldHeight)
-					if m.EffectiveWidth <= 0 || m.EffectiveHeight <= 0 {
-						m.EffectiveWidth = msg.Width
-						m.EffectiveHeight = msg.Height
-					}
-					m.TileAllWindows()
-				} else if m.AutoTiling {
-					m.LogInfo("[RESIZE] Retiling restored session to fit new terminal size (%dx%d -> %dx%d)",
+				if oldWidth > 0 && oldHeight > 0 {
+					m.LogInfo("[RESIZE] Scaling restored windows from %dx%d -> %dx%d",
 						oldWidth, oldHeight, msg.Width, msg.Height)
-					m.TileAllWindows()
+					m.ScaleWindowsToTerminal(oldWidth, oldHeight, msg.Width, msg.Height)
 				} else {
-					if oldWidth > 0 && oldHeight > 0 {
-						m.LogInfo("[RESIZE] Scaling restored windows from %dx%d -> %dx%d",
-							oldWidth, oldHeight, msg.Width, msg.Height)
-						m.ScaleWindowsToTerminal(oldWidth, oldHeight, msg.Width, msg.Height)
-					} else {
-						m.ClampWindowsToView()
-					}
+					m.ClampWindowsToView()
 				}
 			} else {
 				m.LogInfo("[RESIZE] Restored session, same size (%dx%d), preserving layout", msg.Width, msg.Height)
@@ -2177,9 +2158,7 @@ func (m *OS) dispatchMsg(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 			return m, settle
 		}
 
-		if m.AutoTiling {
-			m.TileAllWindows()
-		} else if msg.Width < oldWidth || msg.Height < oldHeight {
+		if msg.Width < oldWidth || msg.Height < oldHeight {
 			m.ClampWindowsToView()
 		}
 
@@ -2365,12 +2344,6 @@ func (m *OS) dispatchMsg(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 
 	case layoutTemplatesListedMsg:
 		return m, m.handleLayoutTemplatesListed(msg)
-
-	case StripSnapMsg:
-		if m.SnapStrip(msg) && m.IsDaemonSession {
-			m.SyncStateToDaemon()
-		}
-		return m, nil
 
 	case listingRefreshedMsg:
 		m.refreshGotoRows()
@@ -2695,14 +2668,10 @@ func (m *OS) dispatchMsg(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 			m.EffectiveHeight = msg.Height
 			m.SessionReserve = msg.Reserve
 			m.MarkAllDirty()
-			if m.AutoTiling {
-				m.TileAllWindows()
-			} else {
-				if m.GetLayoutWidth() < oldWidth || m.GetLayoutHeight() < oldHeight {
-					m.ClampWindowsToView()
-				}
-				m.applyPopupRects(false)
+			if m.GetLayoutWidth() < oldWidth || m.GetLayoutHeight() < oldHeight {
+				m.ClampWindowsToView()
 			}
+			m.applyPopupRects(false)
 			m.SyncDaemonPTYDimensions()
 			if sizeChanged && msg.ClientCount > 1 {
 				m.showAmbientNotification(fmt.Sprintf("Session size: %dx%d (%d clients)", msg.Width, msg.Height, msg.ClientCount), "info", 2*time.Second)
@@ -3016,9 +2985,7 @@ func (m *OS) dispatchMsg(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 				err = executor.Execute(tapeCmd)
 				cmd = m.takeScriptCmds()
 			}
-			if m.AutoTiling {
-				m.TileAllWindows()
-			}
+
 		case "send_keys":
 			notificationMsg = fmt.Sprintf("Remote: send-keys %s", msg.Keys)
 
@@ -3042,9 +3009,7 @@ func (m *OS) dispatchMsg(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 					persistCmd = m.persistSettings()
 				}
 			}
-			if m.AutoTiling {
-				m.TileAllWindows()
-			}
+
 		case "list_dock_components":
 			resultData = map[string]any{
 				"type":       "dock_component_list",
@@ -3087,31 +3052,11 @@ func (m *OS) dispatchMsg(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 				}
 			}
 			return m, relisten
-		case "swap_windows":
-			if len(msg.TapeArgs) != 2 {
-				err = errfmt.Errorf("swap_windows needs two window ids")
-			} else {
-				err = m.SwapWindowsByID(msg.TapeArgs[0], msg.TapeArgs[1])
-			}
 		case "zoom_window":
 			if len(msg.TapeArgs) != 2 {
 				err = errfmt.Errorf("zoom_window needs a window id and on or off")
 			} else {
 				err = m.ZoomWindowByID(msg.TapeArgs[0], msg.TapeArgs[1] == "on")
-			}
-		case "resize_window":
-			if len(msg.TapeArgs) != 3 {
-				err = errfmt.Errorf("resize_window needs a window id, a direction and an amount")
-				break
-			}
-			amount, perr := strconv.ParseFloat(msg.TapeArgs[2], 64)
-			if perr != nil {
-				err = errfmt.Errorf("resize_window: bad amount %q", msg.TapeArgs[2])
-				break
-			}
-			var changed bool
-			if changed, err = m.ResizeWindowByID(msg.TapeArgs[0], msg.TapeArgs[1], amount); err == nil {
-				resultData = map[string]any{"changed": changed}
 			}
 		case "set_client_title":
 			title := ""

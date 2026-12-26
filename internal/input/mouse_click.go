@@ -369,12 +369,7 @@ func handleMouseClick(msg tea.MouseClickMsg, o *app.OS) (*app.OS, tea.Cmd) {
 				o.FocusWindow(clickedWindowIndex)
 				o.ToggleFloating()
 			case app.WindowButtonZoom:
-				if o.AutoTiling && !clickedWindow.IsFloating {
-					o.FocusWindow(clickedWindowIndex)
-					o.ToggleZoom()
-				} else {
-					o.Snap(clickedWindowIndex, app.SnapFullScreen)
-				}
+				o.Snap(clickedWindowIndex, app.SnapFullScreen)
 			case app.WindowButtonNone:
 				return o, nil
 			}
@@ -501,14 +496,7 @@ func beginWindowDrag(o *app.OS, idx, x, y int) {
 	o.DragOffsetX = x - win.X
 	o.DragOffsetY = y - win.Y
 	win.IsBeingManipulated = true
-	o.ClearDropZone()
-	if o.AutoTiling {
-		o.CompleteAllAnimations()
-		o.TiledX = win.X
-		o.TiledY = win.Y
-		o.TiledWidth = win.Width
-		o.TiledHeight = win.Height
-	}
+
 }
 
 func untilePaneForDrag(win *terminal.Window) {

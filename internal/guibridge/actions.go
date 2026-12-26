@@ -5,7 +5,6 @@ import (
 
 	"github.com/Gaurav-Gosain/tuios/internal/config"
 	"github.com/Gaurav-Gosain/tuios/internal/errfmt"
-	"github.com/Gaurav-Gosain/tuios/internal/layout"
 )
 
 func checkAction(name string) error {
@@ -25,17 +24,4 @@ func checkAction(name string) error {
 		return errfmt.Errorf("%s shows something only a screen can show, so the bridge does not run it", name)
 	}
 	return errfmt.Errorf("%q is not an action the bridge runs", name)
-}
-
-var splitActions = map[string]layout.PreselectionDir{
-	"split_vertical":   layout.PreselectionRight,
-	"split_horizontal": layout.PreselectionDown,
-}
-
-func (m *model) splitRefusal(name string) error {
-	dir, ok := splitActions[config.CanonicalAction(name)]
-	if !ok {
-		return nil
-	}
-	return m.os.SplitRefusal(dir)
 }

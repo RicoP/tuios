@@ -158,8 +158,6 @@ func fastPathSimpleCommand(target string) *cobra.Command {
 		return newSetWindowCommand()
 	case "select-workspace":
 		return newSelectWorkspaceCommand()
-	case "set-layout":
-		return newSetLayoutCommand()
 	case "get-window":
 		return newGetWindowCommand()
 	case "session-info":
@@ -253,7 +251,7 @@ func fastPathTarget(args []string) (string, bool) {
 				return "ls", true
 			case "list-windows", "list-clients", "list-workspaces", "list-agents",
 				"capture-pane", "send-text", "send-keys", "new-window", "close-window",
-				"focus-window", "move-window", "set-window", "select-workspace", "set-layout",
+				"focus-window", "move-window", "set-window", "select-workspace",
 				"get-window", "session-info", "kill-session", "kill-server", "start-server",
 				"send-agent-message", "read-agent-messages", "set-agent-state", "get-agent-state",
 				"wait-for", "agent-hook", "agent-statusline", "whoami", "status":
@@ -505,8 +503,6 @@ func newRootCommand() *cobra.Command {
 
 	listWorkspacesCmd := newListWorkspacesCommand()
 
-	setLayoutCmd := newSetLayoutCommand()
-
 	listOptionsCmd := newListOptionsCommand()
 
 	listThemesCmd := newListThemesCommand()
@@ -757,7 +753,7 @@ func newRootCommand() *cobra.Command {
 	rootCmd.AddCommand(renameSessionCmd, setSessionNameCmd, setSessionAccentCmd, setSessionSpaceCmd, setSessionOrderCmd, setWorkspaceNameCmd, setWorkspaceAccentCmd, newNoteCommand())
 	rootCmd.AddCommand(newLayoutCommands()...)
 	rootCmd.AddCommand(newSplitWindowCommand(), popupCmd, focusWindowCmd, moveWindowCmd, setWindowCmd, newSetAgentQuietCommand(), newPiPCommand(), newCallCommand(), newPaneViewCommand(), newRailViewCommand())
-	rootCmd.AddCommand(selectWorkspaceCmd, listWorkspacesCmd, setLayoutCmd)
+	rootCmd.AddCommand(selectWorkspaceCmd, listWorkspacesCmd)
 	rootCmd.AddCommand(listWindowsCmd, getWindowCmd, sessionInfoCmd, listVerbsCmd, listOptionsCmd, listThemesCmd, listGlyphsCmd, importThemeCmd, themeCmd)
 	rootCmd.AddCommand(listDockComponentsCmd, refreshDockCmd, listHooksCmd)
 	rootCmd.AddCommand(hostsCmd, stdioProxyCmd, newGUIBridgeCommand())

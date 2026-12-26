@@ -2013,25 +2013,7 @@ func (m *OS) sidebarTerminals(sessions []sessiontree.Node, sessionID string) []s
 }
 
 func (m *OS) scrollStripRanks() map[string]int {
-	if !m.UseScrollingLayout || !m.AutoTiling {
-		return nil
-	}
-	ranks := make(map[string]int)
-	for _, sl := range m.WorkspaceScrollingLayouts {
-		if sl == nil {
-			continue
-		}
-		n := 0
-		for _, col := range sl.Columns {
-			for _, id := range col.WindowIDs {
-				if wid, ok := m.BSPIDToWindowID[id]; ok {
-					ranks[wid] = n
-					n++
-				}
-			}
-		}
-	}
-	return ranks
+	return nil
 }
 
 func (m *OS) sidebarAgents(sessions []sessiontree.Node) []sidebarAgentEntry {

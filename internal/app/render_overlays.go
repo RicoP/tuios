@@ -681,11 +681,7 @@ func (m *OS) statusBadgeKind() (badgeKind, bool) {
 }
 
 func (m *OS) badgeRowReserved() bool {
-	if !m.panesBorderless() {
-		return false
-	}
-	kind, _ := m.statusBadgeKind()
-	return kind == badgeRecording || kind == badgeNest || kind == badgeKeyMode
+	return false
 }
 
 func (m *OS) welcomeBox(contentW, contentH int) string {

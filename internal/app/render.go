@@ -285,14 +285,6 @@ func (m *OS) GetCanvas(render bool) *frameCanvas {
 	if frame := m.renderScratchFrame(); frame != nil {
 		layers = append(layers, frame)
 	}
-	layers = append(layers, m.renderStackRows()...)
-
-	if m.panesBorderless() {
-		if sepLayers := m.renderSeparatorOverlay(); len(sepLayers) > 0 {
-			layers = append(layers, sepLayers...)
-		}
-	}
-
 	layers = append(layers, m.renderTimeMarks()...)
 
 	paneLayers := len(layers)
@@ -484,7 +476,7 @@ func (m *OS) windowBox(window *terminal.Window, isFocused bool, borderColorObj c
 	}
 	if preShaped {
 		if out, ok := m.fastWindowBox(content, window, borderColorObj,
-			m.workspacePosition(window), m.AutoTiling); ok {
+			m.workspacePosition(window), false); ok {
 			return out
 		}
 	}
@@ -499,7 +491,7 @@ func (m *OS) windowBox(window *terminal.Window, isFocused bool, borderColorObj c
 		borderColorObj,
 		window,
 		m.workspacePosition(window),
-		m.AutoTiling,
+		false,
 	)
 }
 
@@ -643,14 +635,7 @@ func (m *OS) loneWindow(direct bool) (*terminal.Window, bool) {
 	if m.Tooltip.Source != tooltipNone {
 		return nil, false
 	}
-	if m.panesBorderless() {
-		if !direct {
-			return nil, false
-		}
-		if splits, stack := m.dividerLines(m.GetBSPBounds()); len(splits) > 0 || len(stack) > 0 {
-			return nil, false
-		}
-	}
+
 	if m.viewShifted() {
 		return nil, false
 	}
@@ -833,7 +818,7 @@ func (m *OS) View() tea.View {
 	}
 
 	compose := func() bool {
-		m.FlushPendingBSPSync()
+
 		m.keyFrameDrawn()
 		composeStart := time.Now()
 		content, ok := m.safeComposeFrame()

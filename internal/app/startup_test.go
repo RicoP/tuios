@@ -73,16 +73,12 @@ func TestStartupPreferences_SkipsNonEmptySession(t *testing.T) {
 func TestStartupPreferences_WiredToFirstResize(t *testing.T) {
 	cfg := config.DefaultConfig()
 	cfg.Startup.OpenDefaultWindow = true
-	cfg.Startup.Tiled = true
 	m := NewOS(OSOptions{UserConfig: cfg})
 	defer closeWindows(m)
 
 	m.Update(tea.WindowSizeMsg{Width: 120, Height: 40})
 	if len(m.Windows) != 1 {
 		t.Fatalf("first WindowSizeMsg should open one window, got %d", len(m.Windows))
-	}
-	if !m.AutoTiling {
-		t.Fatal("first WindowSizeMsg should have enabled tiling")
 	}
 
 	m.Update(tea.WindowSizeMsg{Width: 100, Height: 30})

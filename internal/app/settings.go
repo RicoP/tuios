@@ -91,9 +91,7 @@ func (m *OS) applyAppearanceLive(retile bool) {
 	m.refreshKittyPlaceholderMode()
 	m.refreshImageSymbols()
 	m.MarkAllDirty()
-	if retile && m.AutoTiling {
-		m.TileAllWindows()
-	}
+
 	m.SyncStateToDaemon()
 }
 
@@ -110,7 +108,7 @@ func (m *OS) adoptConfigPaneGeometry() {
 		m.lastConfigScrollWidth = m.Settings.ScrollColumnWidth
 		m.ScrollColumnWidth = m.Settings.ScrollColumnWidth
 	}
-	m.adoptConfigMasterLayout()
+
 }
 
 // ApplyAppearanceLive is applyAppearanceLive for callers outside the package.
@@ -276,7 +274,6 @@ var (
 		"appearance.window_title_align",
 		"appearance.window_title_format",
 		"appearance.host_title",
-		"@sharedBorders",
 		"appearance.hide_window_buttons",
 		"appearance.window_button_style",
 		"appearance.window_button_position",
@@ -302,16 +299,6 @@ var (
 		"appearance.chrome.canvas",
 		"appearance.chrome.panel",
 		"appearance.chrome.card",
-		"@paneGap",
-		"appearance.tiling_scheme",
-		"appearance.drop_preview",
-		"appearance.drop_preview_delay",
-		"@masterRatio",
-		"appearance.master_position",
-		"appearance.master_count",
-		"appearance.master_grid",
-		"@scrollColumnWidth",
-		"appearance.scroll_column_max",
 		"appearance.dim_unfocused",
 		"appearance.multi_copy_dim",
 		"appearance.copy_search_max_matches",
@@ -447,10 +434,8 @@ var (
 		"appearance.dock_prefix_indicator",
 		"appearance.dock_mode_icon_window",
 		"appearance.dock_mode_icon_terminal",
-		"appearance.dock_mode_icon_tiling",
 		"appearance.dock_mode_pill",
 		"appearance.window_mode_indicator",
-		"appearance.dock_mode_split_letter",
 		"appearance.dock_compact",
 	}
 	settingsBehaviorPaths = []string{
@@ -481,11 +466,6 @@ var (
 		"mouse.drag_threshold",
 		"appearance.new_window_inherit_cwd",
 		"appearance.new_window_follow_ssh",
-		"appearance.niri_reverse_scroll",
-		"appearance.niri_scroll_cells",
-		"appearance.niri_scroll_snap",
-		"appearance.niri_click_reveals",
-		"appearance.niri_hover_reveals",
 		"appearance.prefix_repeat_time",
 		"appearance.chord_timeout_ms",
 		"@maxFPS",
@@ -534,8 +514,6 @@ var (
 	}
 	settingsStartupPaths = []string{
 		"startup.open_default_window",
-		"startup.tiled",
-		"startup.layout",
 		"startup.start_in_terminal_mode",
 		"startup.release_notes",
 		"startup.daemon",
@@ -670,14 +648,6 @@ func (m *OS) settingRowsFromPaths(paths []string) []settingsRow {
 			rows[i] = custom("appearance.glyphs", m.glyphItem())
 		case "@shareLook":
 			rows[i] = custom("", m.shareLookItem())
-		case "@sharedBorders":
-			rows[i] = custom("appearance.shared_borders", m.sharedBordersItem())
-		case "@paneGap":
-			rows[i] = custom("appearance.gap", m.paneGapItem())
-		case "@masterRatio":
-			rows[i] = custom("appearance.master_ratio", m.masterRatioItem())
-		case "@scrollColumnWidth":
-			rows[i] = custom("appearance.scroll_column_width", m.scrollColumnWidthItem())
 		case "@sectionLayout":
 			rows[i] = custom("appearance.sidebar.sections", m.sectionLayoutItem())
 		case "@dockComponents":

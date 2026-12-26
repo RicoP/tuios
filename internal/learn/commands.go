@@ -56,22 +56,18 @@ func (m *Model) RunCommand(name string, args ...string) tea.Cmd {
 	case "tiling":
 		switch arg(0) {
 		case "on":
-			if !o.AutoTiling {
-				_ = o.EnableTiling()
-			}
+			_ = o.EnableTiling()
 		case "off":
-			if o.AutoTiling {
-				_ = o.DisableTiling()
-			}
+
 		default:
-			o.ToggleAutoTiling()
+
 		}
 	case "layout":
 		for range 3 {
 			if o.LayoutModeName() == arg(0) {
 				break
 			}
-			o.ToggleLayoutMode()
+
 		}
 	case "cascade":
 		m.cascade()
@@ -96,8 +92,8 @@ func (m *Model) RunCommand(name string, args ...string) tea.Cmd {
 		case path == "appearance.theme":
 			m.setTheme(arg(1))
 		case path == "startup.tiled":
-			if on, err := strconv.ParseBool(arg(1)); err == nil && on != o.AutoTiling {
-				o.ToggleAutoTiling()
+			if on, err := strconv.ParseBool(arg(1)); err == nil && on != false {
+
 			}
 		case path == "startup.layout":
 			if slices.Contains(config.LayoutModes, arg(1)) {
@@ -183,9 +179,7 @@ func (m *Model) reset() {
 	if o.LayoutModeName() != config.LayoutModeBSP {
 		m.RunCommand("layout", config.LayoutModeBSP)
 	}
-	if !o.AutoTiling {
-		_ = o.EnableTiling()
-	}
+	_ = o.EnableTiling()
 	_ = o.SetMode("window")
 	if m.theme != "" && m.theme != take(o).Theme {
 		_ = o.SetTheme(m.theme)
@@ -196,9 +190,7 @@ func (m *Model) reset() {
 
 func (m *Model) cascade() {
 	o := m.OS
-	if o.AutoTiling {
-		_ = o.DisableTiling()
-	}
+
 	var wins []*terminal.Window
 	for _, w := range o.Windows {
 		if w != nil && w.Workspace == o.CurrentWorkspace && !w.Minimized {

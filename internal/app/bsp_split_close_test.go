@@ -1,7 +1,6 @@
 package app
 
 import (
-	"fmt"
 	"testing"
 
 	"github.com/Gaurav-Gosain/tuios/internal/config"
@@ -24,29 +23,11 @@ func splitOS(t *testing.T) *OS {
 		Height:           60,
 		EffectiveWidth:   200,
 		EffectiveHeight:  60,
-		AutoTiling:       true,
-		UseBSPLayout:     true,
 		Windows:          []*terminal.Window{{ID: "window-0001", Workspace: 1, Width: 200, Height: 60}},
 		FocusedWindow:    0,
 	}
-	m.TileAllWindows()
+	tileForTest(m)
 	return m
-}
-
-func split(m *OS, targetID string, dir layout.PreselectionDir) *terminal.Window {
-	win := &terminal.Window{
-		ID:        fmt.Sprintf("window-%04d", len(m.Windows)+1),
-		Workspace: m.CurrentWorkspace,
-		Width:     m.Width,
-		Height:    m.Height,
-	}
-	m.Windows = append(m.Windows, win)
-	m.FocusedWindow = len(m.Windows) - 1
-	m.SplitTargetWindowID = targetID
-	m.PreselectionDir = dir
-	m.AddWindowToBSPTree(win)
-	m.SplitTargetWindowID = ""
-	return win
 }
 
 func checkWorkspaceLayout(t *testing.T, m *OS, what string) {
@@ -83,7 +64,7 @@ func checkWorkspaceLayout(t *testing.T, m *OS, what string) {
 		t.Errorf("%s: the index holds %d windows, the tree holds %d", what, got, want)
 	}
 
-	bounds := m.GetBSPBounds()
+	bounds := usableForTest(m)
 	covered := map[[2]int]int{}
 	for id, r := range tree.ApplyLayout(bounds, m.separatorGap()) {
 		if r.W <= 0 || r.H <= 0 {
@@ -108,54 +89,6 @@ func checkWorkspaceLayout(t *testing.T, m *OS, what string) {
 	}
 }
 
-// TestUnevenSplitsSurviveClosingAPane walks the reported sequence: nested
-// uneven splits with leader+- and leader+|, then leader+x on each pane in turn.
-func TestUnevenSplitsSurviveClosingAPane(t *testing.T) {
-	down, right := layout.PreselectionDown, layout.PreselectionRight
-
-	shapes := map[string]func(m *OS){
-		"nested right": func(m *OS) {
-			split(m, "window-0001", right)
-			split(m, "window-0002", down)
-			split(m, "window-0003", right)
-		},
-		"stairs": func(m *OS) {
-			split(m, "window-0001", down)
-			split(m, "window-0002", right)
-			split(m, "window-0003", down)
-		},
-		"one deep side": func(m *OS) {
-			split(m, "window-0001", right)
-			split(m, "window-0002", down)
-			split(m, "window-0003", down)
-		},
-		"fan from the first": func(m *OS) {
-			split(m, "window-0001", right)
-			split(m, "window-0001", down)
-			split(m, "window-0001", right)
-		},
-	}
-
-	for name, build := range shapes {
-		t.Run(name, func(t *testing.T) {
-			for victim := range 4 {
-				m := splitOS(t)
-				build(m)
-				skewTreeRatios(m.WorkspaceTrees[m.CurrentWorkspace], 0.25)
-				m.ApplyBSPLayout()
-				checkWorkspaceLayout(t, m, fmt.Sprintf("%s (before closing)", name))
-
-				what := fmt.Sprintf("%s closing from index %d", name, victim)
-				for k := range 4 {
-					idx := (victim + k) % len(m.Windows)
-					m.DeleteWindow(idx)
-					checkWorkspaceLayout(t, m, fmt.Sprintf("%s, %d left", what, len(m.Windows)))
-				}
-			}
-		})
-	}
-}
-
 func skewTreeRatios(tree *layout.BSPTree, ratio float64) {
 	if tree == nil {
 		return
@@ -176,33 +109,4 @@ func skewTreeRatios(tree *layout.BSPTree, ratio float64) {
 		walk(n.Right)
 	}
 	walk(tree.Root)
-}
-
-// TestClosingAPaneOnAnotherWorkspaceLeavesNoStaleTile covers the pane whose
-// shell exits while the user is looking at a different workspace: the ticker
-// sweep closes it wherever it lives, so the tree that must lose the leaf is the
-// window's own, not the one on screen.
-func TestClosingAPaneOnAnotherWorkspaceLeavesNoStaleTile(t *testing.T) {
-	m := splitOS(t)
-	split(m, "window-0001", layout.PreselectionRight)
-
-	m.CurrentWorkspace = 2
-	m.Windows = append(m.Windows, &terminal.Window{ID: "window-0003", Workspace: 2, Width: 200, Height: 60})
-	m.FocusedWindow = len(m.Windows) - 1
-	m.TileAllWindows()
-	split(m, "window-0003", layout.PreselectionDown)
-
-	m.CurrentWorkspace = 1
-	m.FocusedWindow = 0
-	gone := m.GetWindowIntID("window-0004")
-	for i, w := range m.Windows {
-		if w.ID == "window-0004" {
-			m.DeleteWindow(i)
-			break
-		}
-	}
-
-	if tree := m.WorkspaceTrees[2]; tree != nil && tree.HasWindow(gone) {
-		t.Errorf("workspace 2 still holds a tile for the closed pane; tree holds %v", tree.GetAllWindowIDs())
-	}
 }

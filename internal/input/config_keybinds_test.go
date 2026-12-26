@@ -62,12 +62,16 @@ func TestRebindingAPrefixKeyTakesEffect(t *testing.T) {
 		{
 			name: "window_prefix",
 			override: func(k *config.KeybindingsConfig) {
-				k.WindowPrefix["toggle_tiling"] = []string{"g"}
+				k.WindowPrefix["window_prefix_rename"] = []string{"g"}
 			},
-			arm:    func(o *app.OS) { o.SubMenu = app.SubMenuTiling },
+			arm: func(o *app.OS) {
+				o.SubMenu = app.SubMenuTiling
+				o.Windows = []*terminal.Window{{ID: "w", Workspace: o.CurrentWorkspace}}
+				o.FocusedWindow = 0
+			},
 			route:  HandleTilingPrefixCommand,
-			newKey: "g", oldKey: "t",
-			done: func(o *app.OS) bool { return o.AutoTiling },
+			newKey: "g", oldKey: "r",
+			done: func(o *app.OS) bool { return o.RenameKind == app.RenameWindow },
 		},
 		{
 			name: "workspace_prefix",

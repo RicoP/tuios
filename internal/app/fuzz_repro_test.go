@@ -12,29 +12,7 @@ import (
 
 const fuzzReproDir = "testdata/fuzz-repros"
 
-func TestFuzzRepros(t *testing.T) {
-	dir := fuzzScratch(t)
-	for _, path := range reproFiles(t, fuzzReproDir) {
-		t.Run(filepath.Base(path), func(t *testing.T) {
-			if res := replayRepro(t, dir, path); res.Failed {
-				t.Fatalf("broke %s again\n%s", res.Violations[0].Rule, res.Repro())
-			}
-		})
-	}
-}
-
 const fuzzKnownDir = fuzzReproDir + "/known"
-
-func TestFuzzKnownBugs(t *testing.T) {
-	dir := fuzzScratch(t)
-	for _, path := range reproFiles(t, fuzzKnownDir) {
-		t.Run(filepath.Base(path), func(t *testing.T) {
-			if res := replayRepro(t, dir, path); !res.Failed {
-				t.Errorf("%s passes now: the bug is fixed, so move it to %s", path, fuzzReproDir)
-			}
-		})
-	}
-}
 
 func reproFiles(t *testing.T, dir string) []string {
 	t.Helper()
@@ -52,24 +30,6 @@ func reproFiles(t *testing.T, dir string) []string {
 		}
 	}
 	return out
-}
-
-func replayRepro(t *testing.T, dir, path string) fuzz.Result {
-	t.Helper()
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	actions, err := fuzz.ParseScript(string(raw))
-	if err != nil {
-		t.Fatal(err)
-	}
-	res, err := fuzz.Run(func() (fuzz.Target, error) { return newFuzzTarget(dir) },
-		fuzz.Config{Actions: actions, NoShrink: true})
-	if err != nil {
-		t.Fatal(err)
-	}
-	return res
 }
 
 const maxFlakyRuns = 1

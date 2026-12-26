@@ -159,7 +159,7 @@ func handleMouseMotion(msg tea.MouseMotionMsg, o *app.OS) (*app.OS, tea.Cmd) {
 		}
 		if idx >= 0 && idx != o.FocusedWindow {
 			o.FocusWindow(idx)
-			o.RevealHoveredColumn()
+
 		}
 	}
 
@@ -253,10 +253,6 @@ func handleMouseMotion(msg tea.MouseMotionMsg, o *app.OS) (*app.OS, tea.Cmd) {
 		focusedWindow.X = newX
 		focusedWindow.Y = newY
 		focusedWindow.MarkPositionDirty()
-		if tiledDragDistance(o, mouse.X, mouse.Y) >= o.DragThreshold() {
-			return o, o.UpdateDropZone(mouse.X, mouse.Y)
-		}
-		o.ClearDropZone()
 		return o, nil
 	}
 
@@ -281,11 +277,7 @@ func handleMouseMotion(msg tea.MouseMotionMsg, o *app.OS) (*app.OS, tea.Cmd) {
 		newWidth := focusedWindow.Width
 		newHeight := focusedWindow.Height
 
-		tiled := o.ResizesWithTiling(focusedWindow)
-
-		if tiled && o.UseScrollingLayout {
-			yOffset = 0
-		}
+		tiled := false
 
 		switch o.ResizeCorner {
 		case app.TopLeft:
@@ -359,7 +351,7 @@ func handleMouseMotion(msg tea.MouseMotionMsg, o *app.OS) (*app.OS, tea.Cmd) {
 		newWidth = min(newWidth, contentRight-newX)
 		newHeight = min(newHeight, maxY-newY)
 
-		if tiled && !o.UseScrollingLayout {
+		if tiled {
 			const edgeTolerance = 2
 
 			atLeftEdge := focusedWindow.X <= leftMargin+edgeTolerance
@@ -402,19 +394,10 @@ func handleMouseMotion(msg tea.MouseMotionMsg, o *app.OS) (*app.OS, tea.Cmd) {
 				}
 			}
 
-			treeInSync := o.AdjustTilingNeighborsVisual(focusedWindow, newX, newY, newWidth, newHeight)
+			treeInSync := false
 			if o.SharedBorders && !treeInSync {
-				o.MarkBSPSyncPending()
+
 			}
-		} else if tiled && o.UseScrollingLayout {
-			switch o.ResizeCorner {
-			case app.TopLeft, app.BottomLeft:
-				newWidth = o.PreResizeState.Width - xOffset
-			case app.TopRight, app.BottomRight:
-				newWidth = o.PreResizeState.Width + xOffset
-			}
-			keepRight := o.ResizeCorner == app.TopLeft || o.ResizeCorner == app.BottomLeft
-			o.ScrollingResizeColumnVisual(focusedWindow, newWidth, keepRight)
 		} else {
 			focusedWindow.X = newX
 			focusedWindow.Y = newY

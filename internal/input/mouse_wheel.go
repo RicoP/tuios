@@ -104,32 +104,6 @@ func handleMouseWheel(msg tea.MouseWheelMsg, o *app.OS) (*app.OS, tea.Cmd) {
 		return o, nil
 	}
 
-	if o.AutoTiling && o.UseScrollingLayout {
-		mouse := msg.Mouse()
-		if mouse.Mod&(tea.ModAlt|tea.ModShift) != 0 {
-			if !o.WheelAxisAccepts(horizontal, time.Now()) {
-				return o, nil
-			}
-			dir := 1
-			if o.Settings.NiriReverseScroll {
-				dir = -1
-			}
-			step := 0
-			switch msg.Button {
-			case tea.MouseWheelUp:
-				step = -1 * dir
-			case tea.MouseWheelDown:
-				step = 1 * dir
-			case tea.MouseWheelLeft:
-				step = -1 * dir
-			case tea.MouseWheelRight:
-				step = 1 * dir
-			}
-			o.ScrollingScrollViewport(step)
-			return o, o.ScheduleStripSnap(step)
-		}
-	}
-
 	if o.Mode == app.TerminalMode {
 		focusedWindow := o.GetFocusedWindow()
 		if paneTakesMouse(o, focusedWindow) {
@@ -197,21 +171,5 @@ func handleMouseWheel(msg tea.MouseWheelMsg, o *app.OS) (*app.OS, tea.Cmd) {
 }
 
 func handleStripTouch(msg app.StripTouchMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if !o.AutoTiling || !o.UseScrollingLayout || o.OverlayActive() || o.ShowLogs {
-		return o, nil
-	}
-	if o.SidebarSessionPaneAt(msg.X, msg.Y) != nil || (o.SidebarActive() && o.SidebarBandContains(msg.X, msg.Y)) || pipOwns(msg.X, msg.Y, o) {
-		return o, nil
-	}
-	switch msg.Kind {
-	case app.StripTouchLift:
-		o.SnapStripNow()
-	case app.StripTouchLeft:
-		o.ScrollingScrollViewportCells(-msg.Cells)
-		o.CancelStripSnap()
-	case app.StripTouchRight:
-		o.ScrollingScrollViewportCells(msg.Cells)
-		o.CancelStripSnap()
-	}
 	return o, nil
 }

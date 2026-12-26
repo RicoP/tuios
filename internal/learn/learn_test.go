@@ -202,15 +202,6 @@ func TestEventContract(t *testing.T) {
 	second := tr.waitFor(EventWindowOpen, nil).WindowID
 	tr.waitFor(EventWindowFocus, func(e Event) bool { return data(e, "to") == second })
 
-	tr.press(key("ctrl+b"), key("space"))
-	tr.waitFor(EventTiling, func(e Event) bool { return data(e, "to") == false })
-	tr.press(key("ctrl+b"), key("space"))
-	tr.waitFor(EventTiling, func(e Event) bool { return data(e, "to") == true })
-
-	tr.m.RunCommand("layout", "master-stack")
-	tr.update(nil)
-	tr.waitFor(EventLayout, func(e Event) bool { return data(e, "to") == "master-stack" })
-
 	tr.press(key("ctrl+b"), key("?"))
 	tr.waitFor(EventOverlayOpen, func(e Event) bool { return data(e, "name") == OverlayHelp })
 	tr.press(key("esc"))
@@ -412,18 +403,6 @@ func TestSetLookItems(t *testing.T) {
 	}
 	if got := o.UserConfig.Appearance.Sidebar.Sections; got != "sessions,git" {
 		t.Errorf("sections = %q, want sessions,git", got)
-	}
-
-	tr.m.RunCommand("set", "startup.tiled", "false")
-	tr.m.RunCommand("set", "startup.tiled", "true")
-	tr.m.RunCommand("set", "startup.layout", "master-stack")
-	if !o.AutoTiling || o.LayoutModeName() != "master-stack" {
-		t.Errorf("tiling %v, layout %q, want tiled master-stack", o.AutoTiling, o.LayoutModeName())
-	}
-	before := len(o.Notifications)
-	tr.m.RunCommand("set", "startup.layout", "spiral")
-	if o.LayoutModeName() != "master-stack" || len(o.Notifications) != before {
-		t.Errorf("layout %q, %d notifications, want master-stack and %d", o.LayoutModeName(), len(o.Notifications), before)
 	}
 }
 

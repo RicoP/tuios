@@ -413,7 +413,7 @@ func getSessionPaletteItems(m *OS) []CommandPaletteItem {
 func (m *OS) focusWindowByID(id string) {
 	if i := m.windowIndexByID(id); i >= 0 {
 		m.FocusWindow(i)
-		m.RevealFocusedColumn()
+
 	}
 }
 

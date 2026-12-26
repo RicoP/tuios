@@ -136,9 +136,6 @@ func runCommandCatalog() []runCommandEntry {
 		{"TerminalMode", "Switch to terminal mode", "tuios run-command TerminalMode"},
 		{"WindowManagementMode", "Switch to window management mode", "tuios run-command WindowManagementMode"},
 
-		{"ToggleTiling", "Toggle tiling mode", "tuios run-command ToggleTiling"},
-		{"EnableTiling", "Enable tiling mode", "tuios run-command EnableTiling"},
-		{"DisableTiling", "Disable tiling mode", "tuios run-command DisableTiling"},
 		{"SnapLeft", "Snap focused window to left", "tuios run-command SnapLeft"},
 		{"SnapRight", "Snap focused window to right", "tuios run-command SnapRight"},
 		{"SnapFullscreen", "Snap focused window to fullscreen", "tuios run-command SnapFullscreen"},

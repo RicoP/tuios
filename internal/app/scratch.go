@@ -241,16 +241,16 @@ func (m *OS) leaveScratchView() {
 func (m *OS) enterScratchWorkspace(from, to int) {
 	if !session.IsScratchWorkspace(from) {
 		m.scratchBase = from
-		m.scratchBaseTiling = m.AutoTiling
+
 	}
-	m.AutoTiling = true
+
 	if name, ok := m.scratchNameOnWorkspace(to); ok {
 		m.scratchViewName = name
 	}
 }
 
 func (m *OS) leaveScratchWorkspace() {
-	m.AutoTiling = m.scratchBaseTiling
+
 	m.scratchBase = 0
 	m.scratchViewName = ""
 }

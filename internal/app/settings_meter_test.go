@@ -67,15 +67,3 @@ func TestSettingsMeterBoundsAndNaN(t *testing.T) {
 		}
 	}
 }
-
-func TestPercentItemEqualBounds(t *testing.T) {
-	item := percentItem("test.path", 20, 20, func(m *OS) int { return 20 }, func(m *OS, v int) {})
-	if item.meter == nil {
-		t.Fatal("expected item.meter to be non-nil")
-	}
-	m := &OS{}
-	got := item.meter(m)
-	if got != 0 {
-		t.Errorf("item.meter with lo == hi = %v, want 0", got)
-	}
-}

@@ -187,7 +187,7 @@ func pipOS(t *testing.T) *OS {
 	m.Width, m.Height = 120, 40
 	m.UserConfig = config.DefaultConfig()
 	m.Windows[0].CustomName, m.Windows[1].CustomName = "alpha", "bravo"
-	m.TileAllWindows()
+	tileForTest(m)
 	m.FocusWindow(0)
 	return m
 }
@@ -385,6 +385,7 @@ func TestPiPFastPathMatchesTheCompositor(t *testing.T) {
 	m := pipOS(t)
 	a, b := m.Windows[0], m.Windows[1]
 	m.MoveWindowToWorkspace(1, 2)
+	tileForTest(m)
 	b.WriteOutput([]byte("PINNED-OUTPUT\r\n"))
 	var body strings.Builder
 	for range 40 {

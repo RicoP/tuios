@@ -3,7 +3,6 @@ package app
 import (
 	"fmt"
 	"testing"
-	"time"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -26,14 +25,12 @@ func newDeferralOS(t *testing.T, width, height, windows int) *OS {
 		PendingResizes:   make(map[string][2]int),
 		Width:            width,
 		Height:           height,
-		AutoTiling:       true,
-		UseBSPLayout:     true,
 		FocusedWindow:    0,
 	}
 	for i := range windows {
 		m.Windows = append(m.Windows, newDeferralWindow(t, fmt.Sprintf("win-%036d", i+1)))
 	}
-	m.TileAllWindows()
+	tileForTest(m)
 	return m
 }
 
@@ -85,85 +82,6 @@ func assertNoOverlap(t *testing.T, m *OS, when string) {
 					b.ID, b.X, b.Y, b.Width, b.Height, ox, oy)
 			}
 		}
-	}
-}
-
-// TestDroppedSettleDoesNotWedgeTheLayout is the regression test for the
-// reported defect: tiled mode showing panes at stale, overlapping positions.
-//
-// A terminal resize sets viewportResizing and arms a settle to clear it. If
-// that settle never arrives (Update recovers a panic and returns a nil
-// command, taking the settle with it, or the message is otherwise lost), the
-// flag stayed set for the rest of the session. Every later retile then
-// took the "place directly, resize visually only" branch and recorded its work
-// in PendingResizes for a drain that would never happen, so no pane ever got a
-// real size again.
-func TestDroppedSettleDoesNotWedgeTheLayout(t *testing.T) {
-	m := newDeferralOS(t, 120, 40, 2)
-
-	m.Width, m.Height = 100, 30
-	m.viewportResizing = true
-	m.viewportResizeGen++
-	m.noteResizeStep(time.Now())
-	m.TileAllWindows()
-
-	if !m.viewportResizing {
-		t.Fatal("deferral should be live immediately after a resize")
-	}
-
-	m.noteResizeStep(time.Now().Add(-2 * resizeDeferralTimeout))
-	m.lastPointerAt = time.Now().Add(-2 * resizeDeferralTimeout)
-
-	w := newDeferralWindow(t, "win-00000000000000000000000000000new")
-	m.Windows = append(m.Windows, w)
-	m.AddWindowToBSPTree(w)
-
-	if m.viewportResizing {
-		t.Error("viewportResizing still set after a structural layout change")
-	}
-	if len(m.PendingResizes) != 0 {
-		t.Errorf("PendingResizes still holds %d entries; the deferred work was never drained", len(m.PendingResizes))
-	}
-	assertNoOverlap(t, m, "after opening a window on a wedged deferral")
-
-	for _, win := range tiledRects(m) {
-		if win.Width <= 0 || win.Height <= 0 {
-			t.Errorf("%s has degenerate size %dx%d", win.ID, win.Width, win.Height)
-		}
-		if win.X+win.Width > m.GetRenderWidth()+1 {
-			t.Errorf("%s (x=%d w=%d) overruns the %d-column viewport", win.ID, win.X, win.Width, m.GetRenderWidth())
-		}
-	}
-}
-
-// TestAHostResizeDuringASlideResizesThePane: a pane slides to a tile of its own
-// width and height and loses its border on the way. Its guest gets the size
-// inside the new border when the slide lands. A host resize that cuts the slide
-// short owes the guest that size.
-//
-// Negative control: with sliding cut from the condition in ApplyBSPLayout, the
-// emulator stays two cells short both ways.
-func TestAHostResizeDuringASlideResizesThePane(t *testing.T) {
-	m := newDeferralOS(t, 120, 40, 2)
-	m.SharedBorders, m.Settings.SharedBorders = true, true
-	m.TileAllWindows()
-	w := m.Windows[1]
-	w.SetTiled(false)
-	w.X -= 3
-
-	m.Settings.Motion = config.MotionFull
-	m.TileAllWindows()
-	if m.snapInFlight(w) == nil || !w.Tiled || w.Terminal.Width() == w.ContentWidth() {
-		t.Fatalf("the pane does not slide out of its border: tiled %v, emulator %d, content %d", w.Tiled, w.Terminal.Width(), w.ContentWidth())
-	}
-
-	m.viewportResizing = true
-	m.noteResizeStep(time.Now())
-	m.TileAllWindows()
-	m.endResizeDeferral()
-	aw, ah := w.AnnouncedSize()
-	if ew, eh, cw, ch := w.Terminal.Width(), w.Terminal.Height(), w.ContentWidth(), w.ContentHeight(); ew != cw || eh != ch || aw != cw || ah != ch {
-		t.Errorf("the emulator is %dx%d and the guest was told %dx%d, want %dx%d", ew, eh, aw, ah, cw, ch)
 	}
 }
 

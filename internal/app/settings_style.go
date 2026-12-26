@@ -142,8 +142,8 @@ func fitPreview(width int, draw func(inner int) string) string {
 func (m *OS) stylePreviewMenu(inner int) string {
 	pal := m.overlayUI()
 	items := []ContextMenuItem{
-		{Icon: glyphSplitV, Label: "Split right", Hint: "%"},
-		{Icon: glyphSplitH, Label: "Split down", Hint: "\""},
+		{Icon: glyphNew, Label: "New window", Hint: "n"},
+		{Icon: glyphMinimize, Label: "Minimize", Hint: "m"},
 		{Icon: glyphZoom, Label: "Zoom", Hint: "z"},
 		{Icon: glyphRename, Label: "Rename", Hint: "r", Dim: true},
 		{Sep: true},

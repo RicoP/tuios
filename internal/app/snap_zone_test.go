@@ -6,53 +6,22 @@ import (
 	"github.com/Gaurav-Gosain/tuios/internal/config"
 )
 
-// A snap zone belongs on the edge of the region panes occupy, which a sidebar
-// shortens exactly as the dock shortens the height. Reading the raw screen put
-// the right-hand zone under the rail: releasing at the visible right edge
-// snapped nothing, and reaching the zone meant dragging into the sidebar.
-func TestSnapZonesFollowTheContentRegion(t *testing.T) {
-	const cols, rows, rail = 120, 40, 24
+// Only the top edge is a snap zone: a window dropped there is maximized, and a
+// window dropped on a side or a corner stays where it was put.
+func TestOnlyTheTopEdgeSnaps(t *testing.T) {
+	const cols, rows = 120, 40
+	m := &OS{Settings: config.Global, Width: cols, Height: rows}
 
-	for _, side := range []string{"right", "left"} {
-		t.Run(side, func(t *testing.T) {
-			swapSidebar(t, side, rail)
-			m := &OS{Settings: config.Global, Width: cols, Height: rows}
+	left, right := m.GetLeftMargin(), m.GetRenderWidth()-m.GetRightMargin()
+	top := m.GetTopMargin()
+	midX, midY := left+(right-left)/2, top+m.GetUsableHeight()/2
 
-			left := m.GetLeftMargin()
-			right := m.GetRenderWidth() - m.GetRightMargin()
-			midY := m.GetTopMargin() + m.GetUsableHeight()/2
-
-			if got := m.SnapZoneAt(right-1, midY); got != SnapRight {
-				t.Errorf("released on the content's right edge (x=%d): got %v, want SnapRight", right-1, got)
-			}
-			if got := m.SnapZoneAt(left, midY); got != SnapLeft {
-				t.Errorf("released on the content's left edge (x=%d): got %v, want SnapLeft", left, got)
-			}
-
-			var overRail int
-			want := SnapRight
-			if side == "right" {
-				overRail = right + rail/2
-			} else {
-				overRail = rail / 2
-				want = SnapLeft
-			}
-			if got := m.SnapZoneAt(overRail, midY); got != want {
-				t.Errorf("released over the %s rail (x=%d): got %v, want %v", side, overRail, got, want)
-			}
-
-			if got := m.SnapZoneAt(left+(right-left)/2, midY); got != NoSnap {
-				t.Errorf("mid-content: got %v, want NoSnap", got)
-			}
-		})
+	for _, x := range []int{left, midX, right - 1} {
+		if got := m.SnapZoneAt(x, top); got != SnapFullScreen {
+			t.Errorf("dropped on the top edge at x=%d: got %v, want SnapFullScreen", x, got)
+		}
+		if got := m.SnapZoneAt(x, midY); got != NoSnap {
+			t.Errorf("dropped mid-height at x=%d: got %v, want NoSnap", x, got)
+		}
 	}
-}
-
-func swapSidebar(t *testing.T, pos string, width int) {
-	t.Helper()
-	oe, op, ow := config.Global.SidebarEnabled, config.Global.SidebarPosition, config.Global.SidebarWidth
-	config.Global.SidebarEnabled, config.Global.SidebarPosition, config.Global.SidebarWidth = true, pos, width
-	t.Cleanup(func() {
-		config.Global.SidebarEnabled, config.Global.SidebarPosition, config.Global.SidebarWidth = oe, op, ow
-	})
 }

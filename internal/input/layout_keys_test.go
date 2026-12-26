@@ -151,7 +151,6 @@ func TestLatinLayoutLetterDoesNotRunUSPositionBinding(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			o := twoPaneWM(t)
-			o.AutoTiling = false
 			if got := lookupAction(nil, tc.msg, o.KeybindRegistry.GetAction); got != "" {
 				t.Fatalf("%q resolves to %q, want nothing", tc.msg.Text, got)
 			}

@@ -101,46 +101,6 @@ func TestAfterWorkspaceSwitchSkipsNoOp(t *testing.T) {
 	}
 }
 
-func TestAfterLayoutChangeFires(t *testing.T) {
-	for _, tc := range []struct {
-		name  string
-		apply func(*OS)
-		want  string
-	}{
-		{"bsp", (*OS).EnableBSPLayout, LayoutModeBSP},
-		{"master-stack", (*OS).EnableMasterStackLayout, LayoutModeMasterStack},
-		{"scrolling", (*OS).EnableScrollingLayout, LayoutModeScrolling},
-		{"tiling off", (*OS).DisableAllTiling, LayoutFloating},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			m := hookTestOS(t)
-			r := record(t, m)
-
-			tc.apply(m)
-
-			ctx := r.only(t, m, hooks.AfterLayoutChange)
-			if ctx.Layout != tc.want {
-				t.Errorf("Layout = %q, want %q", ctx.Layout, tc.want)
-			}
-		})
-	}
-}
-
-// Cycling layouts is the keybinding path, and it has to report the layout it
-// landed on rather than the one it left.
-func TestAfterLayoutChangeReportsResultingLayout(t *testing.T) {
-	m := hookTestOS(t)
-	m.AutoTiling = true
-	m.UseBSPLayout, m.UseScrollingLayout = true, false
-	r := record(t, m)
-
-	m.ToggleLayoutMode()
-
-	if ctx := r.only(t, m, hooks.AfterLayoutChange); ctx.Layout != LayoutModeMasterStack {
-		t.Errorf("Layout = %q, want %q", ctx.Layout, LayoutModeMasterStack)
-	}
-}
-
 // FireDetached must not return before its hooks have run: the caller quits
 // immediately after, and an unwaited hook goroutine dies with the process.
 func TestAfterDetachWaitsForHooks(t *testing.T) {

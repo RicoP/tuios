@@ -7,103 +7,9 @@ import (
 
 	"github.com/Gaurav-Gosain/tuios/internal/config"
 	"github.com/Gaurav-Gosain/tuios/internal/errfmt"
-	"github.com/Gaurav-Gosain/tuios/internal/layout"
-	"github.com/Gaurav-Gosain/tuios/internal/terminal"
 )
 
 var errNotTiledTree = errors.New("the workspace is not tiled with splits")
-
-func (m *OS) treeEditTarget() (*layout.BSPTree, error) {
-	if m.LayoutName() != LayoutModeBSP {
-		return nil, errNotTiledTree
-	}
-	tree := m.WorkspaceTrees[m.CurrentWorkspace]
-	if tree == nil || tree.IsEmpty() {
-		return nil, errNotTiledTree
-	}
-	m.requireRealLayout()
-	return tree, nil
-}
-
-func (m *OS) tiledLeaf(tree *layout.BSPTree, id string) (*terminal.Window, int, error) {
-	w := m.windowByID(id)
-	if w == nil {
-		return nil, 0, errfmt.Errorf("no pane %s", id)
-	}
-	if w.Workspace != m.CurrentWorkspace {
-		return nil, 0, errfmt.Errorf("pane %s is on workspace %d, not on the workspace on screen", id, w.Workspace)
-	}
-	n := m.GetWindowIntID(id)
-	if !tree.HasWindow(n) {
-		return nil, 0, errfmt.Errorf("pane %s is not tiled", id)
-	}
-	return w, n, nil
-}
-
-func (m *OS) finishTreeEdit() {
-	m.ApplyBSPLayout()
-	m.MarkAllDirty()
-	m.SyncStateToDaemon()
-}
-
-// MovePaneBeside takes the pane id out of its place and puts it beside the
-// pane target, on side, in a new split at the tree's default ratio. The space
-// it leaves goes to its sibling. Focus goes to the pane that moved.
-func (m *OS) MovePaneBeside(id, target string, side layout.Side) error {
-	tree, err := m.treeEditTarget()
-	if err != nil {
-		return err
-	}
-	_, n, err := m.tiledLeaf(tree, id)
-	if err != nil {
-		return err
-	}
-	_, tn, err := m.tiledLeaf(tree, target)
-	if err != nil {
-		return err
-	}
-	if n == tn {
-		return errfmt.Errorf("pane %s cannot move beside itself", id)
-	}
-	tree.MoveWindow(n, tn, side.Preselection())
-	_ = m.FocusWindowByID(id)
-	m.finishTreeEdit()
-	return nil
-}
-
-// MovePaneToRoot takes the pane id out of its place and puts it on side of
-// everything else, in a new root split of 0.5. Focus goes to the pane.
-func (m *OS) MovePaneToRoot(id string, side layout.Side) error {
-	tree, err := m.treeEditTarget()
-	if err != nil {
-		return err
-	}
-	_, n, err := m.tiledLeaf(tree, id)
-	if err != nil {
-		return err
-	}
-	if !tree.MoveWindowToRoot(n, side) {
-		return errfmt.Errorf("pane %s is the only tiled pane", id)
-	}
-	_ = m.FocusWindowByID(id)
-	m.finishTreeEdit()
-	return nil
-}
-
-// SetSplitRatio sets one split of the tree on screen, named by its node ID,
-// and returns the ratio it took after the minimum pane size held it.
-func (m *OS) SetSplitRatio(split uint64, ratio float64) (float64, error) {
-	tree, err := m.treeEditTarget()
-	if err != nil {
-		return 0, err
-	}
-	got, ok := tree.SetSplitRatio(split, ratio, m.GetBSPBounds(), m.separatorGap())
-	if !ok {
-		return 0, errfmt.Errorf("no split %d on the workspace on screen", split)
-	}
-	m.finishTreeEdit()
-	return got, nil
-}
 
 // SetFloatingGeometry moves and sizes a floating pane, in cells. The box is
 // held to at least the smallest pane and kept on the screen.
@@ -112,9 +18,7 @@ func (m *OS) SetFloatingGeometry(id string, x, y, width, height int) error {
 	if w == nil {
 		return errfmt.Errorf("no pane %s", id)
 	}
-	if m.AutoTiling && !w.IsFloating {
-		return errfmt.Errorf("pane %s is tiled, not floating", id)
-	}
+
 	width = max(width, config.DefaultWindowWidth)
 	height = max(height, config.DefaultWindowHeight)
 	m.CancelAnimationsForWindow(w)

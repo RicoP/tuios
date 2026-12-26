@@ -15,132 +15,12 @@ func borderSlop(o *app.OS) int {
 	return 0
 }
 
-func within(v, target, slop int) bool { return abs(v-target) <= slop }
-
 func armBorderResize(x, y int, o *app.OS) bool {
 	if o.SidebarBandContains(x, y) || o.InDockBand(y) {
 		return false
 	}
-	if o.AutoTiling {
-		if idx := findClickedWindow(x, y, o); idx >= 0 {
-			if w := o.Windows[idx]; w.IsFloating && !w.IsPopup && !w.IsScratch {
-				return armFloatingBorderResize(x, y, o)
-			}
-		}
-	}
-	if o.AutoTiling && o.UseScrollingLayout {
-		if !o.PanesBorderless() {
-			return false
-		}
-		return armScrollDividerResize(x, y, o)
-	}
-	if o.AutoTiling {
-		return armTiledBorderResize(x, y, o)
-	}
+
 	return armFloatingBorderResize(x, y, o)
-}
-
-func armTiledBorderResize(x, y int, o *app.OS) bool {
-	if paneOver(x, y, o) {
-		return false
-	}
-	contentLeft, contentTop := o.PaneLeft(), o.PaneTop()
-	contentRight := contentLeft + o.PaneWidth()
-	contentBottom := contentTop + o.PaneHeight()
-	slop := borderSlop(o)
-	gap := o.SeparatorGap()
-
-	for i := range o.Windows {
-		w := o.Windows[i]
-		if w.Workspace != o.CurrentWorkspace || w.Minimized || w.IsFloating {
-			continue
-		}
-		off := w.BorderOffset()
-		inRows := y >= w.Y && y < w.Y+w.Height
-		inCols := x >= w.X && x < w.X+w.Width
-		switch {
-		case inRows && w.X+w.Width < contentRight && onDivision(x, w.X+w.Width-off, w.X+w.Width+dividerSpan(off, gap), slop):
-			beginBorderResize(o, i, app.BorderEdgeRight, w.X+w.Width-x)
-		case inRows && w.X > contentLeft && off > 0 && within(x, w.X, slop):
-			beginBorderResize(o, i, app.BorderEdgeLeft, w.X-x)
-		case inRows && w.X > contentLeft && off == 0 && gap > 0 && onDivision(x, w.X-gap, w.X, slop):
-			beginBorderResize(o, i, app.BorderEdgeLeft, w.X-x)
-		case inCols && w.Y+w.Height < contentBottom && onDivision(y, w.Y+w.Height-off, w.Y+w.Height+dividerSpan(off, gap), slop):
-			beginBorderResize(o, i, app.BorderEdgeBottom, w.Y+w.Height-y)
-		case inCols && w.Y > contentTop && off == 0 && gap > 0 && onDivision(y, w.Y-gap, w.Y, slop):
-			beginBorderResize(o, i, app.BorderEdgeTop, w.Y-y)
-		default:
-			continue
-		}
-		return true
-	}
-	return false
-}
-
-func paneOver(x, y int, o *app.OS) bool {
-	idx := findClickedWindow(x, y, o)
-	if idx < 0 {
-		return false
-	}
-	w := o.Windows[idx]
-	return w.IsFloating || w.Zoomed
-}
-
-func armScrollDividerResize(x, y int, o *app.OS) bool {
-	if findClickedWindow(x, y, o) >= 0 {
-		return false
-	}
-	contentRight := o.PaneLeft() + o.PaneWidth()
-	contentTop := o.PaneTop()
-	if y < contentTop || y >= contentTop+o.PaneHeight() {
-		return false
-	}
-	o.CompleteAllAnimations()
-	gap := o.SeparatorGap()
-	slop := borderSlop(o)
-	tiled := func(w *terminal.Window) bool {
-		return w.Workspace == o.CurrentWorkspace && !w.Minimized && !w.IsFloating
-	}
-	found := -1
-	for i, w := range o.Windows {
-		right := w.X + w.Width
-		if !tiled(w) || right >= contentRight || !onDivision(x, right, right+gap, slop) {
-			continue
-		}
-		neighbour := false
-		for _, n := range o.Windows {
-			if tiled(n) && n.X == right+gap {
-				neighbour = true
-				break
-			}
-		}
-		if !neighbour {
-			continue
-		}
-		if found < 0 || (y >= w.Y && y < w.Y+w.Height) {
-			found = i
-		}
-	}
-	if found < 0 {
-		return false
-	}
-	w := o.Windows[found]
-	beginBorderResizeAt(o, found, app.BorderEdgeRight, w.X+w.Width-x, false)
-	return true
-}
-
-func dividerSpan(off, gap int) int {
-	if off > 0 {
-		return 0
-	}
-	return gap
-}
-
-func onDivision(v, from, to, slop int) bool {
-	if to <= from {
-		to = from + 1
-	}
-	return v >= from-slop && v < to+slop
 }
 
 func armFloatingBorderResize(x, y int, o *app.OS) bool {
@@ -218,15 +98,12 @@ func applyBorderResize(o *app.OS, mx, my int) {
 		return
 	}
 
-	tiled := o.ResizesWithTiling(w)
-	if tiled && o.UseScrollingLayout {
-		o.ScrollingResizeColumnVisual(w, mx+grab-o.PreResizeState.X, false)
-		return
-	}
+	tiled := false
+
 	if tiled {
-		treeInSync := o.AdjustTilingNeighborsVisual(w, newX, newY, newW, newH)
+		treeInSync := false
 		if o.SharedBorders && !treeInSync {
-			o.MarkBSPSyncPending()
+
 		}
 		return
 	}

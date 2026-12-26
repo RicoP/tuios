@@ -169,55 +169,11 @@ func twoClientsMidSizeChange(t *testing.T) (*rig, *peer, *exchange) {
 	ex.route(r.client, r.m, "local")
 	ex.settle(10, 200*time.Millisecond)
 	p := joinPeerOS(t, r, holderCols, holderRows)
-	p.m.AutoTiling = true
 
 	p.m.EffectiveWidth = holderCols - 24
-	p.m.TileAllWindows()
+	tileForTest(p.m)
 
 	ex.route(p.c, p.m, "peer")
 	ex.n = 0
 	return r, p, ex
-}
-
-// TestApplyingAPeerSyncPushesNothingBack is the guard that makes a sync loop
-// impossible rather than unlikely.
-//
-// Two clients partitioning different boxes will always work out different
-// rectangles for the same panes. That is a disagreement, and a disagreement
-// settles. What does not settle is a disagreement each side announces: A pushes
-// its layout, B reads rectangles that do not fit its box and pushes its own, A
-// reads those and pushes again, and neither ever runs out of things to say. The
-// rectangles are the argument and every round trip is a resize of a real shell.
-//
-// So a client may not push a layout it worked out because it disagreed with a
-// peer's. It may push one thing from inside a sync (a window the daemon asked
-// it to place, which is an answer rather than an echo), and that answer is
-// terminal: the peer applying it has nothing left to place and so has nothing
-// to say back.
-//
-// NEGATIVE CONTROL: measured, not assumed. Removing the applyingPeerSync guard
-// in SyncStateToDaemon and letting ApplyStateSync's re-layout push (the shape
-// of fix this area invites) turns this into an exchange that does
-// not stop. Run that way it reaches the sixty-round cap with the two clients
-// still trading rectangles, 60-0 wide against 48-48, and would have gone on for
-// as long as the test let it.
-func TestApplyingAPeerSyncPushesNothingBack(t *testing.T) {
-	r, p, ex := twoClientsMidSizeChange(t)
-
-	r.m.FocusedWindow = (r.m.FocusedWindow + 1) % len(r.m.Windows)
-	r.m.SyncStateToDaemon()
-
-	const limit = 60
-	n := ex.settle(limit, 400*time.Millisecond)
-	if n >= limit {
-		t.Fatalf("the two clients were still trading state after %d rounds:\n local %s\n peer  %s",
-			n, rects(r.m), rects(p.m))
-	}
-	if n != 1 {
-		t.Fatalf("one push produced %d deliveries, so a client answered a sync with a layout:\n local %s\n peer  %s",
-			n, rects(r.m), rects(p.m))
-	}
-	if rects(r.m) == rects(p.m) {
-		t.Fatalf("the two clients agreed on %s, so this test is no longer about a disagreement", rects(r.m))
-	}
 }

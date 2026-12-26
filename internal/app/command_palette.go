@@ -239,90 +239,6 @@ func GetCommandPaletteItems() []CommandPaletteItem {
 			Bind:     "minimize_prefix_focus_only",
 			Category: "Window",
 		},
-
-		{
-			Name:     "Toggle tiling",
-			Bind:     "toggle_tiling",
-			Category: "Layout",
-		},
-		{
-			Name:     "Split horizontal",
-			Also:     "Split pane horizontal",
-			Bind:     "split_horizontal",
-			Category: "Layout",
-		},
-		{
-			Name:     "Split horizontal, and run the focused pane's ssh",
-			Category: "Layout",
-			Bind:     "split_ssh_horizontal",
-		},
-		{
-			Name:     "Split vertical",
-			Also:     "Split pane vertical",
-			Bind:     "split_vertical",
-			Category: "Layout",
-		},
-		{
-			Name:     "Split vertical, and run the focused pane's ssh",
-			Category: "Layout",
-			Bind:     "split_ssh_vertical",
-		},
-		{
-			Name:     "Smart split",
-			Also:     "Split pane",
-			Category: "Layout",
-			Bind:     "smart_split",
-		},
-		{
-			Name:     "Toggle shared borders",
-			Bind:     "toggle_shared_borders",
-			Category: "Layout",
-		},
-		{
-			Name:     "Rotate split",
-			Bind:     "rotate_split",
-			Category: "Layout",
-		},
-		{
-			Name:     "Equalize splits",
-			Bind:     "equalize_splits",
-			Category: "Layout",
-		},
-		{
-			Name:     "Cycle tiling scheme",
-			Category: "Layout",
-			Bind:     "cycle_tiling_scheme",
-		},
-		{
-			Name:     "Set tiling scheme: spiral",
-			Category: "Layout",
-			Bind:     "set_tiling_scheme_spiral",
-		},
-		{
-			Name:     "Set tiling scheme: longest side",
-			Category: "Layout",
-			Bind:     "set_tiling_scheme_longest_side",
-		},
-		{
-			Name:     "Set tiling scheme: alternate",
-			Category: "Layout",
-			Bind:     "set_tiling_scheme_alternate",
-		},
-		{
-			Name:     "Set tiling scheme: smart split",
-			Category: "Layout",
-			Bind:     "set_tiling_scheme_smart_split",
-		},
-		{
-			Name:     "Set tiling scheme: columns",
-			Category: "Layout",
-			Bind:     "set_tiling_scheme_columns",
-		},
-		{
-			Name:     "Cycle master position",
-			Category: "Layout",
-			Bind:     "cycle_master_position",
-		},
 	}
 	for _, pos := range config.MasterPositions {
 		items = append(items, CommandPaletteItem{
@@ -332,28 +248,9 @@ func GetCommandPaletteItems() []CommandPaletteItem {
 		})
 	}
 	items = append(items, []CommandPaletteItem{
+
 		{
-			Name:     "Add a master pane",
-			Category: "Layout",
-			Bind:     "add_master",
-		},
-		{
-			Name:     "Remove a master pane",
-			Category: "Layout",
-			Bind:     "remove_master",
-		},
-		{
-			Name:     "Swap with master pane",
-			Category: "Layout",
-			Bind:     "swap_with_master",
-		},
-		{
-			Name:     "Focus master pane",
-			Category: "Layout",
-			Bind:     "focus_master",
-		},
-		{
-			Name:     "Snap fullscreen",
+			Name:     "Maximize window",
 			Bind:     "snap_fullscreen",
 			Category: "Layout",
 		},
@@ -483,46 +380,7 @@ func GetCommandPaletteItems() []CommandPaletteItem {
 			Bind:     "clear_multifocus",
 			Category: "Window",
 		},
-		{
-			Name:     "Layout: BSP tiling",
-			Bind:     "layout_bsp",
-			Category: "Layout",
-		},
-		{
-			Name:     "Layout: master-stack",
-			Bind:     "layout_master_stack",
-			Category: "Layout",
-		},
-		{
-			Name:     "Layout: scrolling (niri-style)",
-			Bind:     "layout_scrolling",
-			Category: "Layout",
-		},
-		{
-			Name:     "Layout: disable tiling",
-			Bind:     "layout_off",
-			Category: "Layout",
-		},
-		{
-			Name:     "Scroll: cycle column width",
-			Category: "Layout",
-			Bind:     "scroll_cycle_width",
-		},
-		{
-			Name:     "Scroll: maximize column width",
-			Category: "Layout",
-			Bind:     "scroll_maximize",
-		},
-		{
-			Name:     "Scroll: move window into the column below",
-			Category: "Layout",
-			Bind:     "scroll_consume",
-		},
-		{
-			Name:     "Scroll: move window out to its own column",
-			Category: "Layout",
-			Bind:     "scroll_expel",
-		},
+
 		{
 			Name:     "Edit the scrollback in the editor",
 			Bind:     config.ActionEditScrollback,
@@ -550,11 +408,7 @@ func GetCommandPaletteItems() []CommandPaletteItem {
 			Bind:     config.ActionTogglePaneLog,
 			Category: "Window",
 		},
-		{
-			Name:     "Toggle floating",
-			Category: "Window",
-			Bind:     "window_prefix_float",
-		},
+
 		{
 			Name:     "All windows",
 			Bind:     "all_windows",

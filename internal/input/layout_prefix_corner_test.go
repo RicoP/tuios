@@ -19,7 +19,6 @@ func layoutPrefixOS(t *testing.T) *app.OS {
 // early returns in the corner cases leave it armed.
 func TestLayoutChordClearsThePrefix(t *testing.T) {
 	o := layoutPrefixOS(t)
-	o.AutoTiling = true
 	o.SubMenu = app.SubMenuLayout
 	o.PrefixActive = true
 

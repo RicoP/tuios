@@ -1,14 +1,12 @@
 package input
 
 import (
-	"fmt"
 	"strings"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/Gaurav-Gosain/tuios/internal/app"
 	"github.com/Gaurav-Gosain/tuios/internal/config"
-	"github.com/Gaurav-Gosain/tuios/internal/layout"
 )
 
 // ActionHandler is a function that handles a specific action
@@ -102,33 +100,21 @@ func (d *ActionDispatcher) registerHandlers() {
 	d.Register("next_workspace", handleNextWorkspace)
 	d.Register("prev_workspace", handlePrevWorkspace)
 
-	d.Register("snap_left", handleSnapLeft)
-	d.Register("snap_right", handleSnapRight)
 	d.Register("focus_up", handleTerminalFocusDirection("up"))
 	d.Register("focus_down", handleTerminalFocusDirection("down"))
 	d.Register("snap_fullscreen", handleSnapFullscreen)
 	d.Register("unsnap", handleUnsnap)
-	d.Register("snap_corner_1", makeSnapCornerHandler(app.SnapTopLeft))
-	d.Register("snap_corner_2", makeSnapCornerHandler(app.SnapTopRight))
-	d.Register("snap_corner_3", makeSnapCornerHandler(app.SnapBottomLeft))
-	d.Register("snap_corner_4", makeSnapCornerHandler(app.SnapBottomRight))
-	d.Register("toggle_tiling", handleToggleTiling)
-	d.Register("swap_left", handleSwapLeft)
-	d.Register("swap_right", handleSwapRight)
-	d.Register("swap_up", handleSwapUp)
-	d.Register("swap_down", handleSwapDown)
-	d.Register("resize_master_shrink", handleResizeMasterShrink)
-	d.Register("resize_master_grow", handleResizeMasterGrow)
-	d.Register("resize_height_shrink", handleResizeHeightShrink)
-	d.Register("resize_height_grow", handleResizeHeightGrow)
-	d.Register("resize_master_shrink_left", handleResizeMasterShrinkLeft)
-	d.Register("resize_master_grow_left", handleResizeMasterGrowLeft)
-	d.Register("resize_height_shrink_top", handleResizeHeightShrinkTop)
-	d.Register("resize_height_grow_top", handleResizeHeightGrowTop)
 
-	for pct := 10; pct <= 90; pct += 10 {
-		d.Register(fmt.Sprintf("resize_width_%d", pct), makeResizeWidthPercentHandler(pct))
-		d.Register(fmt.Sprintf("resize_height_%d", pct), makeResizeHeightPercentHandler(pct))
+	for name, n := range map[string][2]int{
+		"resize_master_shrink": {-4, 0},
+		"resize_master_grow":   {4, 0},
+		"resize_height_shrink": {0, -2},
+		"resize_height_grow":   {0, 2},
+	} {
+		d.Register(name, func(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
+			o.NudgeFocused(0, 0, n[0], n[1])
+			return o, nil
+		})
 	}
 
 	d.Register("toggle_zoom", handleToggleZoom)
@@ -153,39 +139,6 @@ func (d *ActionDispatcher) registerHandlers() {
 	d.Register("screenshot_screen", handleScreenshotScreen)
 	d.Register("record_screen", handleRecordScreen)
 	d.Register("record_mark", handleRecordMark)
-
-	d.Register("scroll_focus_left", handleScrollFocusLeft)
-	d.Register("scroll_focus_right", handleScrollFocusRight)
-	d.Register("scroll_move_left", handleScrollMoveLeft)
-	d.Register("scroll_move_right", handleScrollMoveRight)
-	d.Register("scroll_cycle_width", handleScrollCycleWidth)
-	d.Register("scroll_maximize", handleScrollMaximize)
-	d.Register("scroll_consume", handleScrollConsume)
-	d.Register("scroll_expel", handleScrollExpel)
-
-	d.Register("smart_split", handleSmartSplit)
-	d.Register("split_horizontal", handleSplitHorizontal)
-	d.Register("split_vertical", handleSplitVertical)
-	d.Register("split_ssh_horizontal", handleSplitSSHHorizontal)
-	d.Register("split_ssh_vertical", handleSplitSSHVertical)
-	d.Register("rotate_split", handleRotateSplit)
-	d.Register("equalize_splits", handleEqualizeSplits)
-	d.Register("cycle_tiling_scheme", handleCycleTilingScheme)
-	for _, scheme := range config.TilingSchemes {
-		d.Register("set_tiling_scheme_"+scheme, makeSetTilingSchemeHandler(scheme))
-	}
-	d.Register("cycle_master_position", handleCycleMasterPosition)
-	for _, pos := range config.MasterPositions {
-		d.Register("set_master_position_"+pos, makeSetMasterPositionHandler(pos))
-	}
-	d.Register("add_master", handleAddMaster)
-	d.Register("remove_master", handleRemoveMaster)
-	d.Register("swap_with_master", handleSwapWithMaster)
-	d.Register("focus_master", handleFocusMaster)
-	d.Register("preselect_left", handlePreselectLeft)
-	d.Register("preselect_right", handlePreselectRight)
-	d.Register("preselect_up", handlePreselectUp)
-	d.Register("preselect_down", handlePreselectDown)
 
 	d.Register("enter_terminal_mode", handleEnterTerminalMode)
 	d.Register("enter_window_mode", handleEnterWindowMode)
@@ -471,9 +424,7 @@ func handleRestoreAll(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
 			o.RestoreWindow(i)
 		}
 	}
-	if o.AutoTiling {
-		o.TileAllWindows()
-	}
+
 	return o, nil
 }
 
@@ -539,23 +490,6 @@ func handlePrevWorkspace(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
 	return o, nil
 }
 
-func snapOrFocus(o *app.OS, direction string) (*app.OS, tea.Cmd) {
-	if len(o.Windows) == 0 || o.FocusedWindow < 0 {
-		return o, nil
-	}
-	prev := o.FocusedWindow
-	_ = o.SnapByDirection(direction)
-	return afterFocusCommand(o, prev, focusEnterTargeted)
-}
-
-func handleSnapLeft(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	return snapOrFocus(o, "left")
-}
-
-func handleSnapRight(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	return snapOrFocus(o, "right")
-}
-
 func snapNeedsTilingOff(o *app.OS, what string) {
 	o.ShowNotification(what+" needs tiling off or a floating pane", "info", o.Settings.NotificationDuration)
 }
@@ -580,148 +514,6 @@ func handleUnsnap(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
 		o.Snap(o.FocusedWindow, app.Unsnap)
 	}
 	return o, nil
-}
-
-func makeSnapCornerHandler(corner app.SnapQuarter) ActionHandler {
-	return func(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-		if !o.CanSnapFocused() {
-			snapNeedsTilingOff(o, "Corner snapping")
-			return o, nil
-		}
-		if len(o.Windows) > 0 && o.FocusedWindow >= 0 {
-			o.Snap(o.FocusedWindow, corner)
-		}
-		return o, nil
-	}
-}
-
-func handleToggleTiling(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	o.ToggleAutoTiling()
-	if o.AutoTiling {
-		o.ShowNotification("Tiling on [T]", "success", o.Settings.NotificationDuration)
-	} else {
-		o.ShowNotification("Tiling off", "info", o.Settings.NotificationDuration)
-	}
-	return o, nil
-}
-
-func handleToggleFloating(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	o.ToggleFloating()
-	return o, nil
-}
-
-func handleSwapLeft(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling && o.FocusedWindow >= 0 {
-		if o.UseScrollingLayout {
-			o.ScrollingMoveColumnLeft()
-		} else {
-			o.SwapWindowLeft()
-		}
-	}
-	return o, nil
-}
-
-func handleSwapRight(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling && o.FocusedWindow >= 0 {
-		if o.UseScrollingLayout {
-			o.ScrollingMoveColumnRight()
-		} else {
-			o.SwapWindowRight()
-		}
-	}
-	return o, nil
-}
-
-func handleSwapUp(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling && o.FocusedWindow >= 0 {
-		o.SwapWindowUp()
-	}
-	return o, nil
-}
-
-func handleSwapDown(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling && o.FocusedWindow >= 0 {
-		o.SwapWindowDown()
-	}
-	return o, nil
-}
-
-func handleResizeMasterShrink(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if floatingFocused(o) {
-		o.NudgeFocused(0, 0, -4, 0)
-	} else if o.AutoTiling {
-		o.ResizeFocusedWindowWidth(-4)
-	}
-	return o, nil
-}
-
-func handleResizeMasterGrow(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if floatingFocused(o) {
-		o.NudgeFocused(0, 0, 4, 0)
-	} else if o.AutoTiling {
-		o.ResizeFocusedWindowWidth(4)
-	}
-	return o, nil
-}
-
-func handleResizeHeightShrink(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if floatingFocused(o) {
-		o.NudgeFocused(0, 0, 0, -2)
-	} else if o.AutoTiling {
-		o.ResizeFocusedWindowHeight(-2)
-	}
-	return o, nil
-}
-
-func handleResizeHeightGrow(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if floatingFocused(o) {
-		o.NudgeFocused(0, 0, 0, 2)
-	} else if o.AutoTiling {
-		o.ResizeFocusedWindowHeight(2)
-	}
-	return o, nil
-}
-
-func handleResizeMasterShrinkLeft(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling {
-		o.ResizeFocusedWindowWidthLeft(4)
-	}
-	return o, nil
-}
-
-func handleResizeMasterGrowLeft(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling {
-		o.ResizeFocusedWindowWidthLeft(-4)
-	}
-	return o, nil
-}
-
-func handleResizeHeightShrinkTop(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling {
-		o.ResizeFocusedWindowHeightTop(2)
-	}
-	return o, nil
-}
-
-func handleResizeHeightGrowTop(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling {
-		o.ResizeFocusedWindowHeightTop(-2)
-	}
-	return o, nil
-}
-
-func makeResizeWidthPercentHandler(pct int) ActionHandler {
-	return func(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-		o.SetFocusedWindowWidthPercent(pct)
-		return o, nil
-	}
-}
-
-func makeResizeHeightPercentHandler(pct int) ActionHandler {
-	return func(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-		o.SetFocusedWindowHeightPercent(pct)
-		return o, nil
-	}
 }
 
 func handleScreenshotPick(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
@@ -757,162 +549,6 @@ func handleToggleZoom(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
 	return o, nil
 }
 
-func handleSmartSplit(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling {
-		o.SmartSplitFocused()
-		o.ShowNotification("Smart split", "info", o.Settings.NotificationDuration)
-	}
-	return o, nil
-}
-
-func handleSplitHorizontal(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.SidebarSessionFocused() {
-		o.NewSidebarSessionWindow()
-		return o, nil
-	}
-	if o.FollowSSHOnNewWindow() && !o.NewWindowAsksForAMachine() {
-		return handleSplitSSHHorizontal(tea.KeyPressMsg{}, o)
-	}
-	if o.AutoTiling {
-		o.SplitFocusedHorizontal()
-		o.ShowNotification("Split horizontal", "info", o.Settings.NotificationDuration)
-	}
-	return o, nil
-}
-
-func handleSplitVertical(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.SidebarSessionFocused() {
-		o.NewSidebarSessionWindow()
-		return o, nil
-	}
-	if o.FollowSSHOnNewWindow() && !o.NewWindowAsksForAMachine() {
-		return handleSplitSSHVertical(tea.KeyPressMsg{}, o)
-	}
-	if o.AutoTiling {
-		o.SplitFocusedVertical()
-		o.ShowNotification("Split vertical", "info", o.Settings.NotificationDuration)
-	}
-	return o, nil
-}
-
-func handleSplitSSHHorizontal(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling {
-		o.SplitFocusedHorizontalSSH()
-		o.ShowNotification("Split horizontal", "info", o.Settings.NotificationDuration)
-	}
-	return o, nil
-}
-
-func handleSplitSSHVertical(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling {
-		o.SplitFocusedVerticalSSH()
-		o.ShowNotification("Split vertical", "info", o.Settings.NotificationDuration)
-	}
-	return o, nil
-}
-
-func handleRotateSplit(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling {
-		if msg, level := o.RotateFocusedSplit(); msg != "" {
-			o.ShowNotification(msg, level, o.Settings.NotificationDuration)
-		}
-	}
-	return o, nil
-}
-
-func handleEqualizeSplits(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling {
-		o.EqualizeSplits()
-		o.ShowNotification("Splits equalized", "info", o.Settings.NotificationDuration)
-	}
-	return o, nil
-}
-
-func handleCycleTilingScheme(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if scheme := o.CycleTilingScheme(); scheme != "" {
-		o.ShowNotification("Tiling scheme: "+app.TilingSchemeLabel(scheme), "info", o.Settings.NotificationDuration)
-	}
-	return o, nil
-}
-
-func makeSetTilingSchemeHandler(scheme string) ActionHandler {
-	parsed := layout.ParseAutoScheme(scheme)
-	return func(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-		if o.SetTilingScheme(parsed) {
-			o.ShowNotification("Tiling scheme: "+app.TilingSchemeLabel(scheme), "info", o.Settings.NotificationDuration)
-		}
-		return o, nil
-	}
-}
-
-func handleCycleMasterPosition(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if pos := o.CycleMasterPosition(); pos != "" {
-		o.ShowNotification(app.MasterPositionMessage(o, pos), "info", o.Settings.NotificationDuration)
-	}
-	return o, nil
-}
-
-func makeSetMasterPositionHandler(pos string) ActionHandler {
-	return func(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-		if o.SetMasterPosition(pos) {
-			o.ShowNotification(app.MasterPositionMessage(o, pos), "info", o.Settings.NotificationDuration)
-		}
-		return o, nil
-	}
-}
-
-func handleAddMaster(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if n := o.AddMaster(); n > 0 {
-		o.ShowNotification(app.MasterCountMessage(o, n), "info", o.Settings.NotificationDuration)
-	}
-	return o, nil
-}
-
-func handleRemoveMaster(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if n := o.RemoveMaster(); n > 0 {
-		o.ShowNotification(app.MasterCountMessage(o, n), "info", o.Settings.NotificationDuration)
-	}
-	return o, nil
-}
-
-func handleSwapWithMaster(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	o.SwapWithMaster()
-	return o, nil
-}
-
-func handleFocusMaster(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	o.FocusMaster()
-	return o, nil
-}
-
-func handlePreselectLeft(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling {
-		o.SetPreselection(layout.PreselectionLeft)
-	}
-	return o, nil
-}
-
-func handlePreselectRight(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling {
-		o.SetPreselection(layout.PreselectionRight)
-	}
-	return o, nil
-}
-
-func handlePreselectUp(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling {
-		o.SetPreselection(layout.PreselectionUp)
-	}
-	return o, nil
-}
-
-func handlePreselectDown(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling {
-		o.SetPreselection(layout.PreselectionDown)
-	}
-	return o, nil
-}
-
 type focusEnterKind int
 
 const (
@@ -922,7 +558,7 @@ const (
 
 func afterFocusCommand(o *app.OS, previousFocused int, kind focusEnterKind) (*app.OS, tea.Cmd) {
 	if o.FocusedWindow != previousFocused {
-		o.RevealFocusedColumn()
+
 	}
 	return maybeEnterTerminalOnFocusChange(o, previousFocused, kind)
 }
@@ -1172,70 +808,7 @@ func handleStopRecording(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
 	return o, nil
 }
 
-func handleScrollFocusLeft(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	prev := o.FocusedWindow
-	if o.AutoTiling && o.UseScrollingLayout {
-		o.ScrollingFocusLeft()
-	}
-	return afterFocusCommand(o, prev, focusEnterTargeted)
-}
-
-func handleScrollFocusRight(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	prev := o.FocusedWindow
-	if o.AutoTiling && o.UseScrollingLayout {
-		o.ScrollingFocusRight()
-	}
-	return afterFocusCommand(o, prev, focusEnterTargeted)
-}
-
-func handleScrollMoveLeft(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling && o.UseScrollingLayout {
-		o.ScrollingMoveColumnLeft()
-	}
-	return o, nil
-}
-
-func handleScrollMoveRight(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling && o.UseScrollingLayout {
-		o.ScrollingMoveColumnRight()
-	}
-	return o, nil
-}
-
-func handleScrollCycleWidth(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling && o.UseScrollingLayout {
-		o.ScrollingCycleWidth()
-	}
-	return o, nil
-}
-
-func handleScrollMaximize(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling && o.UseScrollingLayout {
-		o.ScrollingMaximizeColumn()
-	}
-	return o, nil
-}
-
-func handleScrollConsume(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling && o.UseScrollingLayout {
-		o.ScrollingConsumeWindow()
-	}
-	return o, nil
-}
-
-func handleScrollExpel(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	if o.AutoTiling && o.UseScrollingLayout {
-		o.ScrollingExpelWindow()
-	}
-	return o, nil
-}
-
 const nudgeCols = 2
-
-func floatingFocused(o *app.OS) bool {
-	w := o.GetFocusedWindow()
-	return w != nil && (!o.AutoTiling || w.IsFloating)
-}
 
 func handleOpenPaneMenu(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
 	o.OpenPaneMenu()

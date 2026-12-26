@@ -55,37 +55,3 @@ func TestDefaultSidebarOnNarrowTerminals(t *testing.T) {
 		})
 	}
 }
-
-// TestDefaultSidebarTilesOnNarrowTerminals tiles panes under the shipped rail
-// through the daemon path at the widths a laptop split or a phone gives, and
-// checks every pane keeps a usable width inside the content box.
-func TestDefaultSidebarTilesOnNarrowTerminals(t *testing.T) {
-	prev, prevDir := config.Global, sidebarStateDir
-	t.Cleanup(func() { config.Global, sidebarStateDir = prev, prevDir })
-	config.Global = config.DefaultSettings()
-	dir := t.TempDir()
-	sidebarStateDir = func() string { return dir }
-
-	for _, width := range []int{120, 80, 79, 60, 45, 40, 39} {
-		t.Run(fmt.Sprintf("%d columns", width), func(t *testing.T) {
-			m := tileDaemonWindowsMode(t, width, 30, 2, "bsp")
-			if len(m.Windows) != 2 {
-				t.Fatalf("tiled %d panes, want 2", len(m.Windows))
-			}
-			if !m.Settings.SidebarEnabled || m.Settings.SidebarPosition != "right" {
-				t.Fatalf("the fixture is not on the shipped rail: enabled=%v position=%q",
-					m.Settings.SidebarEnabled, m.Settings.SidebarPosition)
-			}
-			left := m.GetLeftMargin()
-			right := left + m.GetContentWidth()
-			for _, w := range m.Windows {
-				if w.X < left || w.X+w.Width > right {
-					t.Errorf("pane %s spans [%d,%d), outside the content box [%d,%d)", w.ID, w.X, w.X+w.Width, left, right)
-				}
-				if w.Width < 10 {
-					t.Errorf("pane %s is %d columns wide", w.ID, w.Width)
-				}
-			}
-		})
-	}
-}

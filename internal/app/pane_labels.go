@@ -115,9 +115,7 @@ func (m *OS) paneLabelWindows() []*terminal.Window {
 		if w == nil || w.Workspace != m.CurrentWorkspace {
 			continue
 		}
-		if m.AutoTiling && w.Minimized {
-			continue
-		}
+
 		out = append(out, w)
 	}
 	return out

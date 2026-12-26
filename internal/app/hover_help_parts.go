@@ -224,14 +224,13 @@ func (m *OS) helpPaneComponent(w *terminal.Window, rect image.Rectangle) helpCom
 		id:    "pane:" + w.ID,
 		title: "Pane: " + name,
 		purpose: "One terminal. It runs its own program. In terminal mode the keys go " +
-			"to that program, and in window mode they move and arrange the panes. The " +
+			"to that program, and in window mode they move and resize the windows. The " +
 			"title bar names it, when it has one, and the body is the terminal.",
 		keys: helpCap(keys, 7),
 		allKeys: append(keys, m.helpKeys("prefix_window", "prefix_layout",
-			"prefix_toggle_tiling", "prefix_rename_window")...),
+			"prefix_rename_window")...),
 		cli: []string{
-			"tuios split-window vertical",
-			"tuios set-layout <layout>",
+			"tuios new-window",
 			"tuios close-window " + helpShellQuote(name),
 		},
 		rect: rect,

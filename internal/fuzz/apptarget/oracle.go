@@ -6,7 +6,6 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/Gaurav-Gosain/tuios/internal/app"
-	"github.com/Gaurav-Gosain/tuios/internal/config"
 	"github.com/Gaurav-Gosain/tuios/internal/fuzz"
 	"github.com/Gaurav-Gosain/tuios/internal/session"
 	"github.com/Gaurav-Gosain/tuios/internal/terminal"
@@ -34,10 +33,6 @@ var oracle = []struct {
 	{[]fuzz.RuleInfo{
 		{Name: "pane-size", Family: "geometry", Doc: "a guest was told a size its emulator does not hold"},
 	}, checkPaneSizeAgreement},
-
-	{[]fuzz.RuleInfo{
-		{Name: "layout-overlap", Family: "layout", Doc: "two tiled panes claim the same cell"},
-	}, checkLayoutIsDisjoint},
 
 	{[]fuzz.RuleInfo{
 		{Name: "frame-size", Family: "layout", Doc: "the frame handed to the host is wider or taller than the host"},
@@ -141,37 +136,6 @@ func checkPaneSizeAgreement(t *Target) []fuzz.Violation {
 	return nil
 }
 
-func checkLayoutIsDisjoint(t *Target) []fuzz.Violation {
-	m := t.m
-	if !m.AutoTiling || m.LayoutModeName() == app.LayoutModeScrolling || !t.hasRoomToDraw() {
-		return nil
-	}
-	if m.Dragging || m.Resizing {
-		return nil
-	}
-	wins := tiledRects(m)
-	for _, w := range wins {
-		if w.Zoomed {
-			return nil
-		}
-		if w.Width <= config.DefaultWindowWidth || w.Height <= config.DefaultWindowHeight {
-			return nil
-		}
-	}
-	for i := range wins {
-		for j := i + 1; j < len(wins); j++ {
-			a, b := wins[i], wins[j]
-			ox := min(a.X+a.Width, b.X+b.Width) - max(a.X, b.X)
-			oy := min(a.Y+a.Height, b.Y+b.Height) - max(a.Y, b.Y)
-			if ox > 0 && oy > 0 {
-				return vio("layout-overlap", "%s (%d,%d %dx%d) overlaps %s (%d,%d %dx%d) by %dx%d",
-					a.ID, a.X, a.Y, a.Width, a.Height, b.ID, b.X, b.Y, b.Width, b.Height, ox, oy)
-			}
-		}
-	}
-	return nil
-}
-
 func checkFrameFitsTheHost(t *Target) []fuzz.Violation {
 	m := t.m
 	rows := t.frameRows()
@@ -195,25 +159,10 @@ func (t *Target) deferring() bool {
 		t.m.AnnounceGestureHeld()
 }
 
-func (t *Target) hasRoomToDraw() bool {
-	b := t.m.GetBSPBounds()
-	return b.W > 0 && b.H > 0 && t.m.GetRenderWidth() > 0 && t.m.GetRenderHeight() > 0
-}
-
 func visiblePanes(m *app.OS) []*terminal.Window {
 	var out []*terminal.Window
 	for _, w := range m.Windows {
 		if w != nil && w.Workspace == m.CurrentWorkspace && !w.Minimized && w.Terminal != nil {
-			out = append(out, w)
-		}
-	}
-	return out
-}
-
-func tiledRects(m *app.OS) []*terminal.Window {
-	var out []*terminal.Window
-	for _, w := range m.Windows {
-		if w != nil && w.Workspace == m.CurrentWorkspace && !w.Minimized && !w.IsFloating {
 			out = append(out, w)
 		}
 	}

@@ -5750,35 +5750,6 @@ tuios resize-window up 10 -w logs
 up. The border is the one on that side of the pane, or the other one when the
 pane is at the edge there.
 
-### `tuios set-layout`
-
-Turn tiling on or off, reset the splits, flip a split, and shape the
-master-stack layout. It needs an attached client.
-
-- `--tiling true|false`: tile the panes, or stop.
-- `--equalize`: reset the splits of the layout on screen. In BSP, every split
-  goes back to half. In master-stack, the master ratio goes back to its
-  configured value, and the other panes share the rest evenly.
-- `--rotate`: flip the axis of the split that holds the focused pane. In
-  master-stack, it moves the masters from the left to the top and back, and
-  from the right to the bottom and back. With the masters in the center it
-  does nothing.
-- `--master-position left|right|top|bottom|center`: the side the master panes
-  take.
-- `--masters N`: how many panes are master panes, from 1 to 9.
-
-`--master-position` and `--masters` apply to the current workspace, which keeps
-them until you change them. Tiling applies first, so `--equalize` and
-`--rotate` work in the same call. See
-[LAYOUT_MODES.md](LAYOUT_MODES.md#master-stack-layout).
-
-```bash
-tuios set-layout --tiling true
-tuios set-layout --equalize
-tuios set-layout --rotate
-tuios set-layout --master-position center --masters 2
-```
-
 ## Agent Commands
 
 These agent commands have a section of their own elsewhere in this file:

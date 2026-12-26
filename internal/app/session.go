@@ -2,13 +2,11 @@ package app
 
 import (
 	"fmt"
-	"maps"
 	"slices"
 	"strings"
 	"time"
 
 	"github.com/Gaurav-Gosain/tuios/internal/hooks"
-	"github.com/Gaurav-Gosain/tuios/internal/layout"
 	"github.com/Gaurav-Gosain/tuios/internal/session"
 	"github.com/Gaurav-Gosain/tuios/internal/terminal"
 	"github.com/Gaurav-Gosain/tuios/internal/testknob"
@@ -21,20 +19,19 @@ import (
 // For windows with active animations, it uses the final (target) positions
 // so other clients see the end state immediately without animation jitter.
 func (m *OS) BuildSessionState() *session.SessionState {
-	currentWorkspace, autoTiling := m.CurrentWorkspace, m.AutoTiling
+	currentWorkspace := m.CurrentWorkspace
 	if m.InScratchView() {
-		currentWorkspace, autoTiling = max(m.scratchBase, 1), m.scratchBaseTiling
+		currentWorkspace = max(m.scratchBase, 1)
 	}
 	state := &session.SessionState{
 		Name:             m.SessionName,
 		CurrentWorkspace: currentWorkspace,
-		MasterRatio:      m.MasterRatio,
-		AutoTiling:       autoTiling,
-		Width:            m.GetLayoutWidth(),
-		Height:           m.GetLayoutHeight(),
-		WorkspaceFocus:   make(map[int]string),
-		FocusHistory:     make(map[int][]string),
-		BaseVersion:      m.DaemonStateVersion,
+
+		Width:          m.GetLayoutWidth(),
+		Height:         m.GetLayoutHeight(),
+		WorkspaceFocus: make(map[int]string),
+		FocusHistory:   make(map[int][]string),
+		BaseVersion:    m.DaemonStateVersion,
 	}
 	state.PaneReportBg, state.PaneReportFg, state.PaneReportPalette = m.paneReportHex()
 	state.NextPaneCols, state.NextPaneRows, _ = m.newPaneContentSize()
@@ -108,61 +105,7 @@ func (m *OS) BuildSessionState() *session.SessionState {
 		state.FocusHistory[workspace] = slices.Clone(history)
 	}
 
-	if m.WorkspaceTrees != nil && m.AutoTiling {
-		state.WorkspaceTrees = make(map[int]*session.SerializedBSPTree)
-		for ws, tree := range m.WorkspaceTrees {
-			if tree != nil {
-				serialized := tree.Serialize()
-				if serialized != nil {
-					state.WorkspaceTrees[ws] = &session.SerializedBSPTree{
-						Root:         convertBSPNode(serialized.Root),
-						AutoScheme:   serialized.AutoScheme,
-						DefaultRatio: serialized.DefaultRatio,
-					}
-				}
-			}
-		}
-	}
-	if m.AutoTiling {
-		state.WorkspaceScrollColumns = m.scrollColumnsState()
-	}
-
-	if m.WindowToBSPID != nil {
-		state.WindowToBSPID = make(map[string]int)
-		maps.Copy(state.WindowToBSPID, m.WindowToBSPID)
-	}
-	state.NextBSPWindowID = m.NextBSPWindowID
-	state.TilingScheme = int(m.TilingScheme)
-	state.LayoutMode = m.LayoutModeName()
 	state.NumWorkspaces = m.NumWorkspaces
-	state.WorkspaceMasterRatio = make(map[int]float64, len(m.WorkspaceMasterRatio)+1)
-	maps.Copy(state.WorkspaceMasterRatio, m.WorkspaceMasterRatio)
-	if m.AutoTiling {
-		state.WorkspaceMasterRatio[m.CurrentWorkspace] = m.MasterRatio
-	}
-	if len(state.WorkspaceMasterRatio) == 0 {
-		state.WorkspaceMasterRatio = nil
-	}
-	if len(m.WorkspaceStackRatio) > 0 {
-		state.WorkspaceStackRatio = maps.Clone(m.WorkspaceStackRatio)
-	}
-	if len(m.WorkspaceMasterSplits) > 0 {
-		state.WorkspaceMasterSplits = make(map[int]layout.MasterSplits, len(m.WorkspaceMasterSplits))
-		for ws, sp := range m.WorkspaceMasterSplits {
-			state.WorkspaceMasterSplits[ws] = sp.Clone()
-		}
-	}
-	if len(m.WorkspaceLayoutMode) > 0 {
-		state.WorkspaceLayoutModes = maps.Clone(m.WorkspaceLayoutMode)
-	}
-	if len(m.WorkspaceMasterLayout) > 0 {
-		state.WorkspaceMasterLayout = maps.Clone(m.WorkspaceMasterLayout)
-	}
-	state.WorkspaceHasCustom = make(map[int]bool, len(m.WorkspaceHasCustom))
-	maps.Copy(state.WorkspaceHasCustom, m.WorkspaceHasCustom)
-	if len(state.WorkspaceHasCustom) == 0 {
-		state.WorkspaceHasCustom = nil
-	}
 	state.SidebarWidth = m.SidebarWidthPref
 	state.SidebarCollapsed = m.SidebarCollapsed
 	sharedBorders := m.SharedBorders
@@ -174,23 +117,9 @@ func (m *OS) BuildSessionState() *session.SessionState {
 		PaneGap:           m.PaneGap,
 		ScrollColumnWidth: m.ScrollColumnWidth,
 	}
-	state.ScrollStrip = m.ScrollStripState()
 	state.LayoutGen = m.layoutGenApplied
 
 	return state
-}
-
-func convertBSPNode(node *layout.SerializedNode) *session.SerializedBSPNode {
-	if node == nil {
-		return nil
-	}
-	return &session.SerializedBSPNode{
-		WindowID:   node.WindowID,
-		SplitType:  node.SplitType,
-		SplitRatio: node.SplitRatio,
-		Left:       convertBSPNode(node.Left),
-		Right:      convertBSPNode(node.Right),
-	}
 }
 
 func clampWorkspace(ws int) int {
@@ -223,22 +152,6 @@ func (m *OS) RestoreFromState(state *session.SessionState) error {
 	m.pendingWorkspaceOrder = nil
 	m.workspaceMoveInFlight = false
 	m.CurrentWorkspace = clampWorkspace(state.CurrentWorkspace)
-	m.MasterRatio = state.MasterRatio
-	m.AutoTiling = state.AutoTiling
-	m.WorkspaceMasterRatio = make(map[int]float64, len(state.WorkspaceMasterRatio))
-	m.adoptWorkspaceMasterRatio(state)
-	m.WorkspaceStackRatio = make(map[int]float64, len(state.WorkspaceStackRatio))
-	m.adoptWorkspaceStackRatio(state)
-	m.WorkspaceMasterSplits = make(map[int]layout.MasterSplits, len(state.WorkspaceMasterSplits))
-	m.adoptWorkspaceMasterSplits(state)
-	m.WorkspaceLayoutMode = make(map[int]string, len(state.WorkspaceLayoutModes))
-	maps.Copy(m.WorkspaceLayoutMode, state.WorkspaceLayoutModes)
-	m.sessionLayoutMode = ""
-	m.adoptSessionLayoutMode(state)
-	m.WorkspaceMasterLayout = maps.Clone(state.WorkspaceMasterLayout)
-	m.masterSeeded = nil
-	m.WorkspaceHasCustom = make(map[int]bool, len(state.WorkspaceHasCustom))
-	m.adoptWorkspaceHasCustom(state)
 	m.adoptSidebarState(state)
 	m.joinSession(state)
 	m.adoptPaneGeometry(state)
@@ -301,54 +214,12 @@ func (m *OS) RestoreFromState(state *session.SessionState) error {
 	}
 	m.FocusHistory = session.CloneFocusHistory(state.FocusHistory)
 
-	if state.WindowToBSPID != nil {
-		m.WindowToBSPID = make(map[string]int)
-		for k, v := range state.WindowToBSPID {
-			m.WindowToBSPID[k] = v
-			m.LogInfo("[RESTORE] WindowToBSPID: %s -> %d", shortID(k), v)
-		}
-	}
-	m.NextBSPWindowID = state.NextBSPWindowID
-	m.TilingScheme = layout.AutoScheme(state.TilingScheme)
-	m.adoptMarkedPane(state.MarkedPane)
-	m.pendingScrollColumns = nil
-	if state.AutoTiling {
-		m.adoptScrollColumns(state.WorkspaceScrollColumns)
-	}
-	m.noteSessionColumns(state.WorkspaceScrollColumns)
-	m.ApplyLayoutModeName(state.LayoutMode)
-	m.LogInfo("[RESTORE] NextBSPWindowID=%d, TilingScheme=%d, LayoutMode=%s", m.NextBSPWindowID, m.TilingScheme, m.LayoutModeName())
-
-	if state.WorkspaceTrees != nil && state.AutoTiling {
-		m.WorkspaceTrees = make(map[int]*layout.BSPTree)
-		for ws, serialized := range state.WorkspaceTrees {
-			if serialized != nil {
-				layoutSerialized := &layout.SerializedBSPTree{
-					Root:         convertSessionBSPNode(serialized.Root),
-					AutoScheme:   serialized.AutoScheme,
-					DefaultRatio: serialized.DefaultRatio,
-				}
-				tree := layoutSerialized.Deserialize()
-				m.WorkspaceTrees[ws] = tree
-				if tree != nil {
-					ids := tree.GetAllWindowIDs()
-					m.LogInfo("[RESTORE] BSP tree for workspace %d restored with %d windows: %v", ws, len(ids), ids)
-				}
-			}
-		}
-	}
-	m.noteSessionTrees()
-
-	if m.AutoTiling && m.UseScrollingLayout && state.ScrollStrip != nil {
-		m.GetOrCreateScrollingLayout().ViewportX = state.ScrollStrip.ViewportX
-	}
-
 	m.placeUnplacedWindows(state, m.Windows)
 
 	if zw := m.zoomedWindow(); zw != nil {
 		if m.zoomUsesLayout(zw) {
 			m.zoomRelayout = true
-			m.TileAllWindows()
+
 		} else {
 			m.applyZoomRect(zw, false)
 		}
@@ -357,7 +228,7 @@ func (m *OS) RestoreFromState(state *session.SessionState) error {
 	m.applyPopupRects(false)
 
 	m.MarkAllDirty()
-	m.LogInfo("[RESTORE] Restored session state: %d windows, FocusedWindow=%d, AutoTiling=%v, Workspace=%d", len(m.Windows), m.FocusedWindow, m.AutoTiling, m.CurrentWorkspace)
+	m.LogInfo("[RESTORE] Restored session state: %d windows, FocusedWindow=%d, AutoTiling=%v, Workspace=%d", len(m.Windows), m.FocusedWindow, false, m.CurrentWorkspace)
 
 	m.RestoredFromState = true
 
@@ -396,7 +267,6 @@ func (m *OS) ApplyStateSyncFrom(state *session.SessionState, sourceID string) er
 	if m.DaemonClient != nil && !m.DaemonClient.AcceptState(state) {
 		return nil
 	}
-	fromPeer := sourceID != ""
 	m.adoptWorkspaceRenumbering(state)
 	if to := clampWorkspace(state.CurrentWorkspace); to != m.CurrentWorkspace {
 		m.beginWorkspaceSlide(m.CurrentWorkspace, to)
@@ -409,22 +279,13 @@ func (m *OS) ApplyStateSyncFrom(state *session.SessionState, sourceID string) er
 	m.applyingPeerSync = true
 	m.syncAnswerOwed = false
 	m.turnsWithinSync = nil
-	treeOps := m.treeOpsOn()
-	var unsentBefore map[int]bool
-	if treeOps {
-		unsentBefore = m.unsentTrees()
-	}
 	defer func() {
 		m.applyingPeerSync = false
-		m.treeAnswerBase, m.treeAnswerUser = state.Version, unsentBefore
+		m.treeAnswerBase = state.Version
 		defer func() { m.treeAnswerBase, m.treeAnswerUser = 0, nil }()
 		if m.syncAnswerOwed {
 			m.syncAnswerOwed = false
 			m.SyncStateToDaemon()
-		}
-		if treeOps {
-			m.noteDerivedTrees(unsentBefore)
-			m.sendTreeOps()
 		}
 	}()
 	defer m.noteStateGiven(state)
@@ -450,8 +311,7 @@ func (m *OS) ApplyStateSyncFrom(state *session.SessionState, sourceID string) er
 	var created []*terminal.Window
 	var floated, unfloated []*terminal.Window
 	var unzoomed []*terminal.Window
-	var minimized, restored, shownChanged bool
-	shownWorkspace := clampWorkspace(state.CurrentWorkspace)
+	var minimized, restored bool
 
 	for _, ws := range state.Windows {
 		if existingWindow, exists := existingByID[ws.ID]; exists {
@@ -467,9 +327,6 @@ func (m *OS) ApplyStateSyncFrom(state *session.SessionState, sourceID string) er
 			wasMinimized := existingWindow.Minimized
 			m.updateWindowFromState(existingWindow, &ws)
 			if wasMinimized != existingWindow.Minimized {
-				if existingWindow.Workspace == shownWorkspace {
-					shownChanged = true
-				}
 				if existingWindow.Minimized {
 					minimized = true
 				} else {
@@ -523,9 +380,6 @@ func (m *OS) ApplyStateSyncFrom(state *session.SessionState, sourceID string) er
 		}
 	}
 
-	newerState := state.Version > m.DaemonStateVersion
-	adoptTopology := newerState || fromPeer
-
 	renamed := state.Name != "" && m.SessionName != "" && state.Name != m.SessionName
 	m.SessionName = state.Name
 	if renamed {
@@ -535,26 +389,14 @@ func (m *OS) ApplyStateSyncFrom(state *session.SessionState, sourceID string) er
 	m.DaemonStateVersion = state.Version
 	previousWorkspace := m.CurrentWorkspace
 	m.CurrentWorkspace = clampWorkspace(state.CurrentWorkspace)
-	m.MasterRatio = state.MasterRatio
-	tilingWasOn := m.AutoTiling
-	m.AutoTiling = state.AutoTiling
+
 	if session.IsScratchWorkspace(previousWorkspace) {
 		if m.CurrentWorkspace == max(m.scratchBase, 1) {
-			m.scratchBaseTiling = m.AutoTiling
-			m.CurrentWorkspace, m.AutoTiling = previousWorkspace, true
+			m.CurrentWorkspace = previousWorkspace
 		} else {
-			m.scratchBaseTiling = m.AutoTiling
 			m.leaveScratchWorkspace()
 		}
 	}
-	workspaceChanged := previousWorkspace != m.CurrentWorkspace
-	m.adoptWorkspaceMasterRatio(state)
-	m.adoptWorkspaceStackRatio(state)
-	m.adoptWorkspaceMasterSplits(state)
-	m.adoptWorkspaceLayoutMode(state)
-	m.adoptWorkspaceHasCustom(state)
-	masterRetile := m.adoptWorkspaceMasterLayout(state)
-
 	m.FocusedWindow = -1
 	if state.FocusedWindowID != "" {
 		for i, w := range m.Windows {
@@ -593,87 +435,12 @@ func (m *OS) ApplyStateSyncFrom(state *session.SessionState, sourceID string) er
 	}
 	m.FocusHistory = session.CloneFocusHistory(state.FocusHistory)
 
-	if !treeOps && adoptTopology && state.WindowToBSPID != nil {
-		if m.WindowToBSPID == nil {
-			m.WindowToBSPID = make(map[string]int, len(state.WindowToBSPID))
-		}
-		for id, intID := range state.WindowToBSPID {
-			if _, ok := m.WindowToBSPID[id]; !ok {
-				m.WindowToBSPID[id] = intID
-			}
-		}
-		m.BSPIDToWindowID = make(map[int]string, len(m.WindowToBSPID))
-		for id, intID := range m.WindowToBSPID {
-			m.BSPIDToWindowID[intID] = id
-		}
-	}
-	m.NextBSPWindowID = max(m.NextBSPWindowID, state.NextBSPWindowID)
-	m.TilingScheme = layout.AutoScheme(state.TilingScheme)
-	m.adoptMarkedPane(state.MarkedPane)
-	m.ApplyLayoutModeName(state.LayoutMode)
 	m.adoptSidebarState(state)
 	sidebarRetile := m.adoptSidebarVisibility(state)
-	geometryChanged := m.adoptPaneGeometry(state)
-
-	treeRetile := false
-	if treeOps {
-		treeRetile = m.adoptSessionTrees(state) && m.UseBSPLayout && !m.UseScrollingLayout
-	} else if adoptTopology && state.WorkspaceTrees != nil && state.AutoTiling {
-		m.WorkspaceTrees = make(map[int]*layout.BSPTree)
-		for ws, serialized := range state.WorkspaceTrees {
-			if serialized != nil {
-				layoutSerialized := &layout.SerializedBSPTree{
-					Root:         convertSessionBSPNode(serialized.Root),
-					AutoScheme:   serialized.AutoScheme,
-					DefaultRatio: serialized.DefaultRatio,
-				}
-				m.WorkspaceTrees[ws] = layoutSerialized.Deserialize()
-			}
-		}
-	}
-	stripMoved := false
-	if state.WorkspaceScrollColumns != nil && state.AutoTiling {
-		switch {
-		case m.scrollOpsOn():
-			before := colsKey(m.scrollColumnsState()[m.CurrentWorkspace])
-			adopted := m.columnsToAdopt(state.WorkspaceScrollColumns)
-			m.adoptScrollColumns(adopted)
-			m.noteDerivedColumns(adopted)
-			stripMoved = colsKey(m.scrollColumnsState()[m.CurrentWorkspace]) != before
-		case adoptTopology:
-			m.adoptScrollColumns(state.WorkspaceScrollColumns)
-		}
-	}
+	m.adoptPaneGeometry(state)
 
 	for _, w := range floated {
-		intID := m.GetWindowIntID(w.ID)
-		for _, tree := range m.WorkspaceTrees {
-			if tree != nil {
-				tree.RemoveWindow(intID)
-			}
-		}
-		if m.UseScrollingLayout {
-			m.ScrollingOnWindowRemoved(intID)
-		}
 		w.SetTiled(false)
-	}
-	for _, w := range unfloated {
-		if w.Workspace != m.CurrentWorkspace || !m.AutoTiling {
-			continue
-		}
-		if m.UseScrollingLayout {
-			m.ScrollingOnWindowAdded(w)
-			continue
-		}
-		if !m.UseBSPLayout {
-			continue
-		}
-		if tree := m.WorkspaceTrees[m.CurrentWorkspace]; tree != nil {
-			intID := m.GetWindowIntID(w.ID)
-			if !slices.Contains(tree.GetAllWindowIDs(), intID) {
-				m.AddWindowToBSPTree(w)
-			}
-		}
 	}
 	if len(unfloated) > 0 {
 		m.settleBorderMode(m.CurrentWorkspace)
@@ -681,18 +448,10 @@ func (m *OS) ApplyStateSyncFrom(state *session.SessionState, sourceID string) er
 
 	placedWindows := m.placeUnplacedWindows(state, created)
 	placed := len(placedWindows) > 0
-	if m.AutoTiling {
-		for _, w := range placedWindows {
-			w.Opening = true
-		}
-	}
 
 	m.seedAdoptedWindows(created)
 
-	switch {
-	case m.AutoTiling && (len(created) > 0 || len(removed) > 0 || placed):
-		m.adoptSyncedWindows(created, removed, placed, focusBefore)
-	case placed:
+	if placed {
 		m.RaiseNewSurfaces(placedWindows)
 		m.SyncStateToDaemon()
 	}
@@ -706,52 +465,20 @@ func (m *OS) ApplyStateSyncFrom(state *session.SessionState, sourceID string) er
 		}
 	}
 
-	m.adoptScrollStrip(state.ScrollStrip, focusChanged, focusChanged && slices.ContainsFunc(created, func(w *terminal.Window) bool {
-		return w.ID == focusAfter
-	}))
-
-	workspaceRetile := workspaceChanged
-	if workspaceRetile && m.AutoTiling && m.WorkspaceHasCustom[m.CurrentWorkspace] {
-		workspaceRetile = false
-		m.settleBorderMode(m.CurrentWorkspace)
-	}
-
 	zoomRetile := false
-	staleRects := false
 	m.settleSizes(func() {
 		m.applyPopupRects(false)
 		zoomRetile = m.applyZoomState(unzoomed)
-		switch {
-		case tilingWasOn && !m.AutoTiling:
-			for _, w := range m.Windows {
-				w.SetTiled(false)
-			}
-		case !tilingWasOn && m.AutoTiling:
-			m.settleBorderMode(m.CurrentWorkspace)
-		}
-		if m.AutoTiling && len(m.Windows) > 0 && len(created) == 0 && len(removed) == 0 {
-			retile := geometryChanged || workspaceRetile || zoomRetile || treeRetile || masterRetile || sidebarRetile || shownChanged
-			staleRects = !retile && (m.tiledLayoutStale() || (treeOps && m.bspRectsOffTree()))
-			if retile || staleRects {
-				m.TileAllWindows()
-			}
-		}
-		if sidebarRetile && !m.AutoTiling {
+		if sidebarRetile {
 			m.ClampWindowsToView()
 		}
 	})
 
 	if state.DaemonLayout > m.daemonLayoutSeen {
 		m.daemonLayoutSeen = state.DaemonLayout
-		if treeRetile || zoomRetile {
+		if zoomRetile {
 			m.SyncStateToDaemon()
 		}
-	}
-	if stripMoved && m.AutoTiling && m.UseScrollingLayout {
-		m.SyncStateToDaemon()
-	}
-	if staleRects && !fromPeer && m.answersLayout() && m.laidOutOffState(incomingByID) {
-		m.SyncStateToDaemon()
 	}
 
 	if m.focusOpenedSurfaces(created) {
@@ -776,52 +503,6 @@ func (m *OS) ApplyStateSyncFrom(state *session.SessionState, sourceID string) er
 
 	m.MarkAllDirty()
 	return nil
-}
-
-func (m *OS) adoptWorkspaceMasterRatio(state *session.SessionState) {
-	if m.WorkspaceMasterRatio == nil {
-		m.WorkspaceMasterRatio = make(map[int]float64, len(state.WorkspaceMasterRatio))
-	}
-	maps.Copy(m.WorkspaceMasterRatio, state.WorkspaceMasterRatio)
-}
-
-func (m *OS) adoptWorkspaceStackRatio(state *session.SessionState) {
-	if len(state.WorkspaceStackRatio) == 0 {
-		return
-	}
-	if m.WorkspaceStackRatio == nil {
-		m.WorkspaceStackRatio = make(map[int]float64, len(state.WorkspaceStackRatio))
-	}
-	maps.Copy(m.WorkspaceStackRatio, state.WorkspaceStackRatio)
-}
-
-func (m *OS) adoptWorkspaceMasterSplits(state *session.SessionState) {
-	if len(state.WorkspaceMasterSplits) == 0 {
-		return
-	}
-	if m.WorkspaceMasterSplits == nil {
-		m.WorkspaceMasterSplits = make(map[int]layout.MasterSplits, len(state.WorkspaceMasterSplits))
-	}
-	for ws, sp := range state.WorkspaceMasterSplits {
-		m.WorkspaceMasterSplits[ws] = sp.Clone()
-	}
-}
-
-func (m *OS) adoptWorkspaceLayoutMode(state *session.SessionState) {
-	if len(state.WorkspaceLayoutModes) == 0 {
-		return
-	}
-	if m.WorkspaceLayoutMode == nil {
-		m.WorkspaceLayoutMode = make(map[int]string, len(state.WorkspaceLayoutModes))
-	}
-	maps.Copy(m.WorkspaceLayoutMode, state.WorkspaceLayoutModes)
-}
-
-func (m *OS) adoptWorkspaceHasCustom(state *session.SessionState) {
-	if m.WorkspaceHasCustom == nil {
-		m.WorkspaceHasCustom = make(map[int]bool, len(state.WorkspaceHasCustom))
-	}
-	maps.Copy(m.WorkspaceHasCustom, state.WorkspaceHasCustom)
 }
 
 func (m *OS) adoptSidebarState(state *session.SessionState) {
@@ -1092,99 +773,6 @@ func (m *OS) placeUnplacedWindows(state *session.SessionState, firstSeen []*term
 		placed = append(placed, w)
 	}
 	return placed
-}
-
-func (m *OS) adoptSyncedWindows(created []*terminal.Window, removed []int, placed bool, focusBefore string) {
-	if len(created) == 0 && len(removed) == 0 && !placed {
-		return
-	}
-
-	if m.UseScrollingLayout {
-		for _, intID := range removed {
-			m.ScrollingOnWindowRemoved(intID)
-		}
-		for _, w := range created {
-			if w.Workspace == m.CurrentWorkspace && !w.Minimized && !w.IsFloating {
-				m.ScrollingOnWindowAdded(w)
-			}
-		}
-		if len(created) > 0 {
-			m.CancelPendingSplit()
-		}
-	} else {
-		for _, tree := range m.WorkspaceTrees {
-			if tree == nil {
-				continue
-			}
-			for _, intID := range removed {
-				tree.RemoveWindow(intID)
-			}
-		}
-		for ws, tree := range m.WorkspaceTrees {
-			if tree != nil && tree.IsEmpty() {
-				m.WorkspaceTrees[ws] = nil
-			}
-		}
-
-		if len(created) == 1 {
-			m.insertSyncedWindow(created[0], focusBefore)
-		} else if len(created) > 1 {
-			m.CancelPendingSplit()
-		}
-	}
-
-	m.TileAllWindows()
-	m.SyncStateToDaemon()
-}
-
-func (m *OS) insertSyncedWindow(win *terminal.Window, focusBefore string) {
-	dir := m.pendingSplitDir
-	targetID := m.pendingSplitTarget
-	m.CancelPendingSplit()
-	fromPreselection := false
-	if targetID == "" && dir == layout.PreselectionNone && m.PreselectionDir != layout.PreselectionNone {
-		dir = m.PreselectionDir
-		fromPreselection = true
-	}
-	if targetID == "" {
-		targetID = focusBefore
-	}
-
-	if win == nil || targetID == "" || !m.UseBSPLayout || m.UseScrollingLayout {
-		return
-	}
-	if win.Workspace != m.CurrentWorkspace || win.Minimized || win.IsFloating {
-		return
-	}
-	tree := m.WorkspaceTrees[m.CurrentWorkspace]
-	if tree == nil || tree.IsEmpty() {
-		return
-	}
-	windowIntID := m.GetWindowIntID(win.ID)
-	if tree.HasWindow(windowIntID) {
-		return
-	}
-	targetIntID := m.GetWindowIntID(targetID)
-	if !tree.HasWindow(targetIntID) {
-		return
-	}
-	tree.AddWindow(windowIntID, targetIntID, dir, m.GetBSPBounds(), m.separatorGap())
-	if dir != layout.PreselectionNone && fromPreselection {
-		m.PreselectionDir = layout.PreselectionNone
-	}
-}
-
-func convertSessionBSPNode(node *session.SerializedBSPNode) *layout.SerializedNode {
-	if node == nil {
-		return nil
-	}
-	return &layout.SerializedNode{
-		WindowID:   node.WindowID,
-		SplitType:  node.SplitType,
-		SplitRatio: node.SplitRatio,
-		Left:       convertSessionBSPNode(node.Left),
-		Right:      convertSessionBSPNode(node.Right),
-	}
 }
 
 // RestoreTerminalStates fetches and restores terminal content (screen + scrollback)
@@ -1593,24 +1181,10 @@ func (m *OS) SyncStateToDaemon() {
 		return
 	}
 
-	m.seedMasterLayout()
 	m.seedSidebar()
 
 	state := m.BuildSessionState()
-	if m.treeOpsOn() {
-		if !m.sendTreeOps() {
-			return
-		}
-		state.WorkspaceTrees = nil
-		state.WindowToBSPID = nil
-		state.NextBSPWindowID = 0
-	}
-	if m.scrollOpsOn() {
-		if !m.sendScrollColumnOps() {
-			return
-		}
-		state.WorkspaceScrollColumns = nil
-	}
+
 	fp := session.StateFingerprint(state)
 	if m.syncedFPSet && m.syncedFP == fp {
 		return
@@ -1634,7 +1208,7 @@ func (m *OS) SyncStateToDaemon() {
 
 func tilingKey(state *session.SessionState) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%t|%s", state.AutoTiling, state.LayoutMode)
+	fmt.Fprintf(&b, "%t|%s", false, state.LayoutMode)
 	wsKeys := make([]int, 0, len(state.WorkspaceLayoutModes))
 	for k := range state.WorkspaceLayoutModes {
 		wsKeys = append(wsKeys, k)
@@ -1713,11 +1287,7 @@ func (m *OS) settleChrome() {
 		return
 	}
 	if w == seen.width && h == seen.height && w > 0 && len(m.Windows) > 0 {
-		if !m.AutoTiling {
-			m.ClampWindowsToView()
-		} else if m.tiledLayoutStale() {
-			m.TileAllWindows()
-		}
+		m.ClampWindowsToView()
 	}
 	m.AnnounceLayoutReserve()
 }

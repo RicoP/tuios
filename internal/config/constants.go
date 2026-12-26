@@ -840,14 +840,6 @@ const (
 // otherwise, so a typo lays the panes out as they always were.
 func ValidMasterPosition(pos string) string { return layout.ValidMasterPosition(pos) }
 
-// IsMasterPosition reports whether pos is one of MasterPositions.
-func IsMasterPosition(pos string) bool { return layout.IsMasterPosition(pos) }
-
-// ValidMasterCount reports whether n is inside the master count's range.
-func ValidMasterCount(n int) bool {
-	return n >= MasterCountMin && n <= MasterCountMax
-}
-
 // ClampMasterCount keeps a master count inside its range. Zero and below are
 // unset and mean the default.
 func ClampMasterCount(n int) int {

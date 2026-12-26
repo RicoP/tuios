@@ -19,7 +19,7 @@ func (d *ActionDispatcher) registerPrefixHandlers() {
 	for i := range 10 {
 		d.Register("prefix_select_"+string(rune('0'+i)), makePrefixSelectHandler(i))
 	}
-	d.Register("prefix_toggle_tiling", handlePrefixToggleTiling)
+
 	d.Register("prefix_fullscreen", handlePrefixFullscreen)
 	d.Register("prefix_selection", handlePrefixSelection)
 	d.Register("prefix_scrollback", handlePrefixScrollback)
@@ -75,7 +75,7 @@ func (d *ActionDispatcher) registerPrefixHandlers() {
 	d.Register("prefix_tuios", makeSubPrefixHandler(app.SubMenuTuios))
 
 	d.Register("window_prefix_rename", handleWindowPrefixRename)
-	d.Register("window_prefix_float", handleToggleFloating)
+
 	d.registerPrefixTreeHandlers()
 
 	d.Register("minimize_prefix_focused", handleMinimizeFocused)
@@ -241,9 +241,7 @@ func makePrefixSelectHandler(num int) ActionHandler {
 			if win.Workspace != o.CurrentWorkspace {
 				continue
 			}
-			if o.AutoTiling && win.Minimized {
-				continue
-			}
+
 			position++
 			if position == num || (num == 0 && position == 10) {
 				o.FocusWindow(i)
@@ -253,11 +251,6 @@ func makePrefixSelectHandler(num int) ActionHandler {
 		refreshFocusedWindow(o)
 		return afterFocusCommand(o, prev, focusEnterTargeted)
 	}
-}
-
-func handlePrefixToggleTiling(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-	o.ToggleAutoTiling()
-	return o, nil
 }
 
 func handlePrefixFullscreen(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
@@ -440,9 +433,7 @@ func makeRestoreMinimizedByPositionHandler(position int) ActionHandler {
 			return o, nil
 		}
 		o.RestoreWindow(minimized[position-1])
-		if o.AutoTiling {
-			o.TileAllWindows()
-		}
+
 		return o, nil
 	}
 }
@@ -509,22 +500,14 @@ func handleTapeStop(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
 
 func handleTerminalNextWindow(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
 	prev := o.FocusedWindow
-	if o.AutoTiling && o.UseScrollingLayout {
-		o.ScrollingFocusRight()
-	} else {
-		o.CycleToNextVisibleWindow()
-	}
+	o.CycleToNextVisibleWindow()
 	refreshFocusedWindow(o)
 	return afterFocusCommand(o, prev, focusEnterCycle)
 }
 
 func handleTerminalPrevWindow(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
 	prev := o.FocusedWindow
-	if o.AutoTiling && o.UseScrollingLayout {
-		o.ScrollingFocusLeft()
-	} else {
-		o.CycleToPreviousVisibleWindow()
-	}
+	o.CycleToPreviousVisibleWindow()
 	refreshFocusedWindow(o)
 	return afterFocusCommand(o, prev, focusEnterCycle)
 }

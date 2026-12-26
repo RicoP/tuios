@@ -74,11 +74,7 @@ func (m *OS) ToggleOtherSidebar() bool {
 	m.secondarySidebarCache.invalidate()
 	m.secondarySidebarHits = m.secondarySidebarHits[:0]
 	m.tooltipClear()
-	if m.AutoTiling {
-		m.TileAllWindows()
-	} else {
-		m.ClampWindowsToView()
-	}
+	m.ClampWindowsToView()
 	return on
 }
 
@@ -86,11 +82,7 @@ func (m *OS) setSidebarShown(on bool) {
 	if !m.applySidebarFlag(on) {
 		return
 	}
-	if m.AutoTiling {
-		m.TileAllWindows()
-	} else {
-		m.ClampWindowsToView()
-	}
+	m.ClampWindowsToView()
 }
 
 func (m *OS) applySidebarFlag(on bool) bool {
@@ -487,11 +479,7 @@ func (m *OS) sidebarEdgeMotion(x, y int) bool {
 	if m.sidebarDrawing {
 		m.secondaryCollapsed = w <= config.SidebarGlyphWidth
 		m.secondaryWidthPref = w
-		if m.AutoTiling {
-			m.TileAllWindows()
-		} else {
-			m.ClampWindowsToView()
-		}
+		m.ClampWindowsToView()
 		return true
 	}
 	collapsed := m.SidebarCollapsed && w <= config.SidebarGlyphWidth
@@ -500,11 +488,7 @@ func (m *OS) sidebarEdgeMotion(x, y int) bool {
 	}
 	m.SidebarCollapsed = collapsed
 	m.SidebarWidthPref = w
-	if m.AutoTiling {
-		m.TileAllWindows()
-	} else {
-		m.ClampWindowsToView()
-	}
+	m.ClampWindowsToView()
 	return true
 }
 
@@ -839,7 +823,7 @@ func (m *OS) sidebarPickWindow(hit sidebarRowHit, restore bool) (idx int, ok boo
 	defer func() {
 		if ok {
 			if m.Settings.NiriClickReveals {
-				m.RevealFocusedColumn()
+
 			}
 		}
 	}()

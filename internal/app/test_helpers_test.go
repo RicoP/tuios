@@ -107,23 +107,6 @@ func styleGlyphs(b lipgloss.Border) string {
 		b.Middle + b.MiddleTop + b.MiddleBottom + b.MiddleLeft + b.MiddleRight
 }
 
-func dividerCells(m *OS) []layout.Rect {
-	b := m.GetBSPBounds()
-	var cells []layout.Rect
-	for _, s := range m.separatorSplits() {
-		if s.Vertical {
-			for y := max(s.From, b.Y); y <= min(s.To, b.Y+b.H-1); y++ {
-				cells = append(cells, layout.Rect{X: s.Pos, Y: y})
-			}
-			continue
-		}
-		for x := max(s.From, b.X); x <= min(s.To, b.X+b.W-1); x++ {
-			cells = append(cells, layout.Rect{X: x, Y: s.Pos})
-		}
-	}
-	return cells
-}
-
 func gapTestOS(t testing.TB, n int) *OS {
 	t.Helper()
 	origAnim := config.Global.Motion
@@ -142,7 +125,6 @@ func gapTestOS(t testing.TB, n int) *OS {
 		CurrentWorkspace: 1,
 		Width:            160,
 		Height:           48,
-		AutoTiling:       true,
 		MasterRatio:      0.5,
 
 		WorkspaceLayouts:     map[int][]WindowLayout{},
@@ -375,8 +357,6 @@ func newSwitchOS(t *testing.T, width, height int, perWorkspace map[int]int) (*OS
 		WorkspaceMasterRatio: map[int]float64{},
 		Width:                width,
 		Height:               height,
-		AutoTiling:           true,
-		UseBSPLayout:         true,
 		PendingResizes:       make(map[string][2]int),
 	}
 	told := make(map[string]*toldSize)

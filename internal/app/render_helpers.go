@@ -284,14 +284,7 @@ func (m *OS) windowBorderRows(width int, color color.Color, window *terminal.Win
 		titleMaxWidth = max(titleMaxWidth-ownerW, 0)
 	}
 	if titlePos != "hidden" {
-		marked := m.MarkedPaneID != "" && window.ID == m.MarkedPaneID
-		if marked {
-			titleMaxWidth -= len(markedPaneBadge) + 1
-		}
 		windowName = windowTitleText(window, markState, position, titleMaxWidth, &m.Settings)
-		if marked {
-			windowName = strings.TrimSpace(windowName + " " + markedPaneBadge)
-		}
 	}
 
 	badge := ""
@@ -644,9 +637,7 @@ func (m *OS) workspacePosition(window *terminal.Window) int {
 		if w.Workspace != window.Workspace {
 			continue
 		}
-		if m.AutoTiling && w.Minimized {
-			continue
-		}
+
 		position++
 		if w == window {
 			return position

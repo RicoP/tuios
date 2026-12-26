@@ -13,9 +13,6 @@ func legacyPane(m *OS, f menuFact) []ContextMenuItem {
 		m.item(glyphCopy, "Copy selection", "copy_selection", !f.has(mfSelection)),
 		m.item(glyphPaste, "Paste", "paste_clipboard", !f.has(mfCanPaste)),
 		separator(),
-		m.item(glyphSplitV, "Split right", "split_vertical", !f.has(mfCanSplit)),
-		m.item(glyphSplitH, "Split down", "split_horizontal", !f.has(mfCanSplit)),
-		separator(),
 		m.item(glyphRename, "Rename", "rename_window", false),
 		m.item(glyphColor, "Accent color", "set_accent", !f.has(mfSidebar)),
 		m.item(glyphZoom, "Zoom", "toggle_zoom", false),
@@ -51,7 +48,6 @@ func legacyWorkspace(m *OS, f menuFact) []ContextMenuItem {
 func legacyDock(m *OS, f menuFact) []ContextMenuItem {
 	return []ContextMenuItem{
 		m.item(glyphNew, "New window", "new_window", false),
-		m.item(glyphTiling, "Toggle tiling", "toggle_tiling", false),
 		m.item(glyphRestore, "Restore all", "restore_all", !f.has(mfMinimized)),
 	}
 }
@@ -59,7 +55,6 @@ func legacyDock(m *OS, f menuFact) []ContextMenuItem {
 func legacyDesktop(m *OS, _ menuFact) []ContextMenuItem {
 	return []ContextMenuItem{
 		m.item(glyphNew, "New window", "new_window", false),
-		m.item(glyphTiling, "Toggle tiling", "toggle_tiling", false),
 		separator(),
 		m.item(glyphPalette, "Command palette", "command_palette", false),
 		m.item(glyphSettings, "Settings", "open_settings", false),
@@ -173,7 +168,7 @@ func legacyFile(m *OS, f menuFact) []ContextMenuItem {
 }
 
 var menuFactFlags = map[string][]menuFact{
-	"pane":      {mfSelection, mfCanPaste, mfCanSplit, mfScratch, mfSidebar},
+	"pane":      {mfSelection, mfCanPaste, mfScratch, mfSidebar},
 	"selection": nil,
 	"desktop":   nil,
 	"dock":      {mfMinimized},

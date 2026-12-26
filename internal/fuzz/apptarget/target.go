@@ -78,7 +78,6 @@ func (t *Target) Reset() error {
 	seed := config.DefaultSettings()
 	seed.Motion = config.MotionNone
 	seed.WhichKeyEnabled = false
-	seed.SharedBorders = false
 	seed.UseASCIIOnly = false
 	seed.BorderStyle = "rounded"
 	seed.DockbarPosition = "bottom"
@@ -114,8 +113,7 @@ func (t *Target) Reset() error {
 		ConfigReadOnly:  true,
 	})
 	app.SetInputHandler(input.HandleInput)
-	m.AutoTiling = true
-	m.UseBSPLayout = true
+
 	m.CurrentWorkspace = 1
 
 	t.m, t.told = m, map[string]*announcedSize{}
@@ -126,7 +124,8 @@ func (t *Target) Reset() error {
 		}
 	}
 	m.FocusedWindow = 0
-	m.TileAllWindows()
+	m.SyncDaemonPTYDimensions()
+
 	t.closed = false
 	return nil
 }
@@ -233,7 +232,7 @@ func (t *Target) Apply(a fuzz.Action) error {
 				return err
 			}
 			m.FocusedWindow = len(m.Windows) - 1
-			m.TileAllWindows()
+
 			m.SyncDaemonPTYDimensions()
 		}
 	case fuzz.ClosePane:
@@ -243,7 +242,7 @@ func (t *Target) Apply(a fuzz.Action) error {
 			w.Close()
 			delete(t.told, w.ID)
 			m.DeleteWindow(i)
-			m.TileAllWindows()
+
 			m.SyncDaemonPTYDimensions()
 		}
 	case fuzz.ZoomPane:
@@ -258,19 +257,6 @@ func (t *Target) Apply(a fuzz.Action) error {
 		m.SwitchToWorkspace(clampWorkspace(a.A, m.NumWorkspaces))
 	case fuzz.SwitchSession:
 		m.CycleSession(a.A%2*2 - 1)
-	case fuzz.ToggleTiling:
-		m.ToggleAutoTiling()
-	case fuzz.ToggleShared:
-		setSharedBorders(m, !m.Settings.SharedBorders)
-	case fuzz.LayoutMode:
-		switch a.A % 3 {
-		case 0:
-			m.EnableBSPLayout()
-		case 1:
-			m.EnableMasterStackLayout()
-		default:
-			m.EnableScrollingLayout()
-		}
 	case fuzz.ToggleSidebar:
 		m.ToggleSidebar()
 	case fuzz.SidebarCollapse:
@@ -314,11 +300,6 @@ func (t *Target) Apply(a fuzz.Action) error {
 	case fuzz.SecondClient, fuzz.DaemonRestart:
 	}
 	return nil
-}
-
-func setSharedBorders(m *app.OS, v bool) {
-	m.Settings.SharedBorders = v
-	m.ApplyAppearanceLive(true)
 }
 
 func (t *Target) guestWrite(s string) {
@@ -383,8 +364,6 @@ func (t *Target) openOverlay(n int) {
 func applySetting(m *app.OS, which, value int) {
 	on := value&1 != 0
 	switch which % 9 {
-	case 0:
-		setSharedBorders(m, on)
 	case 1:
 		m.Settings.UseASCIIOnly = on
 		m.ApplyAppearanceLive(true)

@@ -2,7 +2,6 @@ package guibridge
 
 import (
 	"errors"
-	"strconv"
 
 	"github.com/Gaurav-Gosain/tuios/internal/app"
 	"github.com/Gaurav-Gosain/tuios/internal/errfmt"
@@ -49,137 +48,13 @@ type Node struct {
 	B    *Node `json:"b,omitempty"`
 }
 
-func exportTrees(o *app.OS) map[string]*Tree {
-	if o.LayoutName() != app.LayoutModeBSP {
-		return nil
-	}
-	bounds := o.GetBSPBounds()
-	gap := o.SeparatorGap()
-	names := make(map[int]string, len(o.WindowToBSPID))
-	for id, n := range o.WindowToBSPID {
-		names[n] = id
-	}
-	out := map[string]*Tree{}
-	for ws, tree := range o.WorkspaceTrees {
-		if tree == nil || tree.IsEmpty() {
-			continue
-		}
-		out[strconv.Itoa(ws)] = &Tree{
-			Bounds: rectOf(bounds),
-			Gap:    gap,
-			Scheme: tree.AutoScheme.String(),
-			Root:   exportNode(names, tree.Root, bounds, gap),
-		}
-	}
-	return out
-}
-
-func exportNode(names map[int]string, n *layout.TileNode, box layout.Rect, gap int) *Node {
-	if n == nil {
-		return nil
-	}
-	node := &Node{ID: n.ID, Rect: rectOf(box)}
-	if n.IsLeaf() {
-		node.Window = names[n.WindowID]
-		return node
-	}
-	node.Axis = "y"
-	if n.SplitType == layout.SplitVertical {
-		node.Axis = "x"
-	}
-	node.Ratio = n.SplitRatio
-	near, far := layout.SplitBounds(n, box, gap)
-	node.A = exportNode(names, n.Left, near, gap)
-	node.B = exportNode(names, n.Right, far, gap)
-	return node
-}
-
-func parseSide(s string) (layout.Side, error) {
-	switch s {
-	case "left":
-		return layout.SideLeft, nil
-	case "right":
-		return layout.SideRight, nil
-	case "top":
-		return layout.SideUp, nil
-	case "bottom":
-		return layout.SideDown, nil
-	}
-	return 0, errfmt.Errorf("side %q is not left, right, top or bottom", s)
-}
-
 func runLayout(o *app.OS, c Command) (*Result, error) {
 	switch c.Op {
-	case "set-ratio":
-		if c.Split == 0 {
-			return nil, errors.New("set-ratio needs split, a split's node id")
-		}
-		got, err := o.SetSplitRatio(c.Split, c.Ratio)
-		if err != nil {
-			return nil, err
-		}
-		return &Result{Ratio: got}, nil
-	case "swap":
-		if c.A == "" || c.B == "" {
-			return nil, errors.New("swap needs a and b, two pane ids")
-		}
-		return nil, o.SwapWindowsByID(c.A, c.B)
-	case "move":
-		side, err := parseSide(c.Side)
-		if err != nil {
-			return nil, err
-		}
-		if c.ID == "" || c.Target == "" {
-			return nil, errors.New("move needs id and target, two pane ids")
-		}
-		return nil, o.MovePaneBeside(c.ID, c.Target, side)
-	case "move-root":
-		side, err := parseSide(c.Side)
-		if err != nil {
-			return nil, err
-		}
-		if c.ID == "" {
-			return nil, errors.New("move-root needs id, a pane id")
-		}
-		return nil, o.MovePaneToRoot(c.ID, side)
-	case "equalize":
-		if o.LayoutName() == app.LayoutFloating {
-			return nil, errors.New("tiling is off")
-		}
-		o.EqualizeSplits()
-		o.SyncStateToDaemon()
-		return nil, nil
 	case "float-geometry":
 		if c.ID == "" || c.Rect == nil {
 			return nil, errors.New("float-geometry needs id and rect")
 		}
 		return nil, o.SetFloatingGeometry(c.ID, c.Rect.X, c.Rect.Y, c.Rect.W, c.Rect.H)
-	case "toggle-float":
-		id := c.ID
-		if id == "" {
-			if f := o.GetFocusedWindow(); f != nil {
-				id = f.ID
-			}
-		}
-		if id == "" {
-			return nil, errors.New("no pane to float")
-		}
-		return nil, o.ToggleFloatingByID(id)
-	case "stack":
-		if c.A == "" || c.B == "" {
-			return nil, errors.New("stack needs a and b: b joins the stack of a")
-		}
-		return nil, o.StackPanes(c.A, c.B)
-	case "stack-open":
-		if c.ID == "" {
-			return nil, errors.New("stack-open needs id, a pane of a stack")
-		}
-		return nil, o.OpenStacked(c.ID)
-	case "unstack":
-		if c.ID == "" {
-			return nil, errors.New("unstack needs id, a pane of a stack")
-		}
-		return nil, o.Unstack(c.ID)
 	case "":
 		return nil, errors.New("layout needs op")
 	}

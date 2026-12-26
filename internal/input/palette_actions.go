@@ -21,9 +21,7 @@ func (d *ActionDispatcher) registerPaletteHandlers() {
 		o.OpenHostPicker()
 		return o, nil
 	})
-	d.Register("toggle_shared_borders", func(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-		return o, o.ToggleSharedBorders()
-	})
+
 	d.Register("next_saved_layout", func(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
 		return o, o.NextLayout()
 	})
@@ -34,22 +32,7 @@ func (d *ActionDispatcher) registerPaletteHandlers() {
 		o.ClearMultifocus()
 		return o, nil
 	})
-	d.Register("layout_bsp", func(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-		o.EnableBSPLayout()
-		return o, nil
-	})
-	d.Register("layout_master_stack", func(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-		o.EnableMasterStackLayout()
-		return o, nil
-	})
-	d.Register("layout_scrolling", func(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-		o.EnableScrollingLayout()
-		return o, nil
-	})
-	d.Register("layout_off", func(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
-		o.DisableAllTiling()
-		return o, nil
-	})
+
 	d.Register("all_windows", func(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
 		o.OpenAggregateView()
 		return o, nil

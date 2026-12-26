@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"strconv"
-	"strings"
 
 	"github.com/Gaurav-Gosain/tuios/internal/config"
 	"github.com/Gaurav-Gosain/tuios/internal/errfmt"
@@ -80,64 +79,12 @@ func printWorkspaceList(raw json.RawMessage) error {
 	return nil
 }
 
-func checkSetLayoutMaster(position string, masters int, mastersSet bool) error {
-	if position != "" && !config.IsMasterPosition(position) {
-		return errfmt.Errorf("--master-position takes %s, got %q", strings.Join(config.MasterPositions, ", "), position)
-	}
-	if mastersSet && !config.ValidMasterCount(masters) {
-		return errfmt.Errorf("--masters takes a number from %d to %d, got %d", config.MasterCountMin, config.MasterCountMax, masters)
-	}
-	return nil
-}
-
 func masterCountNames() []string {
 	names := make([]string, 0, config.MasterCountMax-config.MasterCountMin+1)
 	for n := config.MasterCountMin; n <= config.MasterCountMax; n++ {
 		names = append(names, strconv.Itoa(n))
 	}
 	return names
-}
-
-func runSetLayout(sessionName string, tiling *bool, equalize, rotate bool, masterPosition string, masters int, jsonOutput bool) error {
-
-	params := map[string]any{
-		"session":  sessionName,
-		"equalize": equalize,
-		"rotate":   rotate,
-	}
-	if tiling != nil {
-		params["tiling"] = *tiling
-	}
-	if masterPosition != "" {
-		params["master_position"] = masterPosition
-	}
-	if masters != 0 {
-		params["master_count"] = masters
-	}
-
-	t, raw, err := targetVerb("set-layout", sessionName, "", params, jsonOutput)
-	if err != nil {
-		return err
-	}
-	if jsonOutput {
-		return printVerbResultOn(t, raw, jsonOutput)
-	}
-	var res struct {
-		TilingMode     string  `json:"tiling_mode"`
-		LayoutMode     string  `json:"layout_mode"`
-		MasterRatio    float64 `json:"master_ratio"`
-		MasterPosition string  `json:"master_position"`
-		MasterCount    int     `json:"master_count"`
-	}
-	if err := jsonx.Unmarshal(raw, &res); err != nil {
-		return errfmt.Errorf("failed to parse response: %w", err)
-	}
-	fmt.Printf("%s  layout %s  master %.2f", res.TilingMode, res.LayoutMode, res.MasterRatio)
-	if res.MasterCount > 0 {
-		fmt.Printf("  %s  masters %d", res.MasterPosition, res.MasterCount)
-	}
-	fmt.Println()
-	return nil
 }
 
 func runSetWorkspaceAccent(sessionName string, workspace int, accent string) error {

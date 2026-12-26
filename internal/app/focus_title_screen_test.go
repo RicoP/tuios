@@ -1,7 +1,9 @@
 package app_test
 
 import (
+	"strings"
 	"testing"
+	"unicode/utf8"
 
 	uv "github.com/charmbracelet/ultraviolet"
 
@@ -24,10 +26,12 @@ func TestFocusedTitleIsBold(t *testing.T) {
 			}
 			bold := map[bool]int{}
 			for _, w := range f.M.Windows {
-				x, y, ok := f.Find(w.Title())
-				if !ok {
-					t.Fatalf("title %q is not on screen:\n%s", w.Title(), f.Text())
+				row := strings.Split(f.Text(), "\n")[w.Y]
+				at := strings.Index(row, w.Title())
+				if at < 0 {
+					t.Fatalf("title %q is not on its window's top row:\n%s", w.Title(), f.Text())
 				}
+				x, y := utf8.RuneCountInString(row[:at]), w.Y
 				isBold := f.Cell(x, y).Attrs&uv.AttrBold != 0
 				if isBold != (w == focused) {
 					t.Errorf("title %q: bold=%v, focused=%v", w.Title(), isBold, w == focused)

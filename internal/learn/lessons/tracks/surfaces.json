@@ -216,32 +216,6 @@
       },
       "hint": "Type tuios tml show status.tml --pane and press enter.",
       "learned": "surface as a pane"
-    },
-    {
-      "id": "float",
-      "title": "Float the dashboard",
-      "note": "ctrl+b right moves to it. ctrl+b t f floats it. Press ctrl+b t f again to put it back in the tiles.",
-      "keys": [
-        "ctrl+b",
-        "right",
-        "ctrl+b",
-        "t",
-        "f"
-      ],
-      "done": {
-        "via": [
-          "window_prefix_float"
-        ],
-        "then": {
-          "on": "window.float",
-          "where": {
-            "data.floating": true,
-            "window(data.id).kind": "tml"
-          }
-        }
-      },
-      "hint": "Press ctrl+b, then right. Then ctrl+b, t, f.",
-      "learned": "float a surface"
     }
   ]
 }

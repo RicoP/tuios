@@ -1,11 +1,6 @@
 package app
 
 import (
-	"errors"
-	"slices"
-	"strconv"
-
-	"github.com/Gaurav-Gosain/tuios/internal/config"
 	"github.com/Gaurav-Gosain/tuios/internal/errfmt"
 	"github.com/Gaurav-Gosain/tuios/internal/terminal"
 )
@@ -42,48 +37,7 @@ func (m *OS) lookUpWindows(targets []string) ([]*terminal.Window, error) {
 // come first, in the order given, and the other panes of the workspace follow
 // in window order. The workspace's split ratios are replaced.
 func (m *OS) ArrangePanesExec(kind string, args []string) error {
-	if !m.AutoTiling {
-		return errTilingOff
-	}
-	if mode := m.LayoutModeName(); mode != config.LayoutModeBSP {
-		return errfmt.Errorf("ArrangePanes needs the bsp layout, and this session uses %s", mode)
-	}
-	if len(args) > 0 {
-		ws, err := strconv.Atoi(args[0])
-		if err != nil || ws < 1 {
-			return errfmt.Errorf("ArrangePanes takes a workspace number before the windows, not %q", args[0])
-		}
-		if ws != m.CurrentWorkspace {
-			return errfmt.Errorf("workspace %d is not showing: the switch to it %s, or you switched away", ws, ErrNotHereYet)
-		}
-		args = args[1:]
-	}
-	first, err := m.lookUpWindows(args)
-	if err != nil {
-		return err
-	}
-	order := first
-	for _, w := range m.Windows {
-		if !slices.Contains(order, w) {
-			order = append(order, w)
-		}
-	}
-	var ids []int
-	for _, w := range order {
-		if w.Workspace != m.CurrentWorkspace || w.Minimized || w.IsFloating {
-			continue
-		}
-		ids = append(ids, m.GetWindowIntID(w.ID))
-	}
-	if len(ids) == 0 {
-		return errors.New("the workspace has no tiled panes to arrange")
-	}
-	if err := m.GetOrCreateBSPTree().ArrangeTree(kind, ids); err != nil {
-		return err
-	}
-	m.ApplyBSPLayout()
-	m.MarkAllDirty()
-	return nil
+	return errNoTiling
 }
 
 // SetMultifocusExec makes the multifocus set exactly the named windows. Each

@@ -195,7 +195,7 @@ func take(o *app.OS) Snapshot {
 	s := Snapshot{
 		Mode:      "window",
 		Workspace: o.CurrentWorkspace,
-		Tiling:    o.AutoTiling,
+		Tiling:    false,
 		Layout:    o.LayoutModeName(),
 		Theme:     theme.CurrentThemeID(),
 		Focused:   o.GetFocusedWindowID(),

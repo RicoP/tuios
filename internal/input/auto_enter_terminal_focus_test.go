@@ -18,7 +18,6 @@ func twoPaneWM(t *testing.T) *app.OS {
 	t.Helper()
 	o := osWithBindings(t, func(*config.KeybindingsConfig) {})
 	o.Width, o.Height = 120, 40
-	o.AutoTiling = true
 	ws := o.CurrentWorkspace
 	o.Windows = []*terminal.Window{
 		{ID: "a", X: 0, Y: 0, Width: 60, Height: 40, Workspace: ws},

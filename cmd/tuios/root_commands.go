@@ -598,46 +598,6 @@ func newListWorkspacesCommand() *cobra.Command {
 	return listWorkspacesCmd
 }
 
-func newSetLayoutCommand() *cobra.Command {
-	var setLayoutSession string
-	var setLayoutTiling string
-	var setLayoutEqualize bool
-	var setLayoutRotate bool
-	var setLayoutMasterPosition string
-	var setLayoutMasters int
-	var setLayoutJSON bool
-	setLayoutCmd := &cobra.Command{
-		Use:   "set-layout",
-		Short: "Turn tiling on or off, tidy the splits, and shape the master-stack layout",
-		Args:  cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			var tiling *bool
-			if cmd.Flags().Changed("tiling") {
-				parsed, err := strconv.ParseBool(setLayoutTiling)
-				if err != nil {
-					return errfmt.Errorf("--tiling takes true or false, got %q", setLayoutTiling)
-				}
-				tiling = &parsed
-			}
-			if err := checkSetLayoutMaster(setLayoutMasterPosition, setLayoutMasters, cmd.Flags().Changed("masters")); err != nil {
-				return err
-			}
-			return runSetLayout(setLayoutSession, tiling, setLayoutEqualize,
-				setLayoutRotate, setLayoutMasterPosition, setLayoutMasters, setLayoutJSON)
-		},
-	}
-	addSessionFlag(setLayoutCmd, &setLayoutSession)
-	setLayoutCmd.Flags().StringVar(&setLayoutTiling, "tiling", "", "Tile the panes automatically: true or false")
-	setLayoutCmd.Flags().BoolVar(&setLayoutEqualize, "equalize", false, "Reset the splits: every split to half in BSP, the configured master ratio in master-stack")
-	setLayoutCmd.Flags().BoolVar(&setLayoutRotate, "rotate", false, "Flip the axis of the split that holds the focused pane. In master-stack, move the masters between left and top, or right and bottom")
-	setLayoutCmd.Flags().StringVar(&setLayoutMasterPosition, "master-position", "", "Side the master panes take: left, right, top, bottom or center")
-	setLayoutCmd.Flags().IntVar(&setLayoutMasters, "masters", 0, "How many panes are master panes, 1 to 9")
-	addJSONFlag(setLayoutCmd, &setLayoutJSON)
-	_ = setLayoutCmd.RegisterFlagCompletionFunc("master-position", fixedCompletions(config.MasterPositions...))
-	_ = setLayoutCmd.RegisterFlagCompletionFunc("tiling", fixedCompletions("true", "false"))
-	return setLayoutCmd
-}
-
 func newListOptionsCommand() *cobra.Command {
 	var listOptionsSession string
 	var listOptionsSection string

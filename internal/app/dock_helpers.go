@@ -9,7 +9,6 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/Gaurav-Gosain/tuios/internal/config"
-	"github.com/Gaurav-Gosain/tuios/internal/layout"
 	"github.com/Gaurav-Gosain/tuios/internal/overlay"
 	"github.com/Gaurav-Gosain/tuios/internal/terminal"
 	"github.com/Gaurav-Gosain/tuios/internal/theme"
@@ -579,20 +578,6 @@ func (m *OS) prefixArmed() bool {
 	return m.PrefixActive || m.SubMenu != SubMenuNone || m.Menu != ""
 }
 
-func (m *OS) tiledModeLabel(modeIcon, nextSplit string) string {
-	if !m.AutoTiling {
-		return modeIcon
-	}
-	icon := m.Settings.GetDockModeIconTiling()
-	if m.Settings.DockModePill == "input" {
-		icon = modeIcon
-	}
-	if nextSplit != "" && icon != "" && !strings.HasSuffix(icon, " ") {
-		icon += " "
-	}
-	return icon + nextSplit
-}
-
 func (m *OS) prefixOnPill() bool {
 	return m.prefixArmed() && m.prefixPillShown()
 }
@@ -615,11 +600,7 @@ func (m *OS) buildDockLeftText() (modeLabel, trail, tape string, width int, mode
 
 	modeInfo = ModeInfo{
 		Block:    "█",
-		IsTiling: m.AutoTiling,
-	}
-
-	if m.AutoTiling && m.Settings.DockModeSplitLetter {
-		modeInfo.NextSplit = m.nextSplitIndicator(focusedWindow)
+		IsTiling: false,
 	}
 
 	switch {
@@ -652,14 +633,14 @@ func (m *OS) buildDockLeftText() (modeLabel, trail, tape string, width int, mode
 
 		} else {
 			modeInfo.Color = theme.DockColorTerminal()
-			modeLabel = m.tiledModeLabel(m.Settings.GetDockModeIconTerminal(), modeInfo.NextSplit)
+			modeLabel = m.Settings.GetDockModeIconTerminal()
 			if m.Locked() {
 				modeLabel = withLockIcon(modeLabel, m.Settings.GetDockLockIcon(true))
 			}
 		}
 	default:
 		modeInfo.Color = theme.DockColorWindow()
-		modeLabel = m.tiledModeLabel(m.Settings.GetDockModeIconWindow(), modeInfo.NextSplit)
+		modeLabel = m.Settings.GetDockModeIconWindow()
 	}
 
 	if m.zoomedWindow() != nil && !m.SidebarFocused {
@@ -788,8 +769,6 @@ const dockSysInfoMargin = 2
 
 const dockItemMinNameCells = 3
 
-// dockNotifCoverWidth is the room a message claims before it leaves the task
-// list alone: enough for a few words and the hint for the rest.
 const dockNotifCoverWidth = 24
 
 func dockItemLabelWith(name, status string) string {
@@ -937,22 +916,4 @@ func (layout *DockLayout) truncateItems(screenWidth int, allItems []DockItem) {
 		layout.VisibleItems = []DockItem{}
 	}
 	layout.TruncatedCount = len(allItems) - visibleCount
-}
-
-func (m *OS) nextSplitIndicator(focused *terminal.Window) string {
-	switch m.PreselectionDir {
-	case layout.PreselectionLeft, layout.PreselectionRight:
-		return "V"
-	case layout.PreselectionUp, layout.PreselectionDown:
-		return "H"
-	}
-	tree := m.WorkspaceTrees[m.CurrentWorkspace]
-	if tree == nil {
-		return "V"
-	}
-	focusedIntID := 0
-	if focused != nil {
-		focusedIntID = m.WindowToBSPID[focused.ID]
-	}
-	return tree.NextSplitDirection(focusedIntID, m.GetBSPBounds(), m.separatorGap())
 }

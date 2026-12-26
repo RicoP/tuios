@@ -71,19 +71,12 @@ var windowMenuRows = []menuRow{
 	{parts: []menuPart{{"window_prefix_rename", "Rename window"}}, desc: "Rename window"},
 	{parts: []menuPart{{"prefix_next_window", "Next window"}}, desc: "Next window"},
 	{parts: []menuPart{{"prefix_prev_window", "Previous window"}}, desc: "Previous window"},
-	{parts: []menuPart{{"toggle_tiling", "Toggle tiling mode"}}, desc: "Toggle tiling mode"},
-	{parts: []menuPart{{"window_prefix_float", "Float or tile the pane"}}, desc: "Float or tile the pane"},
-	{parts: []menuPart{{"split_vertical", "Split right"}}, desc: "Split right"},
-	{parts: []menuPart{{"split_horizontal", "Split down"}}, desc: "Split down"},
 	{parts: []menuPart{{"prefix_fullscreen", "Toggle zoom"}}, desc: "Toggle zoom"},
 	{parts: []menuPart{{ActionTogglePaneLog, "Pane log"}}, desc: "Pane log"},
 	{parts: []menuPart{{ActionToggleTimeMarks, "Time marks"}}, desc: "Time marks"},
 	{parts: []menuPart{{"ports_picker", "Ports"}}, desc: "Ports"},
 	{parts: []menuPart{{"slow_commands", "Slow commands"}}, desc: "Slow commands"},
 	{parts: []menuPart{{"terminal_focus_left", "Focus pane left"}, {"focus_down", "Focus pane down"}, {"focus_up", "Focus pane up"}, {"terminal_focus_right", "Focus pane right"}}, desc: "Focus pane"},
-	{parts: []menuPart{{"swap_left", "Swap pane left"}, {"swap_down", "Swap pane down"}, {"swap_up", "Swap pane up"}, {"swap_right", "Swap pane right"}}, desc: "Swap pane"},
-	{parts: []menuPart{{"resize_master_shrink", "Narrower"}, {"resize_master_grow", "Wider"}}, desc: "Pane width"},
-	{parts: []menuPart{{"resize_height_shrink", "Shorter"}, {"resize_height_grow", "Taller"}}, desc: "Pane height"},
 	{parts: []menuPart{{"prefix_cancel", "Cancel"}}, desc: "Cancel"},
 }
 
@@ -108,13 +101,6 @@ var tapeMenuRows = []menuRow{
 var layoutMenuRows = []menuRow{
 	{parts: []menuPart{{"layout_prefix_load", "Load layout"}}, desc: "Load layout"},
 	{parts: []menuPart{{"layout_prefix_save", "Save layout"}}, desc: "Save layout"},
-	{parts: []menuPart{{"snap_corner_1", "Snap window to a corner"}, {"snap_corner_2", "Snap window to a corner"}, {"snap_corner_3", "Snap window to a corner"}, {"snap_corner_4", "Snap window to a corner"}}, desc: "Snap window to a corner", numbered: true},
-	{parts: []menuPart{{"resize_width_50", "Resize focused window width (%)"}, {"resize_width_60", "Resize focused window width (%)"}, {"resize_width_70", "Resize focused window width (%)"}, {"resize_width_80", "Resize focused window width (%)"}, {"resize_width_90", "Resize focused window width (%)"}}, desc: "Resize focused window width (%)", numbered: true},
-	{parts: []menuPart{{"resize_height_50", "Resize focused window height (%)"}, {"resize_height_60", "Resize focused window height (%)"}, {"resize_height_70", "Resize focused window height (%)"}, {"resize_height_80", "Resize focused window height (%)"}, {"resize_height_90", "Resize focused window height (%)"}}, desc: "Resize focused window height (%)", numbered: true},
-	{parts: []menuPart{{"cycle_master_position", "Move master to next side"}}, desc: "Move master to next side"},
-	{parts: []menuPart{{"swap_with_master", "Swap with master"}}, desc: "Swap with master"},
-	{parts: []menuPart{{"focus_master", "Focus master"}}, desc: "Focus master"},
-	{parts: []menuPart{{"add_master", "Add master"}, {"remove_master", "Remove master"}}, desc: "Add/remove master"},
 	{parts: []menuPart{{"prefix_cancel", "Cancel"}}, desc: "Cancel"},
 }
 
@@ -140,16 +126,8 @@ var leaderWindowRows = []menuRow{
 
 var leaderPaneRows = []menuRow{
 	{parts: []menuPart{{"terminal_focus_left", "Focus pane left"}, {"focus_up", "Focus pane up"}, {"focus_down", "Focus pane down"}, {"terminal_focus_right", "Focus pane right"}}, desc: "Focus pane"},
-	{parts: []menuPart{{"prefix_toggle_tiling", "Toggle tiling"}}, desc: "Toggle tiling"},
-	{parts: []menuPart{{"split_horizontal", "Split horizontal"}}, desc: "Split horizontal"},
-	{parts: []menuPart{{"split_vertical", "Split vertical"}}, desc: "Split vertical"},
-	{parts: []menuPart{{"rotate_split", "Rotate split"}}, desc: "Rotate split"},
-	{parts: []menuPart{{"equalize_splits", "Equalize splits"}}, desc: "Equalize splits"},
 	{parts: []menuPart{{"hints", "Hints"}, {"display_panes", "Pane labels"}, {"pick_path", "Pick a path"}}, desc: "Hints, labels, paths"},
 	{parts: []menuPart{{"last_pane", "Last pane"}}, desc: "Last pane"},
-	{parts: []menuPart{{"mark_pane", "Mark pane"}}, desc: "Mark pane"},
-	{parts: []menuPart{{"resize_pane_left_5", "Resize pane left"}, {"resize_pane_up_5", "Resize pane up"}, {"resize_pane_down_5", "Resize pane down"}, {"resize_pane_right_5", "Resize pane right"}}, desc: "Resize pane"},
-	{parts: []menuPart{{"cycle_layout", "Next layout"}}, desc: "Next layout"},
 }
 
 var leaderSessionRows = []menuRow{

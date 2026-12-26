@@ -274,7 +274,7 @@ func (m *OS) TapeManagerConfirmRecording() {
 		mode = "terminal"
 	}
 
-	m.TapeRecorder.StartWithState(mode, m.CurrentWorkspace, m.AutoTiling)
+	m.TapeRecorder.StartWithState(mode, m.CurrentWorkspace, false)
 	m.TapeManager.Mode = TapeManagerRecording
 	m.ShowTapeManager = false
 

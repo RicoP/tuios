@@ -236,24 +236,3 @@ func TestAltArrowsResolveInAConfigPredatingThem(t *testing.T) {
 		t.Errorf("alt+n resolved to %q, want terminal_next_window", got)
 	}
 }
-
-// TestAltArrowsNavigateTheScrollingLayoutsColumns covers the branch that used
-// to be a hardcoded alt+left/right block ahead of the registry. Moving it behind
-// the binding is what makes the key rebindable there; the key still means "one
-// pane that way", which in a strip of columns is the next column.
-func TestAltArrowsNavigateTheScrollingLayoutsColumns(t *testing.T) {
-	o := focusLayout(t, func(*config.KeybindingsConfig) {})
-	o.EnableScrollingLayout()
-	o.FocusedWindow = 0
-
-	o, _ = HandleKeyPress(altArrow("right"), o)
-	if focusedID(o) == "a" {
-		t.Error("alt+right did not move off the first column")
-	}
-	moved := focusedID(o)
-
-	o, _ = HandleKeyPress(altArrow("left"), o)
-	if got := focusedID(o); got == moved {
-		t.Errorf("alt+left did not come back from %q", moved)
-	}
-}
