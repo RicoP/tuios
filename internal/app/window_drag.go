@@ -96,6 +96,18 @@ func (m *OS) CancelPointerGesture() bool {
 	return m.CancelWindowDrag() || m.CancelWindowResize()
 }
 
+func (m *OS) dropLostWindowDrag() {
+	i, zone := m.DraggedWindowIndex, NoSnap
+	if w := m.LiveWindowDrag(); w != nil {
+		zone = m.DragSnapZone(w, m.LastMouseX, m.LastMouseY, m.LastMouseX-m.DragStartX)
+	}
+	m.endLostGesture()
+	if zone != NoSnap {
+		m.Snap(i, zone)
+		m.SyncStateToDaemon()
+	}
+}
+
 // CancelWindowResize abandons a resize in flight, by a corner (the right-button
 // drag) or by a border, and reports whether there was one. The held pane goes
 // back to the rectangle the press found it at, the deferred PTY resizes are

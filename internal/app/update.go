@@ -2056,7 +2056,7 @@ func (m *OS) dispatchMsg(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 			m.dndHostMouseSeen()
 			m.pointerDown = mm.Button != tea.MouseNone
 			if (m.Dragging || m.Resizing) && mm.Button == tea.MouseNone {
-				m.endLostGesture()
+				m.dropLostWindowDrag()
 			}
 		}
 		m.renderSkipped = false
