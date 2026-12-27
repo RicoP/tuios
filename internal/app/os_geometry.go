@@ -4,6 +4,7 @@ import (
 	"github.com/Gaurav-Gosain/tuios/internal/config"
 	"github.com/Gaurav-Gosain/tuios/internal/layout"
 	"github.com/Gaurav-Gosain/tuios/internal/session"
+	"github.com/Gaurav-Gosain/tuios/internal/terminal"
 )
 
 // Snap snaps the window at index i to the specified position.
@@ -39,6 +40,21 @@ func (m *OS) SnapZoneAt(x, y int) SnapQuarter {
 		return NoSnap
 	}
 	return zone
+}
+
+// DragSnapZone is where dropping w lands after a drag of dx columns with the
+// pointer at (x, y). The pointer on a side edge snaps, and so does the window
+// itself pushed past that edge, into a side panel or off the screen.
+func (m *OS) DragSnapZone(w *terminal.Window, x, y, dx int) SnapQuarter {
+	const overhang = 3
+	region := m.snapRegion()
+	switch {
+	case dx > 0 && w.X+w.Width >= region.X+region.W+overhang:
+		x = region.X + region.W
+	case dx < 0 && w.X <= region.X-overhang:
+		x = region.X
+	}
+	return m.SnapZoneAt(x, y)
 }
 
 // ToggleMaximize maximizes window i, or puts a maximized window back where it
