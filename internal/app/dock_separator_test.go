@@ -12,6 +12,7 @@ import (
 // the old glyph until the next resize.
 func TestDockSeparatorFollowsItsGlyph(t *testing.T) {
 	m := newNarrowOS(t, 80, 24)
+	m.Settings.DockCompact = false
 
 	dock, _ := m.renderDockString()
 	if !strings.Contains(dock, config.WindowSeparatorChar) {

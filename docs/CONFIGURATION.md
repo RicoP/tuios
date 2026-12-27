@@ -1900,18 +1900,18 @@ dock_workspace_tooltip = true
 
 ## Compact dock
 
-The dock has two rows by default: a rule and the row of pills.
-[`appearance.dock_compact`](config-options.md#appearance.dock_compact) removes the rule, so the dock has one row. The panes
-get that row. The default is `false`.
+The dock has one row by default: the row of pills.
+[`appearance.dock_compact`](config-options.md#appearance.dock_compact) set to `false` adds a rule above it, so the dock
+has two rows.
 
 ```toml
 [appearance]
-dock_compact = true
+dock_compact = false
 ```
 
 The option works with the dock at the top and at the bottom. It has no effect
 when `dockbar_position` is `hidden`. You can also set it on the settings page,
-in the Dock section, or with `tuios set-config dock_compact true`. The change
+in the Dock section, or with `tuios set-config dock_compact false`. The change
 applies at once.
 
 The rule shows how long a dock message stays. A compact dock does not show

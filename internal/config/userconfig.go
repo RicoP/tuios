@@ -723,7 +723,7 @@ type AppearanceConfig struct {
 	DockModeIconWindow     *string  `toml:"dock_mode_icon_window"`     // Mode pill icon in window mode; "" draws none (default: the glyph set's)
 	DockModeIconTerminal   *string  `toml:"dock_mode_icon_terminal"`   // Mode pill icon in terminal mode; "" draws none (default: the glyph set's)
 	DockModeIconTiling     *string  `toml:"dock_mode_icon_tiling"`     // Mode pill icon while tiling is on; "" draws none (default: the glyph set's)
-	DockCompact            bool     `toml:"dock_compact"`              // One-row dock with no rule (default: false)
+	DockCompact            *bool    `toml:"dock_compact"`              // One-row dock with no rule (default: true)
 	SessionColors          *bool    `toml:"session_colors"`            // Give each session its own colour on the rail and the switcher (default: true)
 	SessionAgentTitle      *bool    `toml:"session_agent_title"`       // Label an unnamed session by its first agent pane's title (default: true)
 	SessionBorder          *bool    `toml:"session_border"`            // Carry that colour on every pane border too (default: false)

@@ -180,7 +180,7 @@ The defaults are the ones on Linux. Some defaults are different on macOS.
 |---|---|---|---|
 | <a id="appearance.clock_format"></a>`appearance.clock_format` | string | `15:04` | Go time layout the clock is drawn with, e.g. 15:04 or Mon 3:04PM |
 | <a id="appearance.dock_background"></a>`appearance.dock_background` | string | empty | Background under the dock: off, theme, or a colour (#rrggbb, 0-255, a slot name or a role name); empty follows appearance.background |
-| <a id="appearance.dock_compact"></a>`appearance.dock_compact` | bool | `false` | Draw the dock as one row with no rule. The panes get one more row |
+| <a id="appearance.dock_compact"></a>`appearance.dock_compact` | bool | empty | Draw the dock as one row with no rule. The panes get one more row |
 | <a id="appearance.dock_mode_icon_terminal"></a>`appearance.dock_mode_icon_terminal` | string | `default` | Icon in the mode pill in terminal mode. An empty value shows no icon. default uses the icon of the glyph set |
 | <a id="appearance.dock_mode_icon_tiling"></a>`appearance.dock_mode_icon_tiling` | string | `default` | Icon in the mode pill while tiling is on. An empty value shows no icon. default uses the icon of the glyph set |
 | <a id="appearance.dock_mode_icon_window"></a>`appearance.dock_mode_icon_window` | string | `default` | Icon in the mode pill in window mode. An empty value shows no icon. default uses the icon of the glyph set |

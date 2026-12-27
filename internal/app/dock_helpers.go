@@ -52,6 +52,7 @@ type DockLayout struct {
 	CustomRight    int
 	TruncatedCount int        // Number of items that don't fit
 	VisibleItems   []DockItem // Items that fit and should be displayed
+	AddWidth       int        // Room for the new window button after the items
 	ModeInfo       ModeInfo   // Mode display information for styling
 	WorkspaceStrip dockWorkspaceStrip
 }
@@ -531,6 +532,9 @@ func (m *OS) CalculateDockLayout() DockLayout {
 	}
 
 	allItems := m.getDockItems()
+	if m.dockPlan.Has(config.DockComponentWindows) {
+		layout.AddWidth = 1 + lipgloss.Width(m.dockNewWindowCell())
+	}
 
 	room := max(barWidth-layout.LeftWidth, 0)
 	want, yields := m.dockRightWidth()
@@ -824,6 +828,7 @@ func (m *OS) getDockItems() []DockItem {
 }
 
 func (layout *DockLayout) calculateItemPositions(screenWidth int, allItems []DockItem) {
+	screenWidth -= layout.AddWidth
 	if dockItemsWidth(allItems) <= max(screenWidth-layout.LeftWidth-layout.RightWidth, 0) {
 		layout.VisibleItems = allItems
 		layout.TruncatedCount = 0

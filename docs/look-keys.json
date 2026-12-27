@@ -200,7 +200,7 @@
       "path": "appearance.dock_compact",
       "type": "bool",
       "description": "Draw the dock as one row with no rule. The panes get one more row",
-      "default": "false"
+      "default": ""
     },
     {
       "path": "appearance.dock_mode_icon_terminal",

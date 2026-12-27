@@ -527,8 +527,8 @@ type Settings struct {
 	DockModeIconTiling   *string
 
 	// DockCompact draws the dock as one row: the pills without the rule above
-	// or below them. The panes get the row back. Off by default.
-	DockCompact bool `opt:"appearance.dock_compact"`
+	// or below them. The panes get the row back. On by default.
+	DockCompact bool `opt:"appearance.dock_compact,keep"`
 
 	// HideWindowButtons controls whether to hide window control buttons
 	// Set via --hide-window-buttons flag or appearance.hide_window_buttons config
@@ -1194,6 +1194,7 @@ func DefaultSettings() Settings {
 		DockWorkspaceTooltip:        true,
 		DockWorkspaceLabelMax:       12,
 		DockPillCaps:                true,
+		DockCompact:                 true,
 		DockModeSplitLetter:         true,
 		DockPrefixIndicator:         DefaultDockPrefixIndicator,
 		DockModePill:                DefaultDockModePill,

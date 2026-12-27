@@ -283,16 +283,22 @@
   89-91 w1 fg=#607568 bg=#0f0f12 ul=- a=0 u=0 link=""
   92-98 w1 fg=#838589 bg=#0f0f12 ul=- a=0 u=0 link=""
   99-99 w1 fg=#604f53 bg=#0f0f12 ul=- a=0 u=0 link=""
-27|╰──────────────────── test ────────────────────╯╰──────────────────── test ────────────────────╯
+27|│                                                ││line 027 content content content content        │
+  0-0 w1 fg=#8d968c bg=#0f0f12 ul=- a=0 u=0 link=""
+  1-48 w1 fg=#838589 bg=#0f0f12 ul=- a=0 u=0 link=""
+  49-49 w1 fg=#8d968c bg=#0f0f12 ul=- a=0 u=0 link=""
+  50-50 w1 fg=#604f53 bg=#0f0f12 ul=- a=0 u=0 link=""
+  51-91 w1 fg=#62776f bg=#0f0f12 ul=- a=0 u=0 link=""
+  92-98 w1 fg=#838589 bg=#0f0f12 ul=- a=0 u=0 link=""
+  99-99 w1 fg=#604f53 bg=#0f0f12 ul=- a=0 u=0 link=""
+28|╰──────────────────── test ────────────────────╯╰──────────────────── test ────────────────────╯
   0-21 w1 fg=#8d968c bg=#0f0f12 ul=- a=0 u=0 link=""
   22-27 w1 fg=#0f0f11 bg=#8d968c ul=- a=1 u=0 link=""
   28-49 w1 fg=#8d968c bg=#0f0f12 ul=- a=0 u=0 link=""
   50-71 w1 fg=#604f53 bg=#0f0f12 ul=- a=0 u=0 link=""
   72-77 w1 fg=#0f0f11 bg=#604f53 ul=- a=0 u=0 link=""
   78-99 w1 fg=#604f53 bg=#0f0f12 ul=- a=0 u=0 link=""
-28|────────────────────────────────────────────────────────────────────────────────────────────────────
-  0-99 w1 fg=#2b2b2d bg=#0f0f12 ul=- a=0 u=0 link=""
-29|     test   test                                                                  1   +  »
+29|     test   test   +                                                            1   +  »
   0-0 w1 fg=#838589 bg=#0f0f12 ul=- a=0 u=0 link=""
   1-3 w1 fg=#59585a bg=#0f0f12 ul=- a=0 u=0 link=""
   4-4 w1 fg=#838589 bg=#0f0f12 ul=- a=0 u=0 link=""
@@ -303,7 +309,11 @@
   14-14 w1 fg=#16161a bg=#0f0f12 ul=- a=0 u=0 link=""
   15-20 w1 fg=#757476 bg=#16161a ul=- a=0 u=0 link=""
   21-21 w1 fg=#16161a bg=#0f0f12 ul=- a=0 u=0 link=""
-  22-85 w1 fg=#838589 bg=#0f0f12 ul=- a=0 u=0 link=""
+  22-22 w1 fg=#838589 bg=#0f0f12 ul=- a=0 u=0 link=""
+  23-23 w1 fg=#16161a bg=#0f0f12 ul=- a=0 u=0 link=""
+  24-26 w1 fg=#757476 bg=#16161a ul=- a=1 u=0 link=""
+  27-27 w1 fg=#16161a bg=#0f0f12 ul=- a=0 u=0 link=""
+  28-85 w1 fg=#838589 bg=#0f0f12 ul=- a=0 u=0 link=""
   86-86 w1 fg=#16161a bg=#0f0f12 ul=- a=0 u=0 link=""
   87-87 w1 fg=#676e79 bg=#16161a ul=- a=0 u=1 link=""
   88-88 w1 fg=#676e79 bg=#16161a ul=- a=1 u=1 link=""

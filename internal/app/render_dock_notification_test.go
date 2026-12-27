@@ -125,6 +125,7 @@ func TestNotificationBurnSitsUnderItsOwnBlock(t *testing.T) {
 	for _, width := range []int{80, 120, 200} {
 		for _, message := range messages {
 			m := notifTestOS(t, width)
+			m.Settings.DockCompact = false
 			m.ShowNotification(message, "error", m.Settings.NotificationDuration)
 
 			dock, _ := m.renderDockString()

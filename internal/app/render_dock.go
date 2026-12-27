@@ -438,6 +438,16 @@ func (m *OS) renderDockString() (string, int) {
 			overflowX0, overflowX1 = relX, relX+lipgloss.Width(marker)
 			relX = overflowX1
 		}
+
+		if relX > 0 {
+			dockItemsStr.WriteString(" ")
+			relX++
+		}
+		add := m.dockNewWindowCell()
+		dockItemsStr.WriteString(add)
+		hit := dockCustomHit{X0: relX, X1: relX + lipgloss.Width(add), Name: DockNewWindow}
+		centerCustom = append(centerCustom, hit)
+		relX = hit.X1
 	}
 
 	m.dockCustomHits = m.dockCustomHits[:0]
@@ -599,6 +609,7 @@ func (m *OS) renderDockString() (string, int) {
 	if centerShown < centerWidth {
 		dockItems, centerWidth = cellstr.Cut(dockItems, centerShown, ""), centerShown
 		itemSpans = sortx.DeleteFunc(itemSpans, func(s itemSpan) bool { return s.x1 > centerShown })
+		centerCustom = sortx.DeleteFunc(centerCustom, func(h dockCustomHit) bool { return h.X1 > centerShown })
 		if overflowX1 > centerShown {
 			overflowX0, overflowX1 = 0, 0
 		}

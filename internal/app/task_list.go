@@ -7,6 +7,17 @@ import (
 
 const taskListFallbackName = "Terminal"
 
+// DockNewWindow names the dock's button after the task list, which opens a new
+// window.
+const DockNewWindow = "new-window"
+
+func (m *OS) dockNewWindowCell() string {
+	pal := m.groundUIPtr()
+	return sgrFg(pal.Panel, m.Settings.GetDockPillLeftChar()) +
+		sgrRun(sgrStyle{fg: pal.FgDim, bg: pal.Panel, bold: true}, " + ", "", 0, "") +
+		sgrFg(pal.Panel, m.Settings.GetDockPillRightChar())
+}
+
 // TaskListWindows returns the windows the dock's task list shows: every window
 // of the current workspace, minimized or not, in the order they were opened.
 func (m *OS) TaskListWindows() []int {
