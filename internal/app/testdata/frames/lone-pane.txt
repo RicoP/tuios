@@ -1,10 +1,10 @@
 00|╭─────────────────────────────────────────────────────────────────────────────────────────── ● ● ● ╮
   0-92 w1 fg=#c6ffc1 bg=- ul=- a=0 u=0 link=""
-  93-93 w1 fg=#ff5f57 bg=- ul=- a=0 u=0 link=""
+  93-93 w1 fg=#febc2e bg=- ul=- a=0 u=0 link=""
   94-94 w1 fg=#c6ffc1 bg=- ul=- a=0 u=0 link=""
-  95-95 w1 fg=#febc2e bg=- ul=- a=0 u=0 link=""
+  95-95 w1 fg=#28c840 bg=- ul=- a=0 u=0 link=""
   96-96 w1 fg=#c6ffc1 bg=- ul=- a=0 u=0 link=""
-  97-97 w1 fg=#28c840 bg=- ul=- a=0 u=0 link=""
+  97-97 w1 fg=#ff5f57 bg=- ul=- a=0 u=0 link=""
   98-99 w1 fg=#c6ffc1 bg=- ul=- a=0 u=0 link=""
 01|│plain bold faint italic blink rev strike                                                          │
   0-0 w1 fg=#c6ffc1 bg=- ul=- a=0 u=0 link=""

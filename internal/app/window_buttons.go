@@ -2,7 +2,6 @@ package app
 
 import (
 	"image/color"
-	"slices"
 	"strings"
 
 	"charm.land/lipgloss/v2"
@@ -202,10 +201,6 @@ func windowPillPieces(col color.Color, isTiling bool, s *config.Settings) []wind
 		controls = append(controls, control{WindowButtonZoom, s.GetWindowButtonMaximizeMark()})
 	}
 	controls = append(controls, control{WindowButtonClose, s.GetWindowButtonCloseMark()})
-	if s.WindowButtonPosition == config.WindowButtonPositionLeft {
-		slices.Reverse(controls)
-	}
-
 	pieces := []windowButtonPiece{
 		{WindowButtonNone, pillCap(s.GetWindowPillLeft())},
 		{WindowButtonNone, glyph(" ")},
@@ -221,9 +216,9 @@ func (m *OS) windowDotPieces(col color.Color, window *terminal.Window, isTiling 
 	gap := sgrFg(col, " ")
 	hovered := m.windowButtonHover == window.ID
 
-	actions := []WindowButtonAction{WindowButtonClose, WindowButtonMinimize, WindowButtonZoom}
+	actions := []WindowButtonAction{WindowButtonMinimize, WindowButtonZoom, WindowButtonClose}
 	if !windowButtonsHaveZoom(isTiling, &m.Settings) {
-		actions = actions[:2]
+		actions = []WindowButtonAction{WindowButtonMinimize, WindowButtonClose}
 	}
 
 	pieces := []windowButtonPiece{{WindowButtonNone, gap}}

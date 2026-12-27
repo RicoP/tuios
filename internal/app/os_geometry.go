@@ -30,15 +30,44 @@ func (m *OS) Snap(i int, quarter SnapQuarter) *OS {
 	return m
 }
 
-// SnapZoneAt is where a window dragged to (x, y) lands: maximized when it is
-// dropped on the top edge, and where it was left otherwise. Windows do not tile
-// against the sides or the corners.
+// SnapZoneAt is where a window dragged to (x, y) lands: a half on a side edge,
+// a quarter in a corner, and where it was left otherwise. The top edge alone is
+// no zone: only the maximize button maximizes.
 func (m *OS) SnapZoneAt(x, y int) SnapQuarter {
-	region := m.snapRegion()
-	if y <= region.Y+layout.SnapEdge {
-		return SnapFullScreen
+	zone := layout.SnapZoneAt(m.snapRegion(), x, y)
+	if zone == SnapFullScreen {
+		return NoSnap
 	}
-	return NoSnap
+	return zone
+}
+
+// ToggleMaximize maximizes window i, or puts a maximized window back where it
+// was: the title bar's maximize button.
+func (m *OS) ToggleMaximize(i int) {
+	if i < 0 || i >= len(m.Windows) {
+		return
+	}
+	m.FocusWindow(i)
+	m.landSnapAnimations()
+	w := m.Windows[i]
+	full := layout.Rect{}
+	full.X, full.Y, full.W, full.H = m.calculateSnapBounds(SnapFullScreen)
+	if (layout.Rect{X: w.X, Y: w.Y, W: w.Width, H: w.Height}) != full {
+		if m.unmaximized == nil {
+			m.unmaximized = map[string]layout.Rect{}
+		}
+		m.unmaximized[w.ID] = layout.Rect{X: w.X, Y: w.Y, W: w.Width, H: w.Height}
+		m.Snap(i, SnapFullScreen)
+		return
+	}
+	back, ok := m.unmaximized[w.ID]
+	if !ok {
+		back = layout.Rect{X: full.X + full.W/4, Y: full.Y + full.H/4, W: full.W / 2, H: full.H / 2}
+	}
+	delete(m.unmaximized, w.ID)
+	if anim := m.newSnapAnimation(w, back.X, back.Y, back.W, back.H, m.Settings.GetAnimationDuration()); anim != nil {
+		m.addAnimation(anim)
+	}
 }
 
 func (m *OS) snapRegion() layout.Rect {

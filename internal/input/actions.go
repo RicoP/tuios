@@ -500,7 +500,7 @@ func handleSnapFullscreen(_ tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
 		return o, nil
 	}
 	if len(o.Windows) > 0 && o.FocusedWindow >= 0 {
-		o.Snap(o.FocusedWindow, app.SnapFullScreen)
+		o.ToggleMaximize(o.FocusedWindow)
 	}
 	return o, nil
 }

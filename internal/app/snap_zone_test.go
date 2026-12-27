@@ -4,24 +4,56 @@ import (
 	"testing"
 
 	"github.com/Gaurav-Gosain/tuios/internal/config"
+	"github.com/Gaurav-Gosain/tuios/internal/terminal"
 )
 
-// Only the top edge is a snap zone: a window dropped there is maximized, and a
-// window dropped on a side or a corner stays where it was put.
-func TestOnlyTheTopEdgeSnaps(t *testing.T) {
+// Sides snap to halves and corners to quarters. The top edge between the
+// corners does nothing: only the maximize button maximizes.
+func TestDragSnapZones(t *testing.T) {
 	const cols, rows = 120, 40
 	m := &OS{Settings: config.Global, Width: cols, Height: rows}
 
-	left, right := m.GetLeftMargin(), m.GetRenderWidth()-m.GetRightMargin()
+	left, right := m.GetLeftMargin(), m.GetLeftMargin()+m.GetContentWidth()-1
 	top := m.GetTopMargin()
-	midX, midY := left+(right-left)/2, top+m.GetUsableHeight()/2
+	bottom := top + m.GetUsableHeight() - 1
+	midX, midY := left+(right-left)/2, top+(bottom-top)/2
 
-	for _, x := range []int{left, midX, right - 1} {
-		if got := m.SnapZoneAt(x, top); got != SnapFullScreen {
-			t.Errorf("dropped on the top edge at x=%d: got %v, want SnapFullScreen", x, got)
+	for _, c := range []struct {
+		x, y int
+		want SnapQuarter
+	}{
+		{left, midY, SnapLeft},
+		{right, midY, SnapRight},
+		{left, top, SnapTopLeft},
+		{right, top, SnapTopRight},
+		{left, bottom, SnapBottomLeft},
+		{right, bottom, SnapBottomRight},
+		{midX, top, NoSnap},
+		{midX, midY, NoSnap},
+	} {
+		if got := m.SnapZoneAt(c.x, c.y); got != c.want {
+			t.Errorf("dropped at %d,%d: got %v, want %v", c.x, c.y, got, c.want)
 		}
-		if got := m.SnapZoneAt(x, midY); got != NoSnap {
-			t.Errorf("dropped mid-height at x=%d: got %v, want NoSnap", x, got)
-		}
+	}
+}
+
+// A second press of the maximize button puts the window back.
+func TestToggleMaximizeRestores(t *testing.T) {
+	m := &OS{Settings: config.Global, Width: 120, Height: 40, CurrentWorkspace: 1, WorkspaceFocus: map[int]int{}}
+	m.Settings.Motion = config.MotionNone
+	w := newTestWindow(t, "max", 40, 12)
+	w.Workspace = 1
+	w.X, w.Y = 7, 3
+	m.Windows = []*terminal.Window{w}
+
+	m.ToggleMaximize(0)
+	m.landSnapAnimations()
+	if w.Width != m.GetContentWidth() || w.Height != m.GetUsableHeight() {
+		t.Fatalf("maximized to %dx%d, want %dx%d", w.Width, w.Height, m.GetContentWidth(), m.GetUsableHeight())
+	}
+	m.ToggleMaximize(0)
+	m.landSnapAnimations()
+	if w.X != 7 || w.Y != 3 || w.Width != 40 || w.Height != 12 {
+		t.Errorf("restored to %d,%d %dx%d, want 7,3 40x12", w.X, w.Y, w.Width, w.Height)
 	}
 }

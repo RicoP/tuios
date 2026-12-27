@@ -1,10 +1,10 @@
 00|╭─────────────────────────────────────── ● ● ● ╮            │ agents
   0-40 w1 fg=#c6ffc1 bg=- ul=- a=0 u=0 link=""
-  41-41 w1 fg=#ff5f57 bg=- ul=- a=0 u=0 link=""
+  41-41 w1 fg=#febc2e bg=- ul=- a=0 u=0 link=""
   42-42 w1 fg=#c6ffc1 bg=- ul=- a=0 u=0 link=""
-  43-43 w1 fg=#febc2e bg=- ul=- a=0 u=0 link=""
+  43-43 w1 fg=#28c840 bg=- ul=- a=0 u=0 link=""
   44-44 w1 fg=#c6ffc1 bg=- ul=- a=0 u=0 link=""
-  45-45 w1 fg=#28c840 bg=- ul=- a=0 u=0 link=""
+  45-45 w1 fg=#ff5f57 bg=- ul=- a=0 u=0 link=""
   46-47 w1 fg=#c6ffc1 bg=- ul=- a=0 u=0 link=""
   48-59 w1 fg=- bg=- ul=- a=0 u=0 link=""
   60-60 w1 fg=#4b4a57 bg=- ul=- a=0 u=0 link=""

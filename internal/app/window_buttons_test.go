@@ -1,7 +1,6 @@
 package app
 
 import (
-	"slices"
 	"strings"
 	"testing"
 
@@ -64,31 +63,20 @@ func buttonLayoutSettings(style, position string) config.Settings {
 
 func wantControls(m *OS, win *terminal.Window, tiling bool) (string, []WindowButtonAction) {
 	s := &m.Settings
-	zoom := windowButtonsHaveZoom(tiling, s)
-	if s.WindowButtonStyle == config.WindowButtonStyleDots {
-		order := []WindowButtonAction{WindowButtonClose, WindowButtonMinimize}
-		if zoom {
-			order = append(order, WindowButtonZoom)
-		}
-		text := " "
-		for _, a := range order {
-			text += markAt(m, win, a) + " "
-		}
-		return text, order
-	}
 	order := []WindowButtonAction{WindowButtonMinimize}
-	if zoom {
+	if windowButtonsHaveZoom(tiling, s) {
 		order = append(order, WindowButtonZoom)
 	}
 	order = append(order, WindowButtonClose)
-	if s.WindowButtonPosition == config.WindowButtonPositionLeft {
-		slices.Reverse(order)
+	lead, tail := s.GetWindowPillLeft()+" ", s.GetWindowPillRight()
+	if s.WindowButtonStyle == config.WindowButtonStyleDots {
+		lead, tail = " ", ""
 	}
-	text := s.GetWindowPillLeft() + " "
+	text := lead
 	for _, a := range order {
 		text += markAt(m, win, a) + " "
 	}
-	return text + s.GetWindowPillRight(), order
+	return text + tail, order
 }
 
 func markAt(m *OS, win *terminal.Window, a WindowButtonAction) string {
@@ -123,22 +111,22 @@ func TestWindowButtonGoldenBorders(t *testing.T) {
 		want                  string
 		order                 []WindowButtonAction
 	}{
-		{"pill-left", "pill", "left", false, "╭" + l + " ✕ □ - " + r + "──────────╮",
-			[]WindowButtonAction{WindowButtonClose, WindowButtonZoom, WindowButtonMinimize}},
+		{"pill-left", "pill", "left", false, "╭" + l + " - □ ✕ " + r + "──────────╮",
+			[]WindowButtonAction{WindowButtonMinimize, WindowButtonZoom, WindowButtonClose}},
 		{"pill-right", "pill", "right", false, "╭──────────" + l + " - □ ✕ " + r + "╮",
 			[]WindowButtonAction{WindowButtonMinimize, WindowButtonZoom, WindowButtonClose}},
 		{"dots-left", "dots", "left", false, "╭ ● ● ● ────────────╮",
-			[]WindowButtonAction{WindowButtonClose, WindowButtonMinimize, WindowButtonZoom}},
+			[]WindowButtonAction{WindowButtonMinimize, WindowButtonZoom, WindowButtonClose}},
 		{"dots-right", "dots", "right", false, "╭──────────── ● ● ● ╮",
-			[]WindowButtonAction{WindowButtonClose, WindowButtonMinimize, WindowButtonZoom}},
-		{"pill-left-ascii", "pill", "left", true, "+[ X O - ]----------+",
-			[]WindowButtonAction{WindowButtonClose, WindowButtonZoom, WindowButtonMinimize}},
+			[]WindowButtonAction{WindowButtonMinimize, WindowButtonZoom, WindowButtonClose}},
+		{"pill-left-ascii", "pill", "left", true, "+[ - O X ]----------+",
+			[]WindowButtonAction{WindowButtonMinimize, WindowButtonZoom, WindowButtonClose}},
 		{"pill-right-ascii", "pill", "right", true, "+----------[ - O X ]+",
 			[]WindowButtonAction{WindowButtonMinimize, WindowButtonZoom, WindowButtonClose}},
 		{"dots-left-ascii", "dots", "left", true, "+ o o o ------------+",
-			[]WindowButtonAction{WindowButtonClose, WindowButtonMinimize, WindowButtonZoom}},
+			[]WindowButtonAction{WindowButtonMinimize, WindowButtonZoom, WindowButtonClose}},
 		{"dots-right-ascii", "dots", "right", true, "+------------ o o o +",
-			[]WindowButtonAction{WindowButtonClose, WindowButtonMinimize, WindowButtonZoom}},
+			[]WindowButtonAction{WindowButtonMinimize, WindowButtonZoom, WindowButtonClose}},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

@@ -369,7 +369,7 @@ func handleMouseClick(msg tea.MouseClickMsg, o *app.OS) (*app.OS, tea.Cmd) {
 				o.FocusWindow(clickedWindowIndex)
 				o.ToggleFloating()
 			case app.WindowButtonZoom:
-				o.Snap(clickedWindowIndex, app.SnapFullScreen)
+				o.ToggleMaximize(clickedWindowIndex)
 			case app.WindowButtonNone:
 				return o, nil
 			}
