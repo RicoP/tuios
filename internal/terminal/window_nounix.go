@@ -20,3 +20,6 @@ func (w *Window) ShellAtPrompt() bool { return false }
 
 // ForegroundPgrp is 0: no process group holds the terminal.
 func (w *Window) ForegroundPgrp() int { return 0 }
+
+// RefreshProgramName has no process table to consult here.
+func (w *Window) RefreshProgramName() bool { return false }

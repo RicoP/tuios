@@ -4,6 +4,7 @@ package terminal
 
 import (
 	"os"
+	"strings"
 	"syscall"
 	"unsafe"
 
@@ -108,4 +109,21 @@ func (w *Window) ForegroundPgrp() int {
 	}
 	pgrp, _ := foregroundPgrp(w.Pty.Fd())
 	return pgrp
+}
+
+// RefreshProgramName reads ProgramName for a window with a PTY of its own, and
+// reports whether it changed.
+func (w *Window) RefreshProgramName() bool {
+	if w.DaemonMode || w.Pty == nil {
+		return false
+	}
+	name := ""
+	if pgrp := w.ForegroundPgrp(); pgrp > 0 && int64(pgrp) != w.titledBy.Load() {
+		name = strings.TrimPrefix(procComm(pgrp), "-")
+	}
+	if name == w.ProgramName {
+		return false
+	}
+	w.ProgramName = name
+	return true
 }

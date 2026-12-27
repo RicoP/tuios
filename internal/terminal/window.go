@@ -417,6 +417,11 @@ type Window struct {
 	// detected it, or empty at a shell prompt. Session surfaces label a row with
 	// it, because a title is the same string for every pane in one directory.
 	ForegroundCmd string
+	// ProgramName is the binary in the foreground while it has set no title of
+	// its own, and it is what the window is called then. The daemon sends it
+	// for its windows. RefreshProgramName reads it for a local one.
+	ProgramName string
+	titledBy    atomic.Int64
 	// Cwd is the directory the pane's shell last said it was in, from OSC 7, or
 	// empty when it has never said.
 	//
@@ -712,6 +717,9 @@ func newWindowBase(id, title string, x, y, width, height, z int, ptyDataChan cha
 		Title: func(title string) {
 			if title != "" {
 				window.SetTitle(title)
+				if !window.DaemonMode {
+					window.titledBy.Store(int64(window.ForegroundPgrp()))
+				}
 			}
 		},
 		ExplicitIconName: func(name string) {

@@ -343,6 +343,20 @@ func foregroundCommand(info foregroundInfo, running bool, shell string) string {
 	return name
 }
 
+func untitledProgram(info foregroundInfo, running bool, titledBy int) string {
+	if !running || info.pid == titledBy {
+		return ""
+	}
+	name := ""
+	if len(info.argv) > 0 {
+		name = agentBaseName(info.argv[0])
+	}
+	if name == "" {
+		name = agentBaseName(info.comm)
+	}
+	return strings.TrimPrefix(name, "-")
+}
+
 func foregroundProcess(shellPid int) (foregroundInfo, bool) {
 	if shellPid <= 0 {
 		return foregroundInfo{}, false
@@ -428,6 +442,7 @@ type detectReading struct {
 	isAgent   bool
 	offer     *SSHOffer
 	offerRead bool
+	titledBy  int
 }
 
 type detectOutcome struct {
@@ -470,7 +485,11 @@ func (s *Session) scanAgentDetection(
 		info, running := resolve(t.ptyID)
 		det, isAgent := identify(info)
 		offer, offerRead := s.probeSSHOffer(t.ptyID, info, running)
-		readings[t.windowID] = detectReading{at: at, ptyID: t.ptyID, info: info, running: running, det: det, isAgent: isAgent, offer: offer, offerRead: offerRead}
+		titledBy := 0
+		if pty := s.GetPTY(t.ptyID); pty != nil {
+			titledBy = int(pty.titledBy.Load())
+		}
+		readings[t.windowID] = detectReading{titledBy: titledBy, at: at, ptyID: t.ptyID, info: info, running: running, det: det, isAgent: isAgent, offer: offer, offerRead: offerRead}
 	}
 
 	shell := agentBaseName(s.getShell())
@@ -542,6 +561,12 @@ func (s *Session) detectionPass(st *SessionState, readings map[string]detectRead
 		if cmd := ClampDisplayText(fg); cmd != w.ForegroundCmd {
 			if write {
 				w.ForegroundCmd = cmd
+			}
+			out.labels++
+		}
+		if name := ClampDisplayText(untitledProgram(info, running, r.titledBy)); name != w.ProgramName {
+			if write {
+				w.ProgramName = name
 			}
 			out.labels++
 		}

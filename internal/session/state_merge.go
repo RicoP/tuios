@@ -147,6 +147,7 @@ func carryDaemonOwned(w, cw *WindowState, held, sessionHasWindows bool) {
 	w.StartDir = cw.StartDir
 	w.Note = cw.Note
 	w.ForegroundCmd = cw.ForegroundCmd
+	w.ProgramName = cw.ProgramName
 	w.SSHOffer = cw.SSHOffer
 	if cw.CompletionSeq > w.CompletionSeq {
 		w.CompletionSeq = cw.CompletionSeq

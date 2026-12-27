@@ -423,6 +423,11 @@ type WindowState struct {
 	// so it costs no extra process reads and may be one poll out of date, which
 	// is fine for a label.
 	ForegroundCmd string `json:"foreground_cmd,omitempty"`
+	// ProgramName is the binary in the pane's foreground, a shell included,
+	// while it has set no window title of its own. A client shows it in place
+	// of a title left over from before the program started. Daemon-owned and
+	// refreshed with ForegroundCmd.
+	ProgramName string `json:"program_name,omitempty"`
 	// SSHOffer is set while the pane's foreground program is an interactive
 	// ssh or mosh login to a machine that no [hosts] entry reaches, so the
 	// client can offer to add it. Nil otherwise. Daemon-owned and refreshed
@@ -1308,6 +1313,7 @@ type PTY struct {
 	signInTimer        *time.Timer
 
 	title    atomic.Pointer[string]
+	titledBy atomic.Int64
 	iconName atomic.Pointer[string]
 	place    placeRecord
 	dnd      dndRegistration
@@ -4927,6 +4933,8 @@ func (s *Session) setUpPaneTerminal(pty *PTY, terminal vt.Terminal) vt.Callbacks
 		Bell: func() { pty.emit(SessionEvent{Type: EventBell}) },
 		Title: func(title string) {
 			pty.title.Store(&title)
+			pgrp, _ := readForegroundPGID(pty.ShellPID())
+			pty.titledBy.Store(int64(pgrp))
 			pty.emit(SessionEvent{Type: EventWindowRetitled, Title: title})
 		},
 		ExplicitIconName: func(name string) {

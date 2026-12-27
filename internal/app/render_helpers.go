@@ -193,6 +193,9 @@ func paneName(window *terminal.Window, s *config.Settings) string {
 	if window.CustomName != "" {
 		return printableTitle(window.CustomName)
 	}
+	if window.ProgramName != "" {
+		return printableTitle(window.ProgramName)
+	}
 	if t := window.Title(); t != "" && !isDefaultTitle(t, window.ID) {
 		return printableTitle(t)
 	}

@@ -1,6 +1,8 @@
 package app
 
 import (
+	"time"
+
 	"github.com/Gaurav-Gosain/tuios/internal/config"
 	"github.com/Gaurav-Gosain/tuios/internal/terminal"
 )
@@ -55,4 +57,36 @@ func (m *OS) ActivateTaskListWindow(i int) {
 	if m.Settings.ClickToType == config.ClickToTypeSingle {
 		m.ChooseMode(TerminalMode, ModeCauseClick)
 	}
+}
+
+const programNameEvery = time.Second
+
+func (m *OS) programNamesDue(now time.Time) bool {
+	return now.Sub(m.programNamesAt) >= programNameEvery && m.hasLocalPTY()
+}
+
+func (m *OS) hasLocalPTY() bool {
+	for _, w := range m.Windows {
+		if w != nil && !w.DaemonMode && w.Pty != nil {
+			return true
+		}
+	}
+	return false
+}
+
+func (m *OS) refreshProgramNames(now time.Time) (changed bool) {
+	if !m.programNamesDue(now) {
+		return false
+	}
+	m.programNamesAt = now
+	for _, w := range m.Windows {
+		if w != nil && w.RefreshProgramName() {
+			w.InvalidateCache()
+			changed = true
+		}
+	}
+	if changed {
+		m.MarkAllDirty()
+	}
+	return changed
 }

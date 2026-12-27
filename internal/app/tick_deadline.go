@@ -118,6 +118,9 @@ func (m *OS) nextWake(now time.Time) (time.Time, bool) {
 	if m.tickPolledWork() {
 		at(now.Add(m.tickPollPeriod()))
 	}
+	if m.hasLocalPTY() {
+		at(m.programNamesAt.Add(programNameEvery))
+	}
 	for _, p := range m.pendingAgentAlerts {
 		at(p.due)
 	}

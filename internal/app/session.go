@@ -584,6 +584,11 @@ func (m *OS) updateWindowFromState(w *terminal.Window, ws *session.WindowState) 
 	m.noteQuietLifted(w, fromState, fromQuiet, fromKind)
 	m.markHostProgramStatus()
 	w.ForegroundCmd = ws.ForegroundCmd
+	if w.ProgramName != ws.ProgramName {
+		w.ProgramName = ws.ProgramName
+		w.InvalidateCache()
+		m.MarkAllDirty()
+	}
 	m.noteMachineOffer(w, ws.SSHOffer)
 	if w.PTYID != "" {
 		w.ShellPgid = ws.ShellPID
@@ -641,6 +646,7 @@ func adoptWindowState(window *terminal.Window, ws session.WindowState) {
 	window.AgentState = string(ws.ShownAgentState())
 	copyAgentWire(window, &ws)
 	window.ForegroundCmd = ws.ForegroundCmd
+	window.ProgramName = ws.ProgramName
 	if window.PTYID != "" {
 		window.ShellPgid = ws.ShellPID
 	}

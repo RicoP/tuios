@@ -1021,6 +1021,7 @@ type OS struct {
 	scrollbackPreview     *scrollbackCopy
 	scrollbackMouse       CopyMouseGesture
 	unmaximized           map[string]layout.Rect
+	programNamesAt        time.Time
 	// Command palette overlay
 	ShowCommandPalette  bool
 	fileSearch          bool

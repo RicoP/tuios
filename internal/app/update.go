@@ -615,7 +615,7 @@ func (m *OS) handleTickerWork(now time.Time, doneExpired bool) (tea.Model, tea.C
 
 	hasAnimations := m.HasActiveAnimations()
 
-	railTitleChanged := m.updateRailTitles()
+	railTitleChanged := m.updateRailTitles() || m.refreshProgramNames(now)
 
 	notifExpired := m.CleanupNotifications()
 
@@ -656,7 +656,7 @@ func (m *OS) handleTickerWork(now time.Time, doneExpired bool) (tea.Model, tea.C
 }
 
 func (m *OS) tickNeedsWork() bool {
-	if len(m.Animations) > 0 || m.ScriptMode || m.SidebarMarqueeKey != "" ||
+	if m.programNamesDue(time.Now()) || len(m.Animations) > 0 || m.ScriptMode || m.SidebarMarqueeKey != "" ||
 		(m.Tooltip.Source != tooltipNone && !m.Tooltip.Shown && m.TooltipPending()) ||
 		len(m.Notifications) > 0 || len(m.pendingAgentAlerts) > 0 ||
 		(len(m.programAlerts) > 0 && m.programAlertHeld()) || m.pointerMotionPending ||
