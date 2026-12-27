@@ -45,6 +45,9 @@ const (
 	// lit while the daemon holds the machine awake. It draws nothing while
 	// the client has no daemon to ask.
 	DockComponentAwake = "awake"
+	// DockComponentSidebar is the control that shows and hides the side panel.
+	// A hidden panel takes no columns.
+	DockComponentSidebar = "sidebar-toggle"
 )
 
 // DockCustomPrefix marks a name in one of the dock lists as referring to a
@@ -73,6 +76,7 @@ var dockBuiltins = []string{
 	DockComponentButtons,
 	DockComponentHelp,
 	DockComponentAwake,
+	DockComponentSidebar,
 }
 
 // DockBuiltinComponents returns the built-in component names, sorted. Used by
@@ -105,7 +109,7 @@ var (
 	defaultDockRight  = []string{
 		DockComponentTransfers,
 		DockComponentNotifications, DockComponentCopyHelp,
-		DockComponentWorkspaces, DockComponentClock,
+		DockComponentWorkspaces, DockComponentClock, DockComponentSidebar,
 	}
 )
 

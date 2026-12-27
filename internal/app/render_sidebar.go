@@ -2176,38 +2176,28 @@ func (m *OS) sidebarCollapseGlyph(variant int) (glyph string, ok bool) {
 func (m *OS) sidebarFooter(variant, cw int, pal *chromekit.Palette,
 	hoverLine, hoverX int, isCursor func(sidebarRowKind) bool,
 ) ([]string, []sidebarFooterZone) {
-	stepGlyph, canStep := m.sidebarCollapseGlyph(variant)
 	standalone := m.railStandalone != nil
-	if !canStep && !standalone {
-		return nil, nil
-	}
-
-	stepW := lipgloss.Width(stepGlyph)
 
 	type placed struct {
 		zone  sidebarFooterZone
 		label string
 	}
-	facing := max(cw-1-stepW, 1)
-	if m.railEdge() == sidebarRight {
-		facing = 1
-	}
 	line := 0
 	var items []placed
-	if !standalone {
-		items = append(items, placed{sidebarFooterZone{Kind: sidebarRowCollapse, Line: line, X0: facing, X1: facing + stepW}, stepGlyph})
-	}
 
 	filesX := 1
 	if m.railEdge() == sidebarRight {
 		filesX = max(cw-1-sidebarFilesLabelW, 1)
 	}
 	filesEnd := filesX + sidebarFilesLabelW
-	if m.Settings.SidebarFilesButton && (standalone || filesEnd < facing-1 || filesX > facing+stepW) {
+	if m.Settings.SidebarFilesButton && (standalone || variant != sidebarVariantGlyph) {
 		items = append(items, placed{
 			sidebarFooterZone{Kind: sidebarRowFiles, Line: line, X0: filesX, X1: filesEnd},
 			sidebarFilesLabel,
 		})
+	}
+	if len(items) == 0 {
+		return nil, nil
 	}
 
 	cells := make([][]string, line+1)

@@ -67,7 +67,7 @@ func TestRailKillKeyOpensTheCursorRowsMenu(t *testing.T) {
 
 // TestRailKeysRefuseOnARowThatIsNotTheirs pins the audit's third column: which
 // keys refuse on the wrong row kind rather than acting on something else. The
-// rail's controls (the collapse toggle, the agents header's tokens) name no
+// rail's controls (the files button, the agents header's tokens) name no
 // session and no pane, so a key that acts on a row has nothing to act on there.
 func TestRailKeysRefuseOnARowThatIsNotTheirs(t *testing.T) {
 	for _, tc := range []struct {
@@ -85,7 +85,7 @@ func TestRailKeysRefuseOnARowThatIsNotTheirs(t *testing.T) {
 			m.IsDaemonSession = true
 			m.SidebarFocused = true
 			m.sidebarPanelLinesForTree(tree)
-			railCursorOnto(t, m, sidebarRowCollapse)
+			railCursorOnto(t, m, sidebarRowFiles)
 
 			tc.run(m)
 

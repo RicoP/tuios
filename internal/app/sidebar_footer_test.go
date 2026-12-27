@@ -25,31 +25,3 @@ func TestSidebarSignatureCoversTheWidthStep(t *testing.T) {
 		t.Error("collapsing the rail did not change its signature; the cache would serve the old width")
 	}
 }
-
-// A click on the toggle has to move the rail. A hit rect that resolves to the
-// control is not the control doing anything, which is how the footer shipped a
-// stepper only the keyboard could move.
-func TestRailToggleClickCollapsesTheRail(t *testing.T) {
-	m := sidebarTestOS(t, 120, 14, "left")
-	prev := m.Settings.SidebarWidth
-	m.Settings.SidebarWidth = config.SidebarDefaultWidth
-	t.Cleanup(func() { m.Settings.SidebarWidth = prev })
-
-	railFrame(t, m)
-	var step sidebarRowHit
-	for _, h := range m.SidebarHits {
-		if h.Kind == sidebarRowCollapse {
-			step = h
-		}
-	}
-	if step.X1 == 0 {
-		t.Fatal("the footer drew no toggle to click")
-	}
-
-	if !m.SidebarClick(step.X0, step.Y0, false) {
-		t.Fatal("the toggle did not consume its own click")
-	}
-	if got := sidebarVariant(m.GetSidebarWidth()); got != sidebarVariantGlyph {
-		t.Errorf("a click on the toggle landed on variant %d, want glyph", got)
-	}
-}

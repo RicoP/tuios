@@ -512,6 +512,11 @@ func (m *OS) helpDockCellComponent(name, parent string, rect image.Rectangle) he
 		c.purpose = "The current time. Its format and whether it shows are appearance settings."
 		c.cli = []string{"tuios set-config appearance.show_clock true",
 			"tuios set-config appearance.clock_format 15:04"}
+	case name == config.DockComponentSidebar:
+		c.title = "Side panel"
+		c.purpose = "Shows or hides the side panel. A hidden panel takes no columns."
+		c.keys = m.helpKeys("toggle_sidebar")
+		c.cli = []string{"tuios list-dock-components"}
 	case name == config.DockComponentCPU:
 		c.title = "CPU"
 		c.purpose = "The CPU readout. It samples the machine while the dock is shown."

@@ -153,6 +153,9 @@ func (m *OS) dockCustomCell(name string) string {
 	if name == config.DockComponentAwake {
 		return m.dockAwakeCell()
 	}
+	if name == config.DockComponentSidebar {
+		return m.dockSidebarCell()
+	}
 	text := m.dockEngine.Text(name)
 	if name == config.DockComponentClock && text == "" {
 		text = m.DockClockText()
@@ -236,12 +239,42 @@ func (m *OS) dockCustomCells(names []string) (cells []string, widths []int, keys
 func dockCellComponent(name string) bool {
 	return strings.HasPrefix(name, config.DockCustomPrefix) || strings.HasPrefix(name, config.DockPluginPrefix) || name == config.DockComponentClock ||
 		name == config.DockComponentTransfers || name == config.DockComponentSession || name == config.DockComponentHelp ||
-		name == config.DockComponentAwake
+		name == config.DockComponentAwake || name == config.DockComponentSidebar
 }
 
 func dockCellClickable(name string) bool {
 	return strings.HasPrefix(name, config.DockCustomPrefix) || strings.HasPrefix(name, config.DockPluginPrefix) ||
-		name == config.DockComponentTransfers || name == config.DockComponentHelp || name == config.DockComponentAwake
+		name == config.DockComponentTransfers || name == config.DockComponentHelp || name == config.DockComponentAwake ||
+		name == config.DockComponentSidebar
+}
+
+func (m *OS) dockSidebarCell() string {
+	if m.NoRail || m.Settings.SidebarPosition == "hidden" {
+		return ""
+	}
+	var glyph string
+	if m.sidebarPanelOpen() == (m.legacySidebarEdge() == sidebarRight) {
+		glyph = m.Settings.GetRailExpandGlyph()
+	} else {
+		glyph = m.Settings.GetRailCollapseGlyph()
+	}
+	return renderDockCell(glyph, config.DockCellStyle{}, m.groundUIPtr())
+}
+
+func (m *OS) sidebarPanelOpen() bool {
+	return m.Settings.SidebarEnabled && !m.SidebarCollapsed
+}
+
+// ToggleSidebarPanel hides the side panel, or shows it at its full width: the
+// dock's control beside the clock.
+func (m *OS) ToggleSidebarPanel() {
+	open := m.sidebarPanelOpen()
+	if !open {
+		m.SidebarSetCollapsed(false)
+	}
+	if open || !m.Settings.SidebarEnabled {
+		m.ToggleSidebar()
+	}
 }
 
 func (m *OS) dockHelpCell() string {
@@ -399,7 +432,8 @@ func (h *dockStripHits) shift(dx int) {
 }
 
 func dockPinned(name string) bool {
-	return name == config.DockComponentButtons || name == config.DockComponentWorkspaces || name == config.DockComponentClock
+	return name == config.DockComponentButtons || name == config.DockComponentWorkspaces || name == config.DockComponentClock ||
+		name == config.DockComponentSidebar
 }
 
 func (m *OS) renderDockPinnedCells(room int, meterStyle lipgloss.Style) (string, []dockCustomHit, []dockCustomHit, dockStripHits) {

@@ -16,7 +16,7 @@ var Profiles = []string{ProfileKeyboard, ProfileSimple}
 
 var (
 	simpleDockLeft  = []string{DockComponentWorkspaces}
-	simpleDockRight = []string{DockComponentNotifications, DockComponentButtons, DockComponentClock, DockComponentSessionControls}
+	simpleDockRight = []string{DockComponentNotifications, DockComponentButtons, DockComponentClock, DockComponentSidebar, DockComponentSessionControls}
 )
 
 func applyProfile(cfg *UserConfig, raw map[string]any) {

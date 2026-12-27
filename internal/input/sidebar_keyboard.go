@@ -203,7 +203,8 @@ func handleSidebarKey(msg tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
 		if o.SidebarCursorOnDivider() {
 			o.SidebarSplitStep(-1)
 		} else {
-			o.SidebarSetCollapsed(true)
+			o.ExitSidebarFocus()
+			o.ToggleSidebarPanel()
 		}
 	case sidebarActWiden:
 		if o.SidebarCursorOnDivider() {

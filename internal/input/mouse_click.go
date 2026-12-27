@@ -196,6 +196,12 @@ func handleMouseClick(msg tea.MouseClickMsg, o *app.OS) (*app.OS, tea.Cmd) {
 				}
 				return o, nil
 			}
+			if name == config.DockComponentSidebar {
+				if msg.Button == tea.MouseLeft {
+					o.ToggleSidebarPanel()
+				}
+				return o, nil
+			}
 			if name == config.DockComponentAwake {
 				if msg.Button == tea.MouseLeft {
 					return o, o.ToggleKeepAwake()

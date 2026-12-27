@@ -870,13 +870,14 @@
         "ram",
         "session",
         "session-controls",
+        "sidebar-toggle",
         "tape",
         "trail",
         "transfers",
         "windows",
         "workspaces"
       ],
-      "max_items": 32,
+      "max_items": 34,
       "max_bytes": 32
     },
     {
@@ -902,20 +903,21 @@
         "ram",
         "session",
         "session-controls",
+        "sidebar-toggle",
         "tape",
         "trail",
         "transfers",
         "windows",
         "workspaces"
       ],
-      "max_items": 32,
+      "max_items": 34,
       "max_bytes": 32
     },
     {
       "path": "dock.right",
       "type": "list",
       "description": "The built-in cells on the right end of the dock, in order. An empty list draws nothing there.",
-      "default": "[\"transfers\", \"notifications\", \"copy-help\", \"workspaces\", \"clock\"]",
+      "default": "[\"transfers\", \"notifications\", \"copy-help\", \"workspaces\", \"clock\", \"sidebar-toggle\"]",
       "items": [
         "awake",
         "buttons",
@@ -928,13 +930,14 @@
         "ram",
         "session",
         "session-controls",
+        "sidebar-toggle",
         "tape",
         "trail",
         "transfers",
         "windows",
         "workspaces"
       ],
-      "max_items": 32,
+      "max_items": 34,
       "max_bytes": 32
     },
     {
