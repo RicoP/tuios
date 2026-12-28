@@ -428,6 +428,9 @@ type WindowState struct {
 	// of a title left over from before the program started. Daemon-owned and
 	// refreshed with ForegroundCmd.
 	ProgramName string `json:"program_name,omitempty"`
+	// ProgramCommand is that program with the arguments it was started with,
+	// for the title bar. It is empty whenever ProgramName is.
+	ProgramCommand string `json:"program_command,omitempty"`
 	// SSHOffer is set while the pane's foreground program is an interactive
 	// ssh or mosh login to a machine that no [hosts] entry reaches, so the
 	// client can offer to add it. Nil otherwise. Daemon-owned and refreshed

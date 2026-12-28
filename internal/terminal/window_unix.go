@@ -117,13 +117,17 @@ func (w *Window) RefreshProgramName() bool {
 	if w.DaemonMode || w.Pty == nil {
 		return false
 	}
-	name := ""
+	name, command := "", ""
 	if pgrp := w.ForegroundPgrp(); pgrp > 0 && int64(pgrp) != w.titledBy.Load() {
 		name = strings.TrimPrefix(procComm(pgrp), "-")
+		command = name
+		if args := procArgs(pgrp); name != "" && len(args) > 1 {
+			command = strings.Join(strings.Fields(name+" "+strings.Join(args[1:], " ")), " ")
+		}
 	}
-	if name == w.ProgramName {
+	if name == w.ProgramName && command == w.ProgramCommand {
 		return false
 	}
-	w.ProgramName = name
+	w.ProgramName, w.ProgramCommand = name, command
 	return true
 }

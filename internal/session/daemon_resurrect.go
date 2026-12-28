@@ -32,6 +32,7 @@ func clearLiveAgent(w *WindowState) {
 	w.AgentSubagentList = nil
 	w.ForegroundCmd = ""
 	w.ProgramName = ""
+	w.ProgramCommand = ""
 	w.SSHOffer = nil
 	w.ProgramStatus = nil
 }

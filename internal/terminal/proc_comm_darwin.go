@@ -22,3 +22,5 @@ func procComm(pid int) string {
 	}
 	return string(name)
 }
+
+func procArgs(int) []string { return nil }

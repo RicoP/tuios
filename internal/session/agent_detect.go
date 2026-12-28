@@ -357,6 +357,14 @@ func untitledProgram(info foregroundInfo, running bool, titledBy int) string {
 	return strings.TrimPrefix(name, "-")
 }
 
+func programCommand(name string, argv []string) string {
+	if name == "" || len(argv) == 0 {
+		return name
+	}
+	line := name + " " + strings.Join(argv[1:], " ")
+	return strings.Join(strings.Fields(line), " ")
+}
+
 func foregroundProcess(shellPid int) (foregroundInfo, bool) {
 	if shellPid <= 0 {
 		return foregroundInfo{}, false
@@ -564,9 +572,11 @@ func (s *Session) detectionPass(st *SessionState, readings map[string]detectRead
 			}
 			out.labels++
 		}
-		if name := ClampDisplayText(untitledProgram(info, running, r.titledBy)); name != w.ProgramName {
+		name := ClampDisplayText(untitledProgram(info, running, r.titledBy))
+		command := ClampDisplayText(programCommand(name, info.argv))
+		if name != w.ProgramName || command != w.ProgramCommand {
 			if write {
-				w.ProgramName = name
+				w.ProgramName, w.ProgramCommand = name, command
 			}
 			out.labels++
 		}

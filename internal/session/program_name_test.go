@@ -22,3 +22,12 @@ func TestUntitledProgramName(t *testing.T) {
 		}
 	}
 }
+
+// The title bar gets the program with its arguments, named by the binary
+// rather than the path it was run from.
+func TestProgramCommandKeepsArguments(t *testing.T) {
+	got := programCommand("htop", []string{"/usr/bin/htop", "-d", "5"})
+	if want := "htop -d 5"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}

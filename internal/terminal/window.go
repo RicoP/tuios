@@ -421,7 +421,10 @@ type Window struct {
 	// its own, and it is what the window is called then. The daemon sends it
 	// for its windows. RefreshProgramName reads it for a local one.
 	ProgramName string
-	titledBy    atomic.Int64
+	// ProgramCommand is ProgramName with the program's arguments, for the title
+	// bar.
+	ProgramCommand string
+	titledBy       atomic.Int64
 	// Cwd is the directory the pane's shell last said it was in, from OSC 7, or
 	// empty when it has never said.
 	//

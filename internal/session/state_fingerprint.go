@@ -201,6 +201,7 @@ func StateFingerprint(s *SessionState) uint64 {
 		h.str(w.ScratchName)
 		h.str(w.ForegroundCmd)
 		h.str(w.ProgramName)
+		h.str(w.ProgramCommand)
 		if o := w.SSHOffer; o != nil {
 			h.str(o.Dest)
 			h.str(o.Machine)

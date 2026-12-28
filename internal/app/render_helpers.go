@@ -204,6 +204,9 @@ func paneName(window *terminal.Window, s *config.Settings) string {
 
 func windowTitleText(window *terminal.Window, markState string, position int, maxWidth int, s *config.Settings) string {
 	windowName := paneName(window, s)
+	if window.CustomName == "" && window.ProgramCommand != "" && windowName == printableTitle(window.ProgramName) {
+		windowName = printableTitle(window.ProgramCommand)
+	}
 
 	if windowName != "" || s.WindowTitleFormat != "" {
 		windowName = s.FormatWindowTitle(windowName, position, window.CWD())
