@@ -1791,16 +1791,17 @@ See [LAYOUT_MODES.md](LAYOUT_MODES.md#master-stack-layout).
 ## Ask before a pane closes
 
 `x` in window mode (`close_window`), `Ctrl+B x` (`close_window`), the
-pane menu's `Close pane` and the close control in the title bar close the pane
-at once. To get a question first, set `appearance.confirm_close`:
+pane menu's `Close pane` and the close control in the title bar ask first when
+the pane runs something besides its shell. Set `appearance.confirm_close` to
+change this:
 
 ```toml
 [appearance]
-confirm_close = "busy"   # never (default), busy or always
+confirm_close = "busy"   # never, busy (default) or always
 ```
 
-- `never` closes at once. This is the default.
-- `busy` asks when the pane runs something besides its shell, such as an
+- `never` closes at once.
+- `busy` (the default) asks when the pane runs something besides its shell, such as an
   agent, an editor or a long job. A pane at its shell prompt closes at once.
 - `always` asks for every pane.
 

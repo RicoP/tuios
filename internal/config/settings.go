@@ -11,7 +11,7 @@ import (
 // The values of appearance.confirm_close: when closing a pane by hand, with a
 // key or the pane's menu, asks first. A script never gets the question.
 const (
-	// ConfirmCloseNever closes the pane at once, as tuios always did.
+	// ConfirmCloseNever closes the pane at once.
 	ConfirmCloseNever = "never"
 	// ConfirmCloseBusy asks when the pane runs something besides its shell,
 	// the rule the quit dialog uses.
@@ -1146,7 +1146,7 @@ func DefaultSettings() Settings {
 		PopupDim:                    PopupDimDefault,
 		AnimationsSuppressed:        false,
 		AlwaysConfirmQuit:           false,
-		ConfirmClose:                ConfirmCloseNever,
+		ConfirmClose:                ConfirmCloseBusy,
 		WhichKeyEnabled:             true,
 		WhichKeyPosition:            "bottom-right",
 		WrapLists:                   true,

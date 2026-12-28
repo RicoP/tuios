@@ -1030,13 +1030,13 @@ wins.
 `close_window`, `close_window`, the pane menu's `Close pane` or the
 close control in the title bar.
 
-- `never` closes the pane at once. This is the default.
-- `busy` asks when the pane runs something besides its shell.
+- `never` closes the pane at once.
+- `busy` asks when the pane runs something besides its shell. This is the default.
 - `always` asks for every pane.
 
 ```toml
 [appearance]
-confirm_close = "busy"
+confirm_close = "never"
 ```
 
 The commands, such as `tuios close-window`, never ask. See
