@@ -32,7 +32,7 @@ TUIOS is a modern terminal multiplexer and window manager built with Go. It prov
 
 Built on the Charm stack (Bubble Tea v2, Lipgloss v2), TUIOS features event-driven rendering for near-zero idle CPU usage, flicker-free kitty image passthrough, and comprehensive keyboard/mouse interaction.
 
-> **This branch has no tiling.** Windows float and are moved and resized like on a traditional desktop. The bar is at the bottom: session buttons on the left, the windows of the current workspace next to them, then the workspace list and the clock. One click in a window selects it. Drag a window to a side to fill that half, or to a corner to fill that quarter. The title bar buttons are minimize, maximize and close. Much of the documentation below and on tuios.dev was written for the tiling version.
+> **This branch has no tiling.** Windows float and are moved and resized like on a traditional desktop. The bar is at the bottom: session buttons on the left, the windows of the current workspace next to them, then the workspace list and the clock. One click in a window selects it. Drag a window to a side to fill that half, to a corner to fill that quarter, to the top to maximize it, or to the bottom for the lower half; double-clicking its title bar maximizes too. A snapped or maximized window shows only its title bar, and dragging that bar or pressing the maximize button gives it its old size back. The title bar buttons are minimize, maximize and close. Much of the documentation below and on tuios.dev was written for the tiling version.
 
 ## Documentation
 

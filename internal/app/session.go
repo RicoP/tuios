@@ -73,22 +73,25 @@ func (m *OS) BuildSessionState() *session.SessionState {
 			PTYID:        w.PTYID,
 			IsAltScreen:  w.IsAltScreen(),
 			IsFloating:   w.IsFloating,
-			Zoomed:       w.Zoomed,
-			PreZoomX:     w.PreZoomX,
-			PreZoomY:     w.PreZoomY,
-			PreZoomW:     w.PreZoomWidth,
-			PreZoomH:     w.PreZoomHeight,
-			Popup:        w.IsPopup,
-			PopupWidth:   w.PopupWidth,
-			PopupHeight:  w.PopupHeight,
-			PopupDim:     w.PopupDim,
-			Scratch:      w.IsScratch,
-			ScratchName:  w.ScratchName,
-			Rail:         w.Rail,
-			Stack:        w.Stack,
-			StackIndex:   w.StackIndex,
-			Kind:         w.Kind,
-			URI:          w.URI,
+			SnapZone:     w.SnapZone,
+			RestoreX:     w.RestoreX, RestoreY: w.RestoreY,
+			RestoreWidth: w.RestoreWidth, RestoreHeight: w.RestoreHeight,
+			Zoomed:      w.Zoomed,
+			PreZoomX:    w.PreZoomX,
+			PreZoomY:    w.PreZoomY,
+			PreZoomW:    w.PreZoomWidth,
+			PreZoomH:    w.PreZoomHeight,
+			Popup:       w.IsPopup,
+			PopupWidth:  w.PopupWidth,
+			PopupHeight: w.PopupHeight,
+			PopupDim:    w.PopupDim,
+			Scratch:     w.IsScratch,
+			ScratchName: w.ScratchName,
+			Rail:        w.Rail,
+			Stack:       w.Stack,
+			StackIndex:  w.StackIndex,
+			Kind:        w.Kind,
+			URI:         w.URI,
 		}
 	}
 
@@ -548,6 +551,13 @@ func (m *OS) updateWindowFromState(w *terminal.Window, ws *session.WindowState) 
 	w.Minimized = ws.Minimized
 	w.MinimizedAt = ws.MinimizedAt
 	w.IsFloating = ws.IsFloating
+	if w.SnapZone != ws.SnapZone {
+		w.SnapZone = ws.SnapZone
+		w.InvalidateCache()
+		w.Resize(w.Width, w.Height)
+	}
+	w.RestoreX, w.RestoreY = ws.RestoreX, ws.RestoreY
+	w.RestoreWidth, w.RestoreHeight = ws.RestoreWidth, ws.RestoreHeight
 	w.Zoomed = ws.Zoomed
 	w.IsPopup = ws.Popup
 	w.IsScratch = ws.Scratch
@@ -624,6 +634,9 @@ func adoptWindowState(window *terminal.Window, ws session.WindowState) {
 	window.Minimized = ws.Minimized
 	window.MinimizedAt = ws.MinimizedAt
 	window.IsFloating = ws.IsFloating
+	window.SnapZone = ws.SnapZone
+	window.RestoreX, window.RestoreY = ws.RestoreX, ws.RestoreY
+	window.RestoreWidth, window.RestoreHeight = ws.RestoreWidth, ws.RestoreHeight
 	window.Zoomed = ws.Zoomed
 	window.IsPopup = ws.Popup
 	window.IsScratch = ws.Scratch

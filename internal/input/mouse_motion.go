@@ -223,6 +223,12 @@ func handleMouseMotion(msg tea.MouseMotionMsg, o *app.OS) (*app.OS, tea.Cmd) {
 	if dragged := o.LiveWindowDrag(); dragged != nil && o.InteractionMode {
 		focusedWindow = dragged
 		untilePaneForDrag(focusedWindow)
+		if !o.DragPullsFree(focusedWindow, mouse.X, mouse.Y) {
+			return o, nil
+		}
+		if o.DragOverTaskbar(focusedWindow, mouse.X, mouse.Y) {
+			return o, nil
+		}
 		newX := mouse.X - o.DragOffsetX
 		newY := mouse.Y - o.DragOffsetY
 

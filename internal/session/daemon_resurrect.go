@@ -169,6 +169,9 @@ func (d *Daemon) restoreSessionOffers(state *SessionState) (*Session, []resumeOf
 
 		ptyWidth := max(w.Width-2, 1)
 		ptyHeight := max(w.Height-2, 1)
+		if w.SnapZone != 0 {
+			ptyWidth, ptyHeight = max(w.Width, 1), max(w.Height-1, 1)
+		}
 
 		if w.Host != "" {
 			w.Kind, w.URI = "", ""

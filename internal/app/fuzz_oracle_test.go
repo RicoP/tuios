@@ -215,7 +215,7 @@ func checkScrollbarColumn(f *fuzzOS) []fuzz.Violation {
 			continue
 		}
 		col := scrollbarColumn(w)
-		lo := w.X + w.BorderOffset()
+		lo := w.X + w.BorderX()
 		if hi := lo + w.ContentWidth(); col < lo || col >= hi {
 			return vio("scrollbar-column", "%s thumb at column %d, content is [%d,%d)", w.ID, col, lo, hi)
 		}
@@ -337,7 +337,7 @@ func checkGuestCellsAreNotPaintedOver(f *fuzzOS) []fuzz.Violation {
 	}
 	g := f.renderGrid()
 	for i, w := range panes {
-		x, y := w.X+w.BorderOffset(), w.Y+w.BorderOffset()
+		x, y := w.X+w.BorderX(), w.Y+w.BorderY()
 		n := len([]rune(marks[i]))
 		if m.InDockBand(y) || bandCovers(m, x, y, n) {
 			continue

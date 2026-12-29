@@ -197,7 +197,7 @@ func (m *OS) setupKittyPassthrough(window *terminal.Window) {
 			cmd, rawData, win.ID,
 			geo.X, geo.Y,
 			geo.ContentW, geo.ContentH,
-			geo.BorderOffset, geo.BorderOffset,
+			geo.BorderX, geo.BorderY,
 			cursorPos.X, cursorPos.Y,
 			screenTop,
 			win.IsAltScreen(),

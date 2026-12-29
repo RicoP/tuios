@@ -8,19 +8,18 @@ import (
 	"github.com/Gaurav-Gosain/tuios/internal/config"
 )
 
-// A window pushed into the side panel snaps to that side, although the pointer
-// holding its title bar is still far from the edge. A window moved without
-// crossing an edge stays where it was dropped.
-func TestWindowPushedPastASideSnaps(t *testing.T) {
+// The pointer decides where a drag snaps: a window hanging over an edge stays
+// where it was dropped, and a pointer in a side panel snaps to that side.
+func TestOnlyThePointerSnapsAtTheSides(t *testing.T) {
 	for _, c := range []struct {
 		name, sidebar string
-		dx            int
+		toX           func(left, width int) int
 		snaps         bool
 	}{
-		{"into the right panel", "right", 40, true},
-		{"into the left panel", "left", -30, true},
-		{"short of the right panel", "right", 10, false},
-		{"short of the left panel", "left", -10, false},
+		{"in the right panel", "right", func(l, w int) int { return l + w + 4 }, true},
+		{"in the left panel", "left", func(l, w int) int { return l - 4 }, true},
+		{"window over the right edge", "right", func(l, w int) int { return l + w - 30 }, false},
+		{"window over the left edge", "left", func(l, w int) int { return l + 15 }, false},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			m, w, _ := twoPaneBSP(t)
@@ -33,20 +32,17 @@ func TestWindowPushedPastASideSnaps(t *testing.T) {
 			w.X, w.Y = region.X+20, 8
 			w.Resize(80, 15)
 			grab := w.X + 6
+			if c.sidebar == "right" {
+				grab = w.X + 2
+			}
+			to := c.toX(region.X, region.W)
 
 			HandleInput(clickMsg(grab, 8), m)
-			HandleInput(motionMsg(grab+c.dx, 12), m)
-			HandleInput(releaseMsg(grab+c.dx, 12), m)
+			HandleInput(motionMsg(to, 12), m)
+			HandleInput(releaseMsg(to, 12), m)
 
-			wantX, wantW := region.X+20+c.dx, 80
-			if c.snaps {
-				wantX, wantW = region.X, region.W/2
-				if c.dx > 0 {
-					wantX, wantW = region.X+region.W/2, region.W-region.W/2
-				}
-			}
-			if w.X != wantX || w.Width != wantW {
-				t.Errorf("window at x=%d w=%d, want x=%d w=%d", w.X, w.Width, wantX, wantW)
+			if got := w.Snapped(); got != c.snaps {
+				t.Errorf("window at x=%d w=%d, snapped=%v want %v", w.X, w.Width, got, c.snaps)
 			}
 		})
 	}

@@ -888,7 +888,7 @@ func (m *model) export() {
 			ID: w.ID, PTY: w.PTYID, Kind: windowKind(w.Kind), URI: w.URI, Title: w.Title(), Name: w.CustomName,
 			Popup: w.IsPopup, Scratch: w.IsScratch, Stack: w.Stack, StackIndex: w.StackIndex,
 			Workspace: w.Workspace, X: w.X, Y: w.Y, W: w.Width, H: w.Height, Z: w.Z,
-			Border: w.BorderOffset(), Minimized: w.Minimized, Floating: w.IsFloating,
+			Border: w.BorderX(), Minimized: w.Minimized, Floating: w.IsFloating,
 			Zoomed: w.Zoomed, Agent: agent, DoneSeen: seen, AgentMsg: w.AgentMessage, AgentKind: w.AgentKind,
 			Cwd: cwd, Host: w.Host, Foreground: w.ForegroundCmd, Harness: w.AgentHarness, Reason: w.AgentReason, Queued: w.AgentQueued, DraftHeld: w.AgentDraftHeld, Settled: w.AgentSettled, AgentAt: w.AgentStateAt / int64(time.Millisecond),
 			Repo: repo, Branch: branch, StartedBy: startedByRef(w.StartedBySession, w.StartedByWindow),

@@ -104,6 +104,13 @@ type WindowState struct {
 	PreMinimizeH int    `json:"pre_minimize_h,omitempty"`
 	PTYID        string `json:"pty_id"`                  // Reference to daemon-managed PTY
 	IsAltScreen  bool   `json:"is_alt_screen,omitempty"` // Alternate screen buffer active (for mouse forwarding)
+	// SnapZone is the layout.Snap the window is snapped to, zero while it is
+	// free, and the Restore fields are the rectangle unsnapping returns it to.
+	SnapZone      int `json:"snap_zone,omitempty"`
+	RestoreX      int `json:"restore_x,omitempty"`
+	RestoreY      int `json:"restore_y,omitempty"`
+	RestoreWidth  int `json:"restore_width,omitempty"`
+	RestoreHeight int `json:"restore_height,omitempty"`
 	// IsFloating marks a window the user lifted out of the tiling. It is synced
 	// because it is an input to every peer's layout arithmetic: a peer that does
 	// not know a pane floats still counts it among the tiled panes, tiles it

@@ -1,6 +1,7 @@
 package app
 
 import (
+	"github.com/Gaurav-Gosain/tuios/internal/layout"
 	"github.com/Gaurav-Gosain/tuios/internal/terminal"
 )
 
@@ -70,7 +71,19 @@ func (m *OS) CancelWindowDrag() bool {
 	if win == nil {
 		return false
 	}
-	win.X, win.Y = m.DragStartX-m.DragOffsetX, m.DragStartY-m.DragOffsetY
+	if m.dragFreed != 0 {
+		back := m.restoreRect(win)
+		m.snapFrom(m.DraggedWindowIndex, SnapQuarter(m.dragFreed), back)
+		m.landSnapAnimations()
+		m.dragFreed = 0
+	} else if m.dragParked || m.dragRegrabbed {
+		back := m.restoreRect(win)
+		win.SnapZone = 0
+		win.X, win.Y = back.X, back.Y
+		win.Resize(back.W, back.H)
+	} else if !win.Snapped() {
+		win.X, win.Y = m.DragStartX-m.DragOffsetX, m.DragStartY-m.DragOffsetY
+	}
 	win.MarkPositionDirty()
 	win.InvalidateCache()
 	m.CtrlDragging = false
@@ -96,14 +109,90 @@ func (m *OS) CancelPointerGesture() bool {
 	return m.CancelWindowDrag() || m.CancelWindowResize()
 }
 
+// StartWindowDrag notes the start of a move gesture.
+func (m *OS) StartWindowDrag() { m.dragFreed, m.dragParked, m.dragRegrabbed = 0, false, false }
+
+// DragPullsFree unsnaps the held window once a title bar drag or a ctrl drag
+// has carried the pointer away from the press, and reports whether the window
+// may follow the pointer.
+func (m *OS) DragPullsFree(w *terminal.Window, x, y int) bool {
+	if !w.Snapped() || m.dragParked {
+		return true
+	}
+	if !m.CtrlDragging && m.DragStartY != w.Y {
+		return false
+	}
+	if max(x-m.DragStartX, m.DragStartX-x)+max(y-m.DragStartY, m.DragStartY-y) < m.DragThreshold() {
+		return false
+	}
+	m.dragFreed = w.SnapZone
+	m.DragOffsetX, m.DragOffsetY = m.DragUnsnap(w, x, y), 0
+	m.dragRegrabbed = true
+	return true
+}
+
+// DragOverTaskbar snaps the held window while the pointer is on the taskbar or
+// below it, and frees it again when the pointer comes back up. It does not wait
+// for the release, which a host terminal can lose on its bottom row. It reports
+// whether the window is snapped there.
+func (m *OS) DragOverTaskbar(w *terminal.Window, x, y int) bool {
+	region := m.snapRegion()
+	if y < region.Y+region.H {
+		if m.dragParked {
+			m.dragParked, m.dragRegrabbed = false, true
+			m.DragOffsetX, m.DragOffsetY = m.DragUnsnap(w, x, y), 0
+		}
+		return false
+	}
+	zone := m.SnapZoneAt(x, y)
+	if w.SnapZone != int(zone) {
+		from := m.restoreRect(w)
+		if !w.Snapped() {
+			from = m.dragOrigin(w)
+		}
+		m.snapFrom(m.DraggedWindowIndex, zone, from)
+		m.landSnapAnimations()
+		m.dragParked = true
+	}
+	return true
+}
+
+func (m *OS) dragOrigin(w *terminal.Window) layout.Rect {
+	if m.dragRegrabbed {
+		return m.restoreRect(w)
+	}
+	return layout.Rect{X: m.DragStartX - m.DragOffsetX, Y: m.DragStartY - m.DragOffsetY, W: w.Width, H: w.Height}
+}
+
+// DropSnap snaps the window a drag let go of in zone, so that unsnapping it
+// returns it to where it was before the drag.
+func (m *OS) DropSnap(i int, zone SnapQuarter) {
+	if i < 0 || i >= len(m.Windows) || m.Windows[i].Snapped() {
+		return
+	}
+	m.snapFrom(i, zone, m.dragOrigin(m.Windows[i]))
+}
+
+func (m *OS) snapFrom(i int, zone SnapQuarter, from layout.Rect) {
+	m.Snap(i, zone)
+	w := m.Windows[i]
+	w.RestoreX, w.RestoreY, w.RestoreWidth, w.RestoreHeight = from.X, from.Y, from.W, from.H
+}
+
 func (m *OS) dropLostWindowDrag() {
 	i, zone := m.DraggedWindowIndex, NoSnap
-	if w := m.LiveWindowDrag(); w != nil {
-		zone = m.DragSnapZone(w, m.LastMouseX, m.LastMouseY, m.LastMouseX-m.DragStartX)
+	from := layout.Rect{}
+	if w := m.LiveWindowDrag(); w != nil && !w.Snapped() {
+		zone = m.SnapZoneAt(m.LastMouseX, m.LastMouseY)
+		from = m.dragOrigin(w)
 	}
+	parked := m.dragParked
 	m.endLostGesture()
+	if parked {
+		m.SyncStateToDaemon()
+	}
 	if zone != NoSnap {
-		m.Snap(i, zone)
+		m.snapFrom(i, zone, from)
 		m.SyncStateToDaemon()
 	}
 }

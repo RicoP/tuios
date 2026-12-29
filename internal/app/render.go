@@ -151,7 +151,7 @@ func (m *OS) GetCanvas(render bool) *frameCanvas {
 		isFocused := m.FocusedWindow == i && m.FocusedWindow >= 0 && m.FocusedWindow < len(m.Windows)
 		isMultifocused := len(m.MultifocusSet) > 0 && m.MultifocusSet[window.ID]
 		borderColorObj, byState := m.paneBorderColor(window, isFocused, isMultifocused)
-		if gradient && isFocused && !byState && !rendersBorderless(window) && !m.zenBordersHidden(true) {
+		if gradient && isFocused && !byState && !rendersBorderless(window) && !window.Snapped() && !m.zenBordersHidden(true) {
 			m.markGradient(window.ID, image.Rect(window.X, window.Y, window.X+window.Width, window.Y+window.Height), borderColorObj)
 		}
 
@@ -471,6 +471,9 @@ func (m *OS) windowBox(window *terminal.Window, isFocused bool, borderColorObj c
 		m.recordWindowButtons(window.ID, nil)
 		return content
 	}
+	if window.Snapped() {
+		return m.renderSnappedBox(window, isFocused, borderColorObj, content)
+	}
 	if m.zenBordersHidden(isFocused) {
 		return m.renderWindowBoxZen(window, content, preShaped)
 	}
@@ -493,6 +496,13 @@ func (m *OS) windowBox(window *terminal.Window, isFocused bool, borderColorObj c
 		m.workspacePosition(window),
 		false,
 	)
+}
+
+func (m *OS) renderSnappedBox(window *terminal.Window, isFocused bool, borderColorObj color.Color, content string) string {
+	if m.zenBordersHidden(isFocused) {
+		return strings.Repeat(" ", window.Width) + "\n" + content
+	}
+	return m.snappedTitleBar(window, isFocused, borderColorObj) + "\n" + content
 }
 
 func sizeContentBox(box lipgloss.Style, window *terminal.Window, preShaped bool) lipgloss.Style {
@@ -1006,8 +1016,8 @@ func (m *OS) GetKittyGraphicsCmd() tea.Cmd {
 				backing[n] = WindowPositionInfo{
 					WindowX:            w.X + view.dx,
 					WindowY:            w.Y + view.dy,
-					ContentOffsetX:     w.BorderOffset(),
-					ContentOffsetY:     w.BorderOffset(),
+					ContentOffsetX:     w.BorderX(),
+					ContentOffsetY:     w.BorderY(),
 					Width:              w.Width,
 					Height:             w.Height,
 					ContentWidth:       announcedW,

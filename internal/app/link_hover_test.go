@@ -25,7 +25,7 @@ func linkTestOS(t *testing.T, body string) (*OS, *terminal.Window) {
 }
 
 func screenOf(win *terminal.Window, col, row int) (int, int) {
-	off := win.BorderOffset()
+	off := win.BorderX()
 	return win.X + off + col, win.Y + off + row
 }
 

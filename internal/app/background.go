@@ -162,8 +162,7 @@ func solidColor(c color.Color) color.Color {
 }
 
 func paneContentRect(w *terminal.Window) image.Rectangle {
-	b := w.BorderOffset()
-	x, y := w.X+b, w.Y+b
+	x, y := w.X+w.BorderX(), w.Y+w.BorderY()
 	return image.Rect(x, y, x+w.ContentWidth(), y+w.ContentHeight())
 }
 

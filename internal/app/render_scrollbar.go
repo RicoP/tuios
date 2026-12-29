@@ -41,7 +41,7 @@ func windowNeedsScrollbar(window *terminal.Window, s *config.Settings) bool {
 }
 
 func scrollbarColumn(window *terminal.Window) int {
-	return window.X + window.Width - 1 - window.BorderOffset()
+	return window.X + window.Width - 1 - window.BorderX()
 }
 
 // ScrollbarRect is where a pane's bar was drawn on the last frame: the column,
@@ -235,7 +235,7 @@ func (m *OS) renderScrollbarLayer(window *terminal.Window, rightClip, zIndex int
 
 	scrollbackLen := window.ScrollbackLenSync()
 	contentH := window.ContentHeight()
-	top := window.Y + window.BorderOffset()
+	top := window.Y + window.BorderY()
 	rows, thumbTop, thumbRows := scrollbarRows(contentH, scrollbackLen, scrollbarViewOffset(window), &m.Settings)
 
 	pal := theme.UIPtr()
@@ -288,7 +288,7 @@ func (m *OS) renderScrollbarLayer(window *terminal.Window, rightClip, zIndex int
 func ScrollbarThumbRow(window *terminal.Window, s *config.Settings) int {
 	_, thumbTop, _ := scrollbarRows(window.ContentHeight(), window.ScrollbackLenSync(),
 		scrollbarViewOffset(window), s)
-	return window.Y + window.BorderOffset() + thumbTop
+	return window.Y + window.BorderY() + thumbTop
 }
 
 // ScrollbarOffsetForThumbRow is the inverse: the scroll offset that draws the
@@ -297,6 +297,6 @@ func ScrollbarOffsetForThumbRow(window *terminal.Window, row int, s *config.Sett
 	contentH := window.ContentHeight()
 	scrollbackLen := window.ScrollbackLenSync()
 	perRow, _, _ := scrollbarTravel(contentH, scrollbackLen, s)
-	rel := clampInt(row-window.Y-window.BorderOffset(), 0, max(contentH-1, 0))
+	rel := clampInt(row-window.Y-window.BorderY(), 0, max(contentH-1, 0))
 	return scrollbarOffsetForStart(contentH, scrollbackLen, rel*perRow, s)
 }

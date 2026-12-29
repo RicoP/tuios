@@ -36,6 +36,9 @@ func InsetCells(n, cell, before, after int) int {
 }
 
 func (w *Window) contentSize(width, height int) (int, int) {
+	if w.Snapped() {
+		return ContentSize(width+2, height+1, false)
+	}
 	return ContentSize(width, height, w.Tiled)
 }
 
@@ -68,9 +71,21 @@ func (w *Window) ContentHeight() int {
 	return ch
 }
 
-// BorderOffset returns the number of cells used by each border edge.
-// Returns 0 for tiled windows (no individual borders), 1 otherwise.
-func (w *Window) BorderOffset() int {
+// Snapped reports whether the window is snapped or maximized.
+func (w *Window) Snapped() bool { return w.SnapZone != 0 && !w.Tiled }
+
+// BorderX is the number of cells the left and the right border each take: 0
+// for a tiled or snapped window, 1 otherwise.
+func (w *Window) BorderX() int {
+	if w.Tiled || w.Snapped() {
+		return 0
+	}
+	return 1
+}
+
+// BorderY is the number of rows above the content: 0 for a tiled window, 1
+// for the title bar otherwise.
+func (w *Window) BorderY() int {
 	if w.Tiled {
 		return 0
 	}
@@ -82,7 +97,7 @@ func (w *Window) BorderOffset() int {
 // loop) and read by PTY-reader callbacks (the kitty/sixel passthroughs) that
 // must not touch the live fields while the update loop mutates them.
 type GeometrySnapshot struct {
-	X, Y, Width, Height, BorderOffset int
+	X, Y, Width, Height, BorderX, BorderY int
 	// ContentW/ContentH are the cells the guest has actually been told it has,
 	// which is not always Width and Height less the border allowance. Those two
 	// move apart whenever the layout changes a pane's drawable area before
@@ -111,14 +126,14 @@ func (w *Window) PublishGeometry() {
 	cur := w.geomSnap.Load()
 	if cur != nil && cur.X == w.X && cur.Y == w.Y &&
 		cur.Width == w.Width && cur.Height == w.Height &&
-		cur.BorderOffset == w.BorderOffset() &&
+		cur.BorderX == w.BorderX() && cur.BorderY == w.BorderY() &&
 		cur.ContentW == cw && cur.ContentH == ch {
 		return
 	}
 	w.geomSnap.Store(&GeometrySnapshot{
 		X: w.X, Y: w.Y, Width: w.Width, Height: w.Height,
-		BorderOffset: w.BorderOffset(),
-		ContentW:     cw, ContentH: ch,
+		BorderX: w.BorderX(), BorderY: w.BorderY(),
+		ContentW: cw, ContentH: ch,
 	})
 }
 
@@ -136,9 +151,8 @@ func (w *Window) LastGeometry() GeometrySnapshot {
 // ScreenToTerminal converts screen coordinates (X, Y) to terminal-relative coordinates.
 // Returns the terminal X, Y and whether the coordinates are within the content area.
 func (w *Window) ScreenToTerminal(screenX, screenY int) (termX, termY int, ok bool) {
-	off := w.BorderOffset()
-	termX = screenX - w.X - off
-	termY = screenY - w.Y - off
+	termX = screenX - w.X - w.BorderX()
+	termY = screenY - w.Y - w.BorderY()
 	ok = termX >= 0 && termY >= 0 && termX < w.ContentWidth() && termY < w.ContentHeight()
 	return
 }

@@ -885,6 +885,7 @@ func (m *OS) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	m.noteStateChange(msg)
 	m.noteProgramOutput(msg)
 	defer m.settleNest()
+	defer m.settleSnapped()
 	defer m.settleWindowModeOff()
 	defer m.noteDialog()
 	if _, ok := msg.(flushMsg); ok {

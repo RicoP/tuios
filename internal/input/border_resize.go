@@ -29,7 +29,7 @@ func armFloatingBorderResize(x, y int, o *app.OS) bool {
 		return false
 	}
 	w := o.Windows[idx]
-	if w.Zoomed {
+	if w.Zoomed || w.Snapped() {
 		return false
 	}
 	slop := borderSlop(o)

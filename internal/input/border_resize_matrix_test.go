@@ -7,7 +7,7 @@ import (
 )
 
 func dividerColumn(w *terminal.Window) int {
-	return w.X + w.Width - w.BorderOffset()
+	return w.X + w.Width - w.BorderX()
 }
 
 func send(m *app.OS, msg tea.Msg) *app.OS {

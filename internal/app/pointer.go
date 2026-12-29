@@ -86,8 +86,7 @@ func (m *OS) UpdatePointerForPosition(x, y int) {
 
 	win := m.Windows[topIdx]
 
-	borderOff := win.BorderOffset()
-	if borderOff == 0 {
+	if win.BorderX() == 0 {
 		m.SetPointerShape(PointerDefault)
 		return
 	}

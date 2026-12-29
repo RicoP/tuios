@@ -200,7 +200,7 @@ func paneCursor(w *terminal.Window) (int, int, bool) {
 	if w.Terminal == nil {
 		return 0, 0, false
 	}
-	border := w.BorderOffset()
+	left, top := w.BorderX(), w.BorderY()
 	inside := func(x, y int) bool {
 		return x >= 0 && y >= 0 && x < w.ContentWidth() && y < w.ContentHeight()
 	}
@@ -209,13 +209,13 @@ func paneCursor(w *terminal.Window) (int, int, bool) {
 		if !inside(x, y) {
 			return 0, 0, false
 		}
-		return w.X + border + x, w.Y + border + y, true
+		return w.X + left + x, w.Y + top + y, true
 	}
 	pos, _, ok := w.GuestCursor()
 	if !ok || !inside(pos.X, pos.Y) {
 		return 0, 0, false
 	}
-	return w.X + border + pos.X, w.Y + border + pos.Y, true
+	return w.X + left + pos.X, w.Y + top + pos.Y, true
 }
 
 // PointerToLayout maps a pointer on the screen to the layout frame when it is

@@ -346,6 +346,13 @@ type Window struct {
 	PTYDataChan chan struct{}
 
 	Tiled bool // True when window is in shared-border tiling mode (no individual borders)
+	// SnapZone is the layout.Snap the window is snapped or maximized to, zero
+	// while it is free. A snapped window draws its title bar and no other
+	// border.
+	SnapZone int
+	// RestoreX, RestoreY, RestoreWidth and RestoreHeight are where a snapped
+	// window was before, and where unsnapping puts it.
+	RestoreX, RestoreY, RestoreWidth, RestoreHeight int
 
 	// AgentState is the semantic agent state the daemon reports for this pane
 	// (working, needs_input, idle, done, errored, or empty for none). It is set

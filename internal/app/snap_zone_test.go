@@ -1,14 +1,18 @@
 package app
 
 import (
+	"strings"
 	"testing"
+
+	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/Gaurav-Gosain/tuios/internal/config"
 	"github.com/Gaurav-Gosain/tuios/internal/terminal"
 )
 
-// Sides snap to halves and corners to quarters. The top edge between the
-// corners does nothing: only the maximize button maximizes.
+// Sides snap to halves and corners to quarters. The top row between the
+// corners maximizes, and the rows just under it do nothing.
 func TestDragSnapZones(t *testing.T) {
 	const cols, rows = 120, 40
 	m := &OS{Settings: config.Global, Width: cols, Height: rows}
@@ -28,8 +32,11 @@ func TestDragSnapZones(t *testing.T) {
 		{right, top, SnapTopRight},
 		{left, bottom, SnapBottomLeft},
 		{right, bottom, SnapBottomRight},
-		{midX, top, NoSnap},
+		{midX, top, SnapFullScreen},
+		{midX, top + 1, NoSnap},
 		{midX, midY, NoSnap},
+		{midX, bottom, SnapBottom},
+		{midX, bottom - 1, NoSnap},
 	} {
 		if got := m.SnapZoneAt(c.x, c.y); got != c.want {
 			t.Errorf("dropped at %d,%d: got %v, want %v", c.x, c.y, got, c.want)
@@ -55,5 +62,29 @@ func TestToggleMaximizeRestores(t *testing.T) {
 	m.landSnapAnimations()
 	if w.X != 7 || w.Y != 3 || w.Width != 40 || w.Height != 12 {
 		t.Errorf("restored to %d,%d %dx%d, want 7,3 40x12", w.X, w.Y, w.Width, w.Height)
+	}
+}
+
+// A snapped window's title bar is one capsule across its width, with no border
+// corners, and its buttons answer where they are drawn.
+func TestSnappedTitleBarSpansTheWindow(t *testing.T) {
+	m := &OS{Settings: config.DefaultSettings(), Width: 120, Height: 40, CurrentWorkspace: 1, WorkspaceFocus: map[int]int{}}
+	w := newTestWindow(t, "bar", 40, 12)
+	w.Workspace = 1
+	w.SnapZone = int(SnapFullScreen)
+	w.CustomName = "htop"
+	m.Windows = []*terminal.Window{w}
+
+	row := []rune(ansi.Strip(m.snappedTitleBar(w, true, lipgloss.Color("#7dd3fc"))))
+	s := &m.Settings
+	if len(row) != w.Width || string(row[0]) != s.GetWindowPillLeft() || string(row[len(row)-1]) != s.GetWindowPillRight() {
+		t.Fatalf("title bar %q is %d cells, want a %d cell capsule", string(row), len(row), w.Width)
+	}
+	if text := string(row); !strings.Contains(text, "htop") || strings.ContainsAny(text, "╭╮─") {
+		t.Errorf("title bar %q", text)
+	}
+	rects := m.windowButtonRects[w.ID]
+	if len(rects) != 3 || rects[2].Action != WindowButtonClose || rects[2].X+rects[2].W != w.X+w.Width-1 {
+		t.Errorf("buttons %+v", rects)
 	}
 }

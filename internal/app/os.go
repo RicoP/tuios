@@ -103,7 +103,8 @@ const (
 	// SnapFullScreen maximizes window to full screen.
 	SnapFullScreen = layout.SnapFullScreen
 	// Unsnap restores window to its previous position.
-	Unsnap = layout.Unsnap
+	Unsnap     = layout.Unsnap
+	SnapBottom = layout.SnapBottom
 )
 
 // WindowLayout stores a window's position and size for workspace persistence
@@ -168,6 +169,10 @@ type OS struct {
 	ResizeStartY             int
 	DragOffsetX              int
 	DragOffsetY              int
+	dragFreed                int
+	dragParked               bool
+	dragRegrabbed            bool
+	snappedIn                layout.Rect
 	DragStartX               int // Track where drag started
 	DragStartY               int // Track where drag started
 	TiledX                   int // Original tiled position X
@@ -1020,7 +1025,6 @@ type OS struct {
 	scrollbackCopy        *scrollbackCopy
 	scrollbackPreview     *scrollbackCopy
 	scrollbackMouse       CopyMouseGesture
-	unmaximized           map[string]layout.Rect
 	programNamesAt        time.Time
 	// Command palette overlay
 	ShowCommandPalette  bool

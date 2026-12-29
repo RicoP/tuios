@@ -85,7 +85,7 @@ func barFrame(t *testing.T, m *OS, win *terminal.Window, focused bool) []string 
 func barGlyphs(t *testing.T, frame []string, win *terminal.Window) []string {
 	t.Helper()
 	x := scrollbarColumn(win)
-	top := win.Y + win.BorderOffset()
+	top := win.Y + win.BorderY()
 	glyphs := make([]string, win.ContentHeight())
 	for i := range glyphs {
 		row := []rune(ansi.Strip(frame[top+i]))
@@ -108,7 +108,7 @@ func TestScrollbarIsClippedToTheContentRegion(t *testing.T) {
 	scrollBack(t, win, 100)
 	m := newTestOS(win)
 
-	barX := win.X + win.Width - 1 - win.BorderOffset()
+	barX := win.X + win.Width - 1 - win.BorderX()
 	if layer := m.renderScrollbarLayer(win, barX, 1, true); layer != nil {
 		t.Errorf("bar drawn at %d with the band starting at %d: it would land in the rail",
 			layer.GetX(), barX)
@@ -280,7 +280,7 @@ func TestScrollbarDragRoundTripsThroughTheRenderer(t *testing.T) {
 			scrollBack(t, win, 200)
 
 			withScrollbarStyle(t, nil, style, func() {
-				top := win.Y + win.BorderOffset()
+				top := win.Y + win.BorderY()
 				_, thumbUnits, travel := scrollbarTravel(win.ContentHeight(), win.ScrollbackLenSync(), &config.Global)
 				perRow, _, _ := scrollbarTravel(win.ContentHeight(), win.ScrollbackLenSync(), &config.Global)
 				lastRow := top + (travel+thumbUnits)/perRow - (thumbUnits+perRow-1)/perRow

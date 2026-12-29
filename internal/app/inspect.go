@@ -187,9 +187,9 @@ func (m *OS) inspectSetOutline(args []string) error {
 			return errors.New("no pane " + strconv.Quote(pane) + " is in this session")
 		}
 		w := m.Windows[i]
-		off := w.BorderOffset()
-		r.X += w.X + off
-		r.Y += w.Y + off
+		offX, offY := w.BorderX(), w.BorderY()
+		r.X += w.X + offX
+		r.Y += w.Y + offY
 	}
 	label := ""
 	if len(args) > 5 {
@@ -323,7 +323,7 @@ func (m *OS) inspectPickInput(msg tea.Msg) bool {
 					if i >= 0 {
 						w := m.Windows[i]
 						data["pane"] = win
-						data["px"], data["py"] = mm.X-w.X-w.BorderOffset(), mm.Y-w.Y-w.BorderOffset()
+						data["px"], data["py"] = mm.X-w.X-w.BorderX(), mm.Y-w.Y-w.BorderY()
 					}
 				}
 			}

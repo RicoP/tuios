@@ -189,9 +189,9 @@ func (m *OS) RefreshTextSizing() {
 		}
 
 		screenTop := w.TopRowNumber()
-		borderOff := w.BorderOffset()
-		contentHeight := w.Height - 2*borderOff
-		contentWidth := w.Width - 2*borderOff
+		borderX, borderY := w.BorderX(), w.BorderY()
+		contentHeight := w.ContentHeight()
+		contentWidth := w.ContentWidth()
 
 		viewportTop := screenTop - w.ScrollbackOffset
 		viewportBottom := viewportTop + contentHeight
@@ -222,15 +222,15 @@ func (m *OS) RefreshTextSizing() {
 			visible := p.AbsLine >= viewportTop && p.AbsLine < viewportBottom
 			view := m.sessionView
 			wx, wy := w.X+view.dx, w.Y+view.dy
-			hostX := wx + borderOff + p.GuestX
-			hostY := wy + borderOff + (p.AbsLine - viewportTop)
+			hostX := wx + borderX + p.GuestX
+			hostY := wy + borderY + (p.AbsLine - viewportTop)
 			scaledWidth := p.TextLen * p.Scale
 			eraseCols := min(scaledWidth, 120)
 
 			if visible {
-				if hostY < wy+borderOff || hostY+p.Scale > wy+w.Height-borderOff {
+				if hostY < wy+borderY || hostY+p.Scale > wy+borderY+contentHeight {
 					visible = false
-				} else if hostX+scaledWidth > wx+borderOff+contentWidth {
+				} else if hostX+scaledWidth > wx+borderX+contentWidth {
 					visible = false
 				} else if hostY < 0 || hostX < 0 || hostY+p.Scale > screenHeight || hostX+scaledWidth > screenWidth {
 					visible = false
@@ -251,8 +251,8 @@ func (m *OS) RefreshTextSizing() {
 				eraseAt(&m.TextSizingState.pendingOutput, p.PlacedAtX, p.PlacedAtY, eraseCols, p.Scale)
 			}
 
-			contentTopY := wy + borderOff
-			contentEndX := wx + borderOff + contentWidth
+			contentTopY := wy + borderY
+			contentEndX := wx + borderX + contentWidth
 			emitOSC66(&m.TextSizingState.pendingOutput, hostX, hostY, p.Scale, scaledWidth, contentTopY, contentEndX, p.RawOSC)
 			p.PlacedAtX = hostX
 			p.PlacedAtY = hostY

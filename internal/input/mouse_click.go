@@ -390,6 +390,15 @@ func handleMouseClick(msg tea.MouseClickMsg, o *app.OS) (*app.OS, tea.Cmd) {
 		}
 	}
 
+	if mouse.Button == tea.MouseLeft && msg.Mod == 0 && Y == clickedWindow.Y && !clickedWindow.Tiled && !clickedWindow.IsPopup &&
+		registerClick(clickedWindow, X-clickedWindow.X, -1, o.DoubleClickWindow()) >= 2 {
+		clickedWindow.Clicks.N = 0
+		o.ToggleMaximize(clickedWindowIndex)
+		o.InteractionMode = false
+		o.SyncStateToDaemon()
+		return o, nil
+	}
+
 	if mouse.Button == tea.MouseLeft && (clickedWindow.InCopyMode() || o.Mode == app.TerminalMode) {
 		terminalX, terminalY, inContent := clickedWindow.ScreenToTerminal(X, Y)
 		if inContent {
@@ -439,7 +448,7 @@ func handleMouseClick(msg tea.MouseClickMsg, o *app.OS) (*app.OS, tea.Cmd) {
 		o.RightPressX, o.RightPressY = X, Y
 	}
 
-	if clickedWindow.Zoomed {
+	if clickedWindow.Zoomed || (clickedWindow.Snapped() && mouse.Button == tea.MouseRight) {
 		return o, nil
 	}
 
@@ -504,6 +513,7 @@ func beginWindowDrag(o *app.OS, idx, x, y int) {
 	o.InteractionMode = true
 	o.Dragging = true
 	o.DraggedWindowIndex = idx
+	o.StartWindowDrag()
 	o.DragStartX, o.DragStartY = x, y
 	o.DragOffsetX = x - win.X
 	o.DragOffsetY = y - win.Y

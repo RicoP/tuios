@@ -92,7 +92,7 @@ func (m *OS) multiCopySaveLayer() *lipgloss.Layer {
 	}
 	pal := theme.UIPtr()
 	bg := pal.Surface
-	off := fw.BorderOffset()
+	off := fw.BorderX()
 	width := max(fw.Width-2*off-2, 12)
 
 	var info string

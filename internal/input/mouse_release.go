@@ -190,11 +190,11 @@ func handleMouseRelease(msg tea.MouseReleaseMsg, o *app.OS) (*app.OS, tea.Cmd) {
 	if dragged := o.LiveWindowDrag(); dragged != nil {
 		mouse := msg.Mouse()
 		dragDistance := abs(mouse.X-o.DragStartX) + abs(mouse.Y-o.DragStartY)
-		if dragDistance >= o.DragThreshold() {
-			snapTo := o.DragSnapZone(dragged, mouse.X, mouse.Y, mouse.X-o.DragStartX)
+		if dragDistance >= o.DragThreshold() && !dragged.Snapped() {
+			snapTo := o.SnapZoneAt(mouse.X, mouse.Y)
 
 			if snapTo != app.NoSnap {
-				o.Snap(o.DraggedWindowIndex, snapTo)
+				o.DropSnap(o.DraggedWindowIndex, snapTo)
 			}
 		}
 		o.DraggedWindowIndex = -1

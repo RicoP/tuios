@@ -46,7 +46,7 @@ func TestTextSizingProbeLeavesTitleBarAlone(t *testing.T) {
 				t.Fatal("setup: the probe produced no passthrough output")
 			}
 
-			contentTop := win.Y + win.BorderOffset()
+			contentTop := win.Y + win.BorderY()
 			for _, mm := range cupRow.FindAllStringSubmatch(out, -1) {
 				row, _ := strconv.Atoi(mm[1])
 				if row-1 < contentTop {

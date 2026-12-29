@@ -550,7 +550,7 @@ func HandleCopyModeMouseMotion(cm *terminal.CopyMode, window *terminal.Window, m
 		terminalX, terminalY, inContent := window.ScreenToTerminal(mouseX, mouseY)
 
 		if !inContent {
-			borderOff := window.BorderOffset()
+			borderOff := window.BorderY()
 			contentTop := window.Y + borderOff
 			contentBottom := window.Y + borderOff + window.ContentHeight()
 

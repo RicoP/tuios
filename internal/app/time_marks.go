@@ -220,7 +220,7 @@ func (m *OS) renderTimeMarks() []*lipgloss.Layer {
 			continue
 		}
 		cw, ch := w.ContentWidth(), w.ContentHeight()
-		border := w.BorderOffset()
+		left, border := w.BorderX(), w.BorderY()
 		top := w.ScrollbackLenSync() - scrollbarViewOffset(w)
 		z := windowLayerZ(w, false) + 1
 		for _, l := range p.labels {
@@ -233,7 +233,7 @@ func (m *OS) renderTimeMarks() []*lipgloss.Layer {
 			if tw+2 > cw {
 				continue
 			}
-			sx := w.X + border + cw - tw - 1
+			sx := w.X + left + cw - tw - 1
 			sy := w.Y + border + y
 			if m.WindowAt(sx, sy) != i || m.WindowAt(sx+tw-1, sy) != i {
 				continue

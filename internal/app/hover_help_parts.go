@@ -184,9 +184,9 @@ func (m *OS) helpPaneComponents() []helpComponent {
 
 func (m *OS) helpPaneRects(w *terminal.Window) (pane, title, body image.Rectangle) {
 	pane = image.Rect(w.X, w.Y, w.X+w.Width, w.Y+w.Height)
-	off := w.BorderOffset()
-	body = image.Rect(w.X+off, w.Y+off, w.X+off+w.ContentWidth(), w.Y+off+w.ContentHeight())
-	if off > 0 && m.Settings.WindowTitlePosition != "hidden" && w.Height > 1 {
+	left, top := w.BorderX(), w.BorderY()
+	body = image.Rect(w.X+left, w.Y+top, w.X+left+w.ContentWidth(), w.Y+top+w.ContentHeight())
+	if top > 0 && m.Settings.WindowTitlePosition != "hidden" && w.Height > 1 {
 		if m.Settings.WindowTitlePosition == "bottom" {
 			title = image.Rect(w.X, w.Y+w.Height-1, w.X+w.Width, w.Y+w.Height)
 		} else {

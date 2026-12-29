@@ -27,6 +27,8 @@ const (
 	SnapFullScreen
 	// Unsnap is the centred box a snapped pane returns to.
 	Unsnap
+	// SnapBottom is the bottom half at the full width.
+	SnapBottom
 )
 
 // SnapEdge is how near an edge of the region, in cells, a drop has to land
@@ -61,9 +63,9 @@ func SnapZoneAt(region Rect, x, y int) Snap {
 	return NoSnap
 }
 
-// SnapBounds is the rectangle snap q fills in region. The halves split the
-// width with the odd cell on the right, and the quarters split the height
-// with the odd row at the bottom. NoSnap and Unsnap are the centred box half
+// SnapBounds is the rectangle snap q fills in region. The halves and quarters
+// split the width with the odd cell on the right, and the quarters split the
+// height with the odd row at the bottom. NoSnap and Unsnap are the centred box half
 // the region's size.
 func SnapBounds(region Rect, q Snap) Rect {
 	halfWidth := region.W / 2
@@ -78,13 +80,15 @@ func SnapBounds(region Rect, q Snap) Rect {
 	case SnapTopLeft:
 		return Rect{X: region.X, Y: region.Y, W: halfWidth, H: halfHeight}
 	case SnapTopRight:
-		return Rect{X: midX, Y: region.Y, W: halfWidth, H: halfHeight}
+		return Rect{X: midX, Y: region.Y, W: region.W - halfWidth, H: halfHeight}
 	case SnapBottomLeft:
 		return Rect{X: region.X, Y: halfHeight + region.Y, W: halfWidth, H: region.H - halfHeight}
 	case SnapBottomRight:
-		return Rect{X: midX, Y: halfHeight + region.Y, W: halfWidth, H: region.H - halfHeight}
+		return Rect{X: midX, Y: halfHeight + region.Y, W: region.W - halfWidth, H: region.H - halfHeight}
 	case SnapFullScreen:
 		return region
+	case SnapBottom:
+		return Rect{X: region.X, Y: halfHeight + region.Y, W: region.W, H: region.H - halfHeight}
 	default:
 		return Rect{X: region.X + region.W/4, Y: region.H/4 + region.Y, W: halfWidth, H: halfHeight}
 	}

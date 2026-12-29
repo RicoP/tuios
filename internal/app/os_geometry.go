@@ -1,89 +1,149 @@
 package app
 
 import (
+	"charm.land/lipgloss/v2"
 	"github.com/Gaurav-Gosain/tuios/internal/config"
 	"github.com/Gaurav-Gosain/tuios/internal/layout"
 	"github.com/Gaurav-Gosain/tuios/internal/session"
 	"github.com/Gaurav-Gosain/tuios/internal/terminal"
+	"github.com/Gaurav-Gosain/tuios/internal/theme"
 )
 
-// Snap snaps the window at index i to the specified position.
+// Snap puts window i in a snap zone, remembering where it was. Unsnap and
+// NoSnap give a snapped window that place back.
 func (m *OS) Snap(i int, quarter SnapQuarter) *OS {
 	if i < 0 || i >= len(m.Windows) {
 		return m
+	}
+	w := m.Windows[i]
+	if (quarter == Unsnap || quarter == NoSnap) && w.Snapped() {
+		m.Unsnap(i)
+		return m
+	}
+	if quarter != Unsnap && quarter != NoSnap {
+		m.landSnapAnimations()
+		if !w.Snapped() {
+			w.RestoreX, w.RestoreY, w.RestoreWidth, w.RestoreHeight = w.X, w.Y, w.Width, w.Height
+		}
+		w.SnapZone = int(quarter)
+		w.InvalidateCache()
 	}
 
 	anim := m.CreateSnapAnimation(i, quarter)
 	if anim != nil {
 		m.addAnimation(anim)
 	} else {
-		win := m.Windows[i]
 		_, _, targetWidth, targetHeight := m.calculateSnapBounds(quarter)
-
-		targetWidth = max(targetWidth, config.DefaultWindowWidth)
-		targetHeight = max(targetHeight, config.DefaultWindowHeight)
-
-		if win.Width != targetWidth || win.Height != targetHeight {
-			win.Resize(targetWidth, targetHeight)
-		}
+		w.Resize(max(targetWidth, config.DefaultWindowWidth), max(targetHeight, config.DefaultWindowHeight))
 	}
 
 	return m
 }
 
+// Unsnap puts a snapped window back where it was, at once.
+func (m *OS) Unsnap(i int) {
+	if i < 0 || i >= len(m.Windows) || !m.Windows[i].Snapped() {
+		return
+	}
+	w := m.Windows[i]
+	m.CancelAnimationsForWindow(w)
+	back := layout.IntoView(m.restoreRect(w), m.snapRegion())
+	w.SnapZone = 0
+	w.X, w.Y = back.X, back.Y
+	w.Resize(back.W, back.H)
+	w.InvalidateCache()
+	m.MarkAllDirty()
+}
+
+func (m *OS) restoreRect(w *terminal.Window) layout.Rect {
+	if w.RestoreWidth > 0 && w.RestoreHeight > 0 {
+		return layout.Rect{X: w.RestoreX, Y: w.RestoreY, W: w.RestoreWidth, H: w.RestoreHeight}
+	}
+	r := m.snapRegion()
+	return layout.Rect{X: r.X + r.W/4, Y: r.Y + r.H/4, W: r.W / 2, H: r.H / 2}
+}
+
+// DragUnsnap frees a snapped window a title bar drag is pulling away, with
+// the pointer at (x, y). It takes its old size and sits with its title bar
+// under the pointer, clear of the buttons, and it returns the pointer's
+// column within the window.
+func (m *OS) DragUnsnap(w *terminal.Window, x, y int) (grabX int) {
+	m.CancelAnimationsForWindow(w)
+	back := m.restoreRect(w)
+	grab := (x - w.X) * back.W / max(w.Width, 1)
+
+	buttons, _ := m.buildWindowButtons(theme.UIPtr().Accent, w, false)
+	margin := lipgloss.Width(buttons) + 3
+	lo, hi := 2, back.W-3
+	if m.Settings.WindowButtonPosition == config.WindowButtonPositionLeft {
+		lo = margin
+	} else {
+		hi = back.W - margin
+	}
+	grab = min(max(grab, lo), max(hi, lo))
+
+	w.SnapZone = 0
+	w.X, w.Y = x-grab, y
+	w.Resize(back.W, back.H)
+	w.InvalidateCache()
+	m.MarkAllDirty()
+	return grab
+}
+
+// RefitSnapped gives every snapped window its zone again, after the region
+// the windows share changed size.
+func (m *OS) RefitSnapped() {
+	for _, w := range m.Windows {
+		if w == nil || !w.Snapped() || w.IsBeingManipulated || m.snapInFlight(w) != nil {
+			continue
+		}
+		x, y, width, height := m.calculateSnapBounds(SnapQuarter(w.SnapZone))
+		width, height = max(width, config.DefaultWindowWidth), max(height, config.DefaultWindowHeight)
+		if w.X != x || w.Y != y || w.Width != width || w.Height != height {
+			w.X, w.Y = x, y
+			w.Resize(width, height)
+			w.InvalidateCache()
+			m.MarkAllDirty()
+		}
+	}
+}
+
+func (m *OS) settleSnapped() {
+	if region := m.snapRegion(); region != m.snappedIn && m.Width > 0 && m.Height > 0 {
+		m.snappedIn = region
+		m.RefitSnapped()
+	}
+}
+
 // SnapZoneAt is where a window dragged to (x, y) lands: a half on a side edge,
-// a quarter in a corner, and where it was left otherwise. The top edge alone is
-// no zone: only the maximize button maximizes.
+// a quarter in a corner, the whole screen on the top row, the bottom half on
+// the bottom row or below, and where it was left otherwise.
 func (m *OS) SnapZoneAt(x, y int) SnapQuarter {
-	zone := layout.SnapZoneAt(m.snapRegion(), x, y)
-	if zone == SnapFullScreen {
+	region := m.snapRegion()
+	zone := layout.SnapZoneAt(region, x, y)
+	if zone == SnapFullScreen && y > region.Y {
 		return NoSnap
+	}
+	if zone == NoSnap && y >= region.Y+region.H-1 {
+		return SnapBottom
 	}
 	return zone
 }
 
-// DragSnapZone is where dropping w lands after a drag of dx columns with the
-// pointer at (x, y). The pointer on a side edge snaps, and so does the window
-// itself pushed past that edge, into a side panel or off the screen.
-func (m *OS) DragSnapZone(w *terminal.Window, x, y, dx int) SnapQuarter {
-	const overhang = 3
-	region := m.snapRegion()
-	switch {
-	case dx > 0 && w.X+w.Width >= region.X+region.W+overhang:
-		x = region.X + region.W
-	case dx < 0 && w.X <= region.X-overhang:
-		x = region.X
-	}
-	return m.SnapZoneAt(x, y)
-}
-
-// ToggleMaximize maximizes window i, or puts a maximized window back where it
-// was: the title bar's maximize button.
+// ToggleMaximize maximizes window i, or puts a snapped or maximized window
+// back where it was: the title bar's maximize button and a double click on
+// the title bar.
 func (m *OS) ToggleMaximize(i int) {
 	if i < 0 || i >= len(m.Windows) {
 		return
 	}
 	m.FocusWindow(i)
 	m.landSnapAnimations()
-	w := m.Windows[i]
-	full := layout.Rect{}
-	full.X, full.Y, full.W, full.H = m.calculateSnapBounds(SnapFullScreen)
-	if (layout.Rect{X: w.X, Y: w.Y, W: w.Width, H: w.Height}) != full {
-		if m.unmaximized == nil {
-			m.unmaximized = map[string]layout.Rect{}
-		}
-		m.unmaximized[w.ID] = layout.Rect{X: w.X, Y: w.Y, W: w.Width, H: w.Height}
-		m.Snap(i, SnapFullScreen)
+	if m.Windows[i].Snapped() {
+		m.Unsnap(i)
 		return
 	}
-	back, ok := m.unmaximized[w.ID]
-	if !ok {
-		back = layout.Rect{X: full.X + full.W/4, Y: full.Y + full.H/4, W: full.W / 2, H: full.H / 2}
-	}
-	delete(m.unmaximized, w.ID)
-	if anim := m.newSnapAnimation(w, back.X, back.Y, back.W, back.H, m.Settings.GetAnimationDuration()); anim != nil {
-		m.addAnimation(anim)
-	}
+	m.Snap(i, SnapFullScreen)
 }
 
 func (m *OS) snapRegion() layout.Rect {
