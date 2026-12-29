@@ -54,7 +54,7 @@ func TestDragToTheTopMaximizes(t *testing.T) {
 // Dragging the title bar of a snapped window gives it its old size, with the
 // title bar under the pointer and the pointer clear of the buttons.
 func TestDraggingASnappedTitleBarFreesIt(t *testing.T) {
-	for name, grab := range map[string]int{"left end": 1, "middle": 60, "near the buttons": 100} {
+	for name, grab := range map[string]int{"left end": 7, "middle": 60, "near the buttons": 100} {
 		t.Run(name, func(t *testing.T) {
 			m, w := freeWindow(t)
 			m.ToggleMaximize(0)
@@ -131,4 +131,47 @@ func TestTheTaskbarSnapsWhileDragging(t *testing.T) {
 	wantRect(t, w, region.X, region.Y+half, region.W, region.H-half)
 	m.ToggleMaximize(0)
 	wantRect(t, w, 20, 8, 60, 15)
+}
+
+// Every zone behaves alike: the window takes the zone while the pointer is in
+// it, gives its old size back when the pointer leaves, and the maximize button
+// returns a dropped one to where the drag began.
+func TestEveryZonePreviewsWhileDragging(t *testing.T) {
+	probe, _ := freeWindow(t)
+	r := usableForTest(probe)
+	right, bottom, midX, midY := r.X+r.W-1, r.Y+r.H, r.X+r.W/2, r.Y+r.H/2
+	for name, c := range map[string]struct {
+		x, y int
+		zone app.SnapQuarter
+	}{
+		"left":         {r.X, midY, app.SnapLeft},
+		"right":        {right, midY, app.SnapRight},
+		"top":          {midX, r.Y, app.SnapFullScreen},
+		"bottom":       {midX, bottom, app.SnapBottom},
+		"top left":     {r.X, r.Y, app.SnapTopLeft},
+		"top right":    {right, r.Y, app.SnapTopRight},
+		"bottom left":  {r.X, bottom, app.SnapBottomLeft},
+		"bottom right": {right, bottom, app.SnapBottomRight},
+	} {
+		t.Run(name, func(t *testing.T) {
+			m, w := freeWindow(t)
+
+			HandleInput(clickMsg(30, 8), m)
+			HandleInput(motionMsg(c.x, c.y), m)
+			if w.SnapZone != int(c.zone) {
+				t.Fatalf("zone %d while dragging, want %d", w.SnapZone, c.zone)
+			}
+			HandleInput(motionMsg(midX, midY), m)
+			if w.Snapped() || w.Width != 60 || w.Height != 15 || w.Y != midY {
+				t.Fatalf("snapped=%v %dx%d at y=%d after leaving", w.Snapped(), w.Width, w.Height, w.Y)
+			}
+			HandleInput(motionMsg(c.x, c.y), m)
+			HandleInput(releaseMsg(c.x, c.y), m)
+			if w.SnapZone != int(c.zone) {
+				t.Fatalf("zone %d after the drop, want %d", w.SnapZone, c.zone)
+			}
+			m.ToggleMaximize(0)
+			wantRect(t, w, 20, 8, 60, 15)
+		})
+	}
 }
