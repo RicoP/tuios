@@ -2087,6 +2087,9 @@ func (m *OS) dispatchMsg(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 		}
 		m.frameRate.paneKey = false
 		newModel, cmd := handler(input, m)
+		if _, pressed := msg.(tea.MouseClickMsg); pressed {
+			m.releaseHoldWithoutGesture()
+		}
 		if shakeCmd != nil {
 			cmd = batchCmds(cmd, shakeCmd)
 		}

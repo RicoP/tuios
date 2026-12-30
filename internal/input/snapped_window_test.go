@@ -175,3 +175,21 @@ func TestEveryZonePreviewsWhileDragging(t *testing.T) {
 		})
 	}
 }
+
+// A press that starts no drag or resize must not hold back pane sizes: the
+// side panel button resizes panes, and its release can go missing.
+func TestOnlyAGestureHoldsPaneSizesAfterAPress(t *testing.T) {
+	m, w := freeWindow(t)
+	app.SetInputHandler(HandleInput)
+
+	m.Update(clickMsg(2, 2))
+	if m.AnnounceGestureHeld() {
+		t.Error("a press that starts no gesture left pane sizes held")
+	}
+	m.Update(releaseMsg(2, 2))
+
+	m.Update(clickMsg(w.X+10, w.Y))
+	if !m.AnnounceGestureHeld() {
+		t.Error("a title bar drag does not hold pane sizes")
+	}
+}

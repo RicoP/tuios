@@ -51,6 +51,12 @@ func (m *OS) releaseGestureAnnouncements() {
 	}
 }
 
+func (m *OS) releaseHoldWithoutGesture() {
+	if !m.Dragging && !m.Resizing && !m.CtrlDragPending && !m.SidebarEdge.Active {
+		m.releaseGestureAnnouncements()
+	}
+}
+
 // ReleaseGestureAnnouncements is releaseGestureAnnouncements for the input
 // package, whose mouse release handler ends the gesture after the drop has been
 // laid out.
