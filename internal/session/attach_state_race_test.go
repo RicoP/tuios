@@ -176,19 +176,20 @@ func TestAStateChangeAfterAnAttachReachesTheAttachingClientOnce(t *testing.T) {
 	})
 
 	second := attachTUI(t, sp, "geo")
-	got := make(chan bool, 16)
+	got := make(chan *SessionState, 16)
 	second.OnStateSync(func(s *SessionState, _, _ string) {
-		got <- s.PaneGeometry != nil && s.PaneGeometry.SharedBorders
+		got <- s
 	})
 	second.StartReadLoop()
 
-	copies := 0
+	copies, version := 0, 0
+	carries := func(s *SessionState) bool { return s.PaneGeometry != nil && s.PaneGeometry.SharedBorders }
 	deadline := time.After(5 * time.Second)
 	for copies == 0 {
 		select {
-		case shared := <-got:
-			if shared {
-				copies++
+		case s := <-got:
+			if carries(s) {
+				copies, version = 1, s.Version
 			}
 		case <-deadline:
 			t.Fatal("a state pushed just after this client attached never reached it")
@@ -197,8 +198,8 @@ func TestAStateChangeAfterAnAttachReachesTheAttachingClientOnce(t *testing.T) {
 	settle := time.After(time.Second)
 	for {
 		select {
-		case shared := <-got:
-			if shared {
+		case s := <-got:
+			if carries(s) && s.Version == version {
 				copies++
 			}
 		case <-settle:

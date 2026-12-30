@@ -159,6 +159,10 @@ func (p *PTY) runScreenLook() {
 func (p *PTY) stopScreenSettle() {
 	p.screenSettleMu.Lock()
 	defer p.screenSettleMu.Unlock()
+	if p.programLook != nil {
+		p.programLook.Stop()
+		p.programLook = nil
+	}
 	if p.screenSettle != nil {
 		p.screenSettle.Stop()
 		p.screenSettle = nil

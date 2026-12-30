@@ -1006,6 +1006,16 @@ func (d *Daemon) onSessionCreated(s *Session) {
 			}
 			return
 		}
+		if ev.Type == EventOutput && d.agentDetectInterval > 0 {
+			if pty := s.GetPTY(ev.PTYID); pty != nil {
+				ptyID := ev.PTYID
+				pty.armProgramLook(func() {
+					if d.ctx.Err() == nil {
+						s.refreshProgramName(ptyID, d.foregroundResolver(s))
+					}
+				})
+			}
+		}
 		if ev.Type == EventOutput && d.agentsOff.Load() {
 			if pty := s.GetPTY(ev.PTYID); pty != nil {
 				pty.takeAgentProgress()

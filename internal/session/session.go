@@ -1306,6 +1306,7 @@ type PTY struct {
 	screenSettleMu sync.Mutex
 	screenSettle   *time.Timer
 	screenLook     func()
+	programLook    *time.Timer
 
 	agentProgress atomic.Int64
 	lastProgress  atomic.Int64

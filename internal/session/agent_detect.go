@@ -566,20 +566,7 @@ func (s *Session) detectionPass(st *SessionState, readings map[string]detectRead
 		}
 		info, running := r.info, r.running
 		fg := foregroundCommand(info, running, shell)
-		if cmd := ClampDisplayText(fg); cmd != w.ForegroundCmd {
-			if write {
-				w.ForegroundCmd = cmd
-			}
-			out.labels++
-		}
-		name := ClampDisplayText(untitledProgram(info, running, r.titledBy))
-		command := ClampDisplayText(programCommand(name, info.argv))
-		if name != w.ProgramName || command != w.ProgramCommand {
-			if write {
-				w.ProgramName, w.ProgramCommand = name, command
-			}
-			out.labels++
-		}
+		out.labels += applyForegroundNames(w, info, running, shell, r.titledBy, write)
 		if syncSSHOffer(w, r, write) {
 			out.labels++
 		}
