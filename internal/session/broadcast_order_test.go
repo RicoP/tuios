@@ -19,6 +19,7 @@ import (
 func TestBroadcastsReachAPeerInTheOrderTheyWereMade(t *testing.T) {
 	d, _ := startTestDaemon(t)
 	sess := makeSessionWithWindow(t, d, "ordered")
+	waitForProgramName(t, sess)
 	pusher := attachTestClient(t, "ordered")
 	watcher := attachTestClient(t, "ordered")
 
@@ -67,5 +68,16 @@ func TestBroadcastsReachAPeerInTheOrderTheyWereMade(t *testing.T) {
 	}
 	if len(seen) != pushes {
 		t.Fatalf("the peer saw %d syncs for %d pushes", len(seen), pushes)
+	}
+}
+
+func waitForProgramName(t *testing.T, sess *Session) {
+	t.Helper()
+	deadline := time.Now().Add(10 * time.Second)
+	for sess.GetState().Windows[0].ProgramName == "" {
+		if time.Now().After(deadline) {
+			t.Fatal("the pane's program was never named")
+		}
+		time.Sleep(10 * time.Millisecond)
 	}
 }

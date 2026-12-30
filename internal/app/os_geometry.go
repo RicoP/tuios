@@ -90,11 +90,11 @@ func (m *OS) DragUnsnap(w *terminal.Window, x, y int) (grabX int) {
 	return grab
 }
 
-// RefitSnapped gives every snapped window its zone again, after the region
-// the windows share changed size.
-func (m *OS) RefitSnapped() {
+// RefitSnapped gives every snapped window the rectangle of its zone, and
+// reports whether any of them had another one.
+func (m *OS) RefitSnapped() (changed bool) {
 	for _, w := range m.Windows {
-		if w == nil || !w.Snapped() || w.IsBeingManipulated || m.snapInFlight(w) != nil {
+		if w == nil || !w.Snapped() || w.Zoomed || w.IsBeingManipulated || m.snapInFlight(w) != nil {
 			continue
 		}
 		x, y, width, height := m.calculateSnapBounds(SnapQuarter(w.SnapZone))
@@ -104,14 +104,21 @@ func (m *OS) RefitSnapped() {
 			w.Resize(width, height)
 			w.InvalidateCache()
 			m.MarkAllDirty()
+			changed = true
 		}
 	}
+	return changed
 }
 
 func (m *OS) settleSnapped() {
-	if region := m.snapRegion(); region != m.snappedIn && m.Width > 0 && m.Height > 0 {
-		m.snappedIn = region
-		m.RefitSnapped()
+	if m.Width <= 0 || m.Height <= 0 {
+		return
+	}
+	region := m.snapRegion()
+	moved := region != m.snappedIn
+	m.snappedIn = region
+	if m.RefitSnapped() && moved {
+		m.SyncStateToDaemon()
 	}
 }
 
@@ -235,7 +242,7 @@ func (m *OS) ClampWindowsToView() {
 	clampedCount := 0
 
 	for _, win := range m.Windows {
-		if win.Workspace != m.CurrentWorkspace || win.Minimized {
+		if win.Workspace != m.CurrentWorkspace || win.Minimized || (win.Snapped() && !win.Zoomed) {
 			continue
 		}
 

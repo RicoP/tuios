@@ -513,7 +513,7 @@ func (m *OS) adoptSidebarState(state *session.SessionState) {
 }
 
 func (m *OS) updateWindowFromState(w *terminal.Window, ws *session.WindowState) {
-	adoptGeometry := !ws.Unplaced && !ws.Zoomed && !ws.Popup
+	adoptGeometry := !ws.Unplaced && !ws.Zoomed && !ws.Popup && ws.SnapZone == 0
 	if adoptGeometry && w == m.LiveWindowDrag() {
 		adoptGeometry = false
 	}

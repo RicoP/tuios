@@ -8,6 +8,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/Gaurav-Gosain/tuios/internal/config"
+	"github.com/Gaurav-Gosain/tuios/internal/session"
 	"github.com/Gaurav-Gosain/tuios/internal/terminal"
 )
 
@@ -86,5 +87,30 @@ func TestSnappedTitleBarSpansTheWindow(t *testing.T) {
 	rects := m.windowButtonRects[w.ID]
 	if len(rects) != 3 || rects[2].Action != WindowButtonClose || rects[2].X+rects[2].W != w.X+w.Width-1 {
 		t.Errorf("buttons %+v", rects)
+	}
+}
+
+// A snapped window's rectangle comes from its zone, whatever an older state
+// from the daemon says: the daemon can echo the layout of a side panel that
+// has since closed.
+func TestASnappedWindowIgnoresStaleDaemonGeometry(t *testing.T) {
+	m := &OS{Settings: config.DefaultSettings(), Width: 120, Height: 40, CurrentWorkspace: 1, WorkspaceFocus: map[int]int{}}
+	m.Settings.Motion = config.MotionNone
+	w := newTestWindow(t, "stale", 40, 12)
+	w.Workspace = 1
+	m.Windows = []*terminal.Window{w}
+	m.Snap(0, SnapTopLeft)
+	m.landSnapAnimations()
+	width := w.Width
+
+	m.updateWindowFromState(w, &session.WindowState{ID: w.ID, Workspace: 1, Width: width + 12, Height: w.Height, SnapZone: w.SnapZone})
+	if w.Width != width {
+		t.Errorf("the stale state made the window %d wide, want %d", w.Width, width)
+	}
+
+	w.Resize(width+12, w.Height)
+	m.settleSnapped()
+	if w.Width != width {
+		t.Errorf("window stayed %d wide, want %d", w.Width, width)
 	}
 }

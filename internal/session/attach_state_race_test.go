@@ -117,7 +117,7 @@ func TestAStateChangeDuringAnAttachReachesTheAttachingClient(t *testing.T) {
 // connState.missedStateSync, the client is sent the push twice.
 func TestAStateChangeAfterAnAttachReachesTheAttachingClientOnce(t *testing.T) {
 	d, sp := startTestDaemon(t)
-	makeSessionWithWindow(t, d, "geo")
+	waitForProgramName(t, makeSessionWithWindow(t, d, "geo"))
 
 	conn, err := net.DialTimeout("unix", sp, 3*time.Second)
 	if err != nil {
@@ -176,20 +176,19 @@ func TestAStateChangeAfterAnAttachReachesTheAttachingClientOnce(t *testing.T) {
 	})
 
 	second := attachTUI(t, sp, "geo")
-	got := make(chan *SessionState, 16)
+	got := make(chan bool, 16)
 	second.OnStateSync(func(s *SessionState, _, _ string) {
-		got <- s
+		got <- s.PaneGeometry != nil && s.PaneGeometry.SharedBorders
 	})
 	second.StartReadLoop()
 
-	copies, version := 0, 0
-	carries := func(s *SessionState) bool { return s.PaneGeometry != nil && s.PaneGeometry.SharedBorders }
+	copies := 0
 	deadline := time.After(5 * time.Second)
 	for copies == 0 {
 		select {
-		case s := <-got:
-			if carries(s) {
-				copies, version = 1, s.Version
+		case shared := <-got:
+			if shared {
+				copies++
 			}
 		case <-deadline:
 			t.Fatal("a state pushed just after this client attached never reached it")
@@ -198,8 +197,8 @@ func TestAStateChangeAfterAnAttachReachesTheAttachingClientOnce(t *testing.T) {
 	settle := time.After(time.Second)
 	for {
 		select {
-		case s := <-got:
-			if carries(s) && s.Version == version {
+		case shared := <-got:
+			if shared {
 				copies++
 			}
 		case <-settle:
