@@ -2178,6 +2178,12 @@ func (m *OS) dispatchMsg(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 		m.endResizeDeferral()
 		return m, m.LauncherIconWork()
 
+	case PivotRestedMsg:
+		if msg.Gen == m.pivotDrag.gen {
+			m.EndPivotMove()
+		}
+		return m, nil
+
 	case InteractionSettledMsg:
 		if !m.Dragging && !m.Resizing {
 			m.InteractionMode = false

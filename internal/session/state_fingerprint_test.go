@@ -2,6 +2,8 @@ package session
 
 import (
 	"testing"
+
+	"github.com/Gaurav-Gosain/tuios/internal/layout"
 )
 
 func fingerprintFixture() *SessionState {
@@ -102,6 +104,7 @@ func TestStateFingerprintNoticesEveryChange(t *testing.T) {
 		"stack ratio":       func(s *SessionState) { s.WorkspaceStackRatio[1] = 0.31 },
 		"stack added":       func(s *SessionState) { s.WorkspaceStackRatio[6] = 0.5 },
 		"stack dropped":     func(s *SessionState) { delete(s.WorkspaceStackRatio, 5) },
+		"pivot":             func(s *SessionState) { s.WorkspacePivots = map[int]layout.Pivot{1: {DX: 0.1}} },
 		"workspace custom":  func(s *SessionState) { s.WorkspaceHasCustom[1] = false },
 		"custom added":      func(s *SessionState) { s.WorkspaceHasCustom[6] = true },
 		"custom dropped":    func(s *SessionState) { delete(s.WorkspaceHasCustom, 5) },

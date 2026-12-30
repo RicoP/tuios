@@ -112,6 +112,7 @@ func (m *OS) renumberLocalWorkspaces(newOf map[int]int) {
 	m.WorkspaceLayoutMode = session.RenumberWorkspaceMap(m.WorkspaceLayoutMode, newOf)
 	m.WorkspaceMasterRatio = session.RenumberWorkspaceMap(m.WorkspaceMasterRatio, newOf)
 	m.WorkspaceStackRatio = session.RenumberWorkspaceMap(m.WorkspaceStackRatio, newOf)
+	m.WorkspacePivots = session.RenumberWorkspaceMap(m.WorkspacePivots, newOf)
 	m.WorkspaceMasterSplits = session.RenumberWorkspaceMap(m.WorkspaceMasterSplits, newOf)
 	m.WorkspaceNames = session.RenumberWorkspaceMap(m.WorkspaceNames, newOf)
 	m.WorkspaceAccents = session.RenumberWorkspaceMap(m.WorkspaceAccents, newOf)

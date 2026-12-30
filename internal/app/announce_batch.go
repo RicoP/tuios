@@ -52,7 +52,7 @@ func (m *OS) releaseGestureAnnouncements() {
 }
 
 func (m *OS) releaseHoldWithoutGesture() {
-	if !m.Dragging && !m.Resizing && !m.CtrlDragPending && !m.SidebarEdge.Active {
+	if !m.Dragging && !m.Resizing && !m.CtrlDragPending && !m.SidebarEdge.Active && !m.pivotDrag.active {
 		m.releaseGestureAnnouncements()
 	}
 }
@@ -71,7 +71,7 @@ func (m *OS) ReleaseGestureAnnouncements() { m.releaseGestureAnnouncements() }
 func (m *OS) AnnounceGestureHeld() bool { return m.announceGestureHeld }
 
 func (m *OS) staleAnnounceHold() bool {
-	if !m.announceGestureHeld {
+	if !m.announceGestureHeld || m.pivotDrag.active {
 		return false
 	}
 	return !m.pointerDown || m.lastPointerAt.IsZero() ||

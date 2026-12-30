@@ -862,6 +862,9 @@ type SessionState struct {
 	// panes split the height equally, which is what every client did before the
 	// field existed, so an older peer that never sends it changes nothing.
 	WorkspaceStackRatio map[int]float64 `json:"workspace_stack_ratio,omitempty"`
+	// WorkspacePivots is where the snapped windows of each workspace meet. A
+	// workspace with no entry has it in the middle.
+	WorkspacePivots map[int]layout.Pivot `json:"workspace_pivots,omitempty"`
 	// WorkspaceMasterSplits is the size of every other master-stack pane a
 	// user resized, keyed by workspace: the masters' shares, the stack's, and
 	// the grid's rows and cells. See layout.MasterSplits. It is session state
@@ -2961,6 +2964,7 @@ func (s *Session) snapshotStateLocked() *SessionState {
 	if s.state.WorkspaceStackRatio != nil {
 		stateCopy.WorkspaceStackRatio = maps.Clone(s.state.WorkspaceStackRatio)
 	}
+	stateCopy.WorkspacePivots = maps.Clone(s.state.WorkspacePivots)
 	if s.state.WorkspaceMasterSplits != nil {
 		stateCopy.WorkspaceMasterSplits = cloneMasterSplits(s.state.WorkspaceMasterSplits)
 	}

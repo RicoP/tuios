@@ -281,6 +281,12 @@ func StateFingerprint(s *SessionState) uint64 {
 		h.num(k)
 		h.f64(s.WorkspaceMasterRatio[k])
 	}
+	h.num(len(s.WorkspacePivots))
+	for _, k := range sortedIntKeys(s.WorkspacePivots) {
+		h.num(k)
+		h.f64(s.WorkspacePivots[k].DX)
+		h.f64(s.WorkspacePivots[k].DY)
+	}
 	h.num(len(s.WorkspaceStackRatio))
 	for _, k := range sortedIntKeys(s.WorkspaceStackRatio) {
 		h.num(k)

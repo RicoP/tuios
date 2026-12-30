@@ -49,6 +49,7 @@ func HandleInput(msg tea.Msg, o *app.OS) (tea.Model, tea.Cmd) {
 	case tea.PasteEndMsg:
 		return o, nil
 	case tea.MouseClickMsg:
+		o.EndPivotMove()
 		defer o.DialogClickDone()
 		if !o.CaptureActive() {
 			if key := o.DialogHintKeyAt(msg.X, msg.Y); key != "" && msg.Button == tea.MouseLeft {

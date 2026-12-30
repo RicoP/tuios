@@ -63,6 +63,11 @@ func retainDaemonExclusive(incoming, canonical *SessionState) {
 			}
 		}
 	}
+	if len(canonical.WorkspacePivots) > 0 {
+		merged := maps.Clone(canonical.WorkspacePivots)
+		maps.Copy(merged, incoming.WorkspacePivots)
+		incoming.WorkspacePivots = merged
+	}
 	if len(canonical.WorkspaceStackRatio) > 0 {
 		if incoming.WorkspaceStackRatio == nil {
 			incoming.WorkspaceStackRatio = make(map[int]float64, len(canonical.WorkspaceStackRatio))

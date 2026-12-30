@@ -190,7 +190,11 @@ func FilterMouseMotion(model tea.Model, msg tea.Msg) tea.Msg {
 	mouse := mm.Mouse()
 	m.NotePointerSeen(mouse.X, mouse.Y)
 
-	if m.Dragging || m.Resizing {
+	if m.Dragging || m.Resizing || m.pivotDrag.active {
+		return msg
+	}
+
+	if mouse.Mod == tea.ModAlt && m.HasSnappedWindows() {
 		return msg
 	}
 

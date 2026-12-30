@@ -408,12 +408,18 @@ func (m *OS) recalcZOrderWithTop(top []*terminal.Window) {
 		return cmp.Compare(m.Windows[a].Z, m.Windows[b].Z)
 	})
 	raised := func(j int) bool { return slices.Contains(top, m.Windows[j]) }
+	var front *terminal.Window
+	if focused >= 0 {
+		front = m.Windows[focused]
+	}
 	z := 0
 	place := func(floating bool) {
-		for _, j := range order {
-			if j != focused && !raised(j) && m.Windows[j].IsFloating == floating {
-				m.Windows[j].Z = z
-				z++
+		for _, grouped := range []bool{false, true} {
+			for _, j := range order {
+				if j != focused && !raised(j) && m.Windows[j].IsFloating == floating && m.inSnapGroup(m.Windows[j], front) == grouped {
+					m.Windows[j].Z = z
+					z++
+				}
 			}
 		}
 		if focused >= 0 && !raised(focused) && m.Windows[focused].IsFloating == floating {

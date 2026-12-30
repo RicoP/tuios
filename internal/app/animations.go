@@ -31,7 +31,7 @@ func (m *OS) CreateSnapAnimation(i int, quarter SnapQuarter) *ui.Animation {
 
 	window := m.Windows[i]
 
-	targetX, targetY, targetWidth, targetHeight := m.calculateSnapBounds(quarter)
+	targetX, targetY, targetWidth, targetHeight := m.calculateSnapBounds(m.Windows[i].Workspace, quarter)
 
 	targetWidth = max(targetWidth, config.DefaultWindowWidth)
 	targetHeight = max(targetHeight, config.DefaultWindowHeight)

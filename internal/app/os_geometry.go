@@ -33,8 +33,11 @@ func (m *OS) Snap(i int, quarter SnapQuarter) *OS {
 	if anim != nil {
 		m.addAnimation(anim)
 	} else {
-		_, _, targetWidth, targetHeight := m.calculateSnapBounds(quarter)
-		w.Resize(max(targetWidth, config.DefaultWindowWidth), max(targetHeight, config.DefaultWindowHeight))
+		_, _, targetWidth, targetHeight := m.calculateSnapBounds(w.Workspace, quarter)
+		w.Resize(targetWidth, targetHeight)
+	}
+	if w.Snapped() && i == m.FocusedWindow {
+		m.RecalcZOrder()
 	}
 
 	return m
@@ -94,11 +97,10 @@ func (m *OS) DragUnsnap(w *terminal.Window, x, y int) (grabX int) {
 // reports whether any of them had another one.
 func (m *OS) RefitSnapped() (changed bool) {
 	for _, w := range m.Windows {
-		if w == nil || !w.Snapped() || w.Zoomed || w.IsBeingManipulated || m.snapInFlight(w) != nil {
+		if w == nil || !w.Snapped() || w.Zoomed || w.Minimized || w.IsBeingManipulated || m.windowAnimating(w) {
 			continue
 		}
-		x, y, width, height := m.calculateSnapBounds(SnapQuarter(w.SnapZone))
-		width, height = max(width, config.DefaultWindowWidth), max(height, config.DefaultWindowHeight)
+		x, y, width, height := m.calculateSnapBounds(w.Workspace, SnapQuarter(w.SnapZone))
 		if w.X != x || w.Y != y || w.Width != width || w.Height != height {
 			w.X, w.Y = x, y
 			w.Resize(width, height)
@@ -114,9 +116,9 @@ func (m *OS) settleSnapped() {
 	if m.Width <= 0 || m.Height <= 0 {
 		return
 	}
-	region := m.snapRegion()
-	moved := region != m.snappedIn
-	m.snappedIn = region
+	now := m.snapLayoutHash()
+	moved := now != m.snappedIn
+	m.snappedIn = now
 	if m.RefitSnapped() && moved {
 		m.SyncStateToDaemon()
 	}
@@ -157,8 +159,8 @@ func (m *OS) snapRegion() layout.Rect {
 	return layout.Rect{X: m.GetLeftMargin(), Y: m.GetTopMargin(), W: m.GetContentWidth(), H: m.GetUsableHeight()}
 }
 
-func (m *OS) calculateSnapBounds(quarter SnapQuarter) (x, y, width, height int) {
-	r := layout.SnapBounds(m.snapRegion(), quarter)
+func (m *OS) calculateSnapBounds(workspace int, quarter SnapQuarter) (x, y, width, height int) {
+	r := m.zoneRect(workspace, quarter)
 	return r.X, r.Y, r.W, r.H
 }
 

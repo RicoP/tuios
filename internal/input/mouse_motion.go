@@ -22,6 +22,12 @@ func handleMouseMotion(msg tea.MouseMotionMsg, o *app.OS) (*app.OS, tea.Cmd) {
 
 	o.LastMouseX, o.LastMouseY = o.ScreenPoint(mouse.X, mouse.Y)
 
+	if mouse.Button == tea.MouseNone && mouse.Mod == tea.ModAlt &&
+		!o.AnyOverlayOpen() && !o.ContextMenuActive() && o.HasSnappedWindows() {
+		return o, o.MovePivot(mouse.X, mouse.Y)
+	}
+	o.EndPivotMove()
+
 	if pointerCaptureMotion(o, mouse) {
 		return o, nil
 	}

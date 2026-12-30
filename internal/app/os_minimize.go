@@ -66,6 +66,12 @@ func (m *OS) RestoreWindow(i int) {
 			window.PreMinimizeX, window.PreMinimizeY, window.PreMinimizeWidth, window.PreMinimizeHeight = m.NewWindowPlacement()
 		}
 
+		if window.Snapped() {
+			window.Minimized = false
+			window.PreMinimizeX, window.PreMinimizeY, window.PreMinimizeWidth, window.PreMinimizeHeight = m.calculateSnapBounds(window.Workspace, SnapQuarter(window.SnapZone))
+			window.Minimized = true
+		}
+
 		anim := m.CreateRestoreAnimation(i)
 		if anim != nil {
 			window.X = anim.StartX
@@ -384,11 +390,15 @@ func (m *OS) MinimizedInOrder() []int {
 // FocusNextVisibleWindow focuses the next visible window in the current workspace.
 func (m *OS) FocusNextVisibleWindow() {
 
-	for i := range len(m.Windows) {
-		if m.Windows[i].Workspace == m.CurrentWorkspace && !m.Windows[i].Minimized {
-			m.FocusWindow(i)
-			return
+	front := -1
+	for i, w := range m.Windows {
+		if w.Workspace == m.CurrentWorkspace && !w.Minimized && (front < 0 || w.Z > m.Windows[front].Z) {
+			front = i
 		}
+	}
+	if front >= 0 {
+		m.FocusWindow(front)
+		return
 	}
 
 	m.FocusedWindow = -1

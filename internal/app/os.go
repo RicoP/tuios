@@ -172,7 +172,8 @@ type OS struct {
 	dragFreed                int
 	dragParked               bool
 	dragRegrabbed            bool
-	snappedIn                layout.Rect
+	snappedIn                uint64
+	pivotDrag                pivotDrag
 	DragStartX               int // Track where drag started
 	DragStartY               int // Track where drag started
 	TiledX                   int // Original tiled position X
@@ -364,14 +365,15 @@ type OS struct {
 	HelpCategory           int  // Current help category index (for left/right navigation)
 	HelpSearchMode         bool // True when help search is active
 	helpSearch             textedit.Line
-	CurrentWorkspace       int                         // Current active workspace (1-9)
-	NumWorkspaces          int                         // Total number of workspaces
-	WorkspaceFocus         map[int]int                 // Remembers focused window per workspace
-	FocusHistory           map[int][]string            // Newest-first focus history per workspace
-	WorkspaceLayouts       map[int][]WindowLayout      // Stores custom layouts per workspace
-	WorkspaceHasCustom     map[int]bool                // Tracks if workspace has custom layout
-	WorkspaceMasterRatio   map[int]float64             // Stores master ratio per workspace
-	WorkspaceStackRatio    map[int]float64             // Stack ratio per workspace, the only copy (see setWorkspaceStackRatio)
+	CurrentWorkspace       int                    // Current active workspace (1-9)
+	NumWorkspaces          int                    // Total number of workspaces
+	WorkspaceFocus         map[int]int            // Remembers focused window per workspace
+	FocusHistory           map[int][]string       // Newest-first focus history per workspace
+	WorkspaceLayouts       map[int][]WindowLayout // Stores custom layouts per workspace
+	WorkspaceHasCustom     map[int]bool           // Tracks if workspace has custom layout
+	WorkspaceMasterRatio   map[int]float64        // Stores master ratio per workspace
+	WorkspaceStackRatio    map[int]float64        // Stack ratio per workspace, the only copy (see setWorkspaceStackRatio)
+	WorkspacePivots        map[int]layout.Pivot
 	WorkspaceMasterSplits  map[int]layout.MasterSplits // Every other master-stack split per workspace, the only copy (see SyncMasterStackFromGeometry)
 	WorkspaceLayoutMode    map[int]string              // Layout mode chosen per workspace; no entry follows the session's
 	sessionLayoutMode      string

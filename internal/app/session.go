@@ -2,6 +2,7 @@ package app
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -108,6 +109,7 @@ func (m *OS) BuildSessionState() *session.SessionState {
 		state.FocusHistory[workspace] = slices.Clone(history)
 	}
 
+	state.WorkspacePivots = maps.Clone(m.WorkspacePivots)
 	state.NumWorkspaces = m.NumWorkspaces
 	state.SidebarWidth = m.SidebarWidthPref
 	state.SidebarCollapsed = m.SidebarCollapsed
@@ -157,6 +159,7 @@ func (m *OS) RestoreFromState(state *session.SessionState) error {
 	m.CurrentWorkspace = clampWorkspace(state.CurrentWorkspace)
 	m.adoptSidebarState(state)
 	m.joinSession(state)
+	m.adoptPivots(state)
 	m.adoptPaneGeometry(state)
 
 	if state.Width > 0 && state.Height > 0 {
@@ -441,6 +444,7 @@ func (m *OS) ApplyStateSyncFrom(state *session.SessionState, sourceID string) er
 	m.adoptSidebarState(state)
 	sidebarRetile := m.adoptSidebarVisibility(state)
 	m.adoptPaneGeometry(state)
+	m.adoptPivots(state)
 
 	for _, w := range floated {
 		w.SetTiled(false)
@@ -506,6 +510,12 @@ func (m *OS) ApplyStateSyncFrom(state *session.SessionState, sourceID string) er
 
 	m.MarkAllDirty()
 	return nil
+}
+
+func (m *OS) adoptPivots(state *session.SessionState) {
+	if !m.pivotDrag.active {
+		m.WorkspacePivots = maps.Clone(state.WorkspacePivots)
+	}
 }
 
 func (m *OS) adoptSidebarState(state *session.SessionState) {
