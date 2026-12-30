@@ -34,6 +34,51 @@ Built on the Charm stack (Bubble Tea v2, Lipgloss v2), TUIOS features event-driv
 
 > **This branch has no tiling.** Windows float and are moved and resized like on a traditional desktop. The bar is at the bottom: session buttons on the left, the windows of the current workspace next to them, then the workspace list and the clock. One click in a window selects it. Drag a window to a side to fill that half, to a corner to fill that quarter, to the top to maximize it, or to the bottom for the lower half; double-clicking its title bar maximizes too. A snapped or maximized window shows only its title bar, and dragging that bar or pressing the maximize button gives it its old size back. The title bar buttons are minimize, maximize and close. Much of the documentation below and on tuios.dev was written for the tiling version.
 
+## Snapstates
+
+> Proposal for this branch, not fully built yet.
+
+Windows can have 9 Snapstates, which vizually can be represented in a 3x3 grid.
+
+```
+TL-T-TR
+|  |  |
+L--F--R
+|  |  |
+BL-B-BR
+```
+
+```
+TL:    Top Left
+TR:    Top Right
+BL:    Bottom Left
+BR:    Bottom Right
+L:    Left
+R:    Right
+B:    Bottom
+T:    Top / Maximized
+F:    Floating
+```
+
+Additionally a window can also have the minimized flag set, which means it's not visible, but stricly speaking this does not affect it's snapstate or dimension or position.
+
+When several windows have the same snapstate then the latest in the list that isn't minimized wins over the other. When all windows of the same snapstate are minimized other greedy windows act like it doesn't exist and take it's space. Whenever I click on a window it minimized flag is unset and it moves to the end of the list. Windows are drawn in order.
+
+### Snapstates in detail
+
+- F is the default state of a new window and means it's doesn't affect other windows and isn't affected itself. When a window goes from F to any other state it still remembers it's dimension and position. When returning to F it will then re-adjust to it's old position and dimension (The position might instantly be set to a different value when dragging). Only in this state the window will show borders.
+
+- TL,TR,BL,BR: those windows occopie one corner of the screen. Those windows are not greedy.
+
+- L, R, B: Those windows want to occopy as much of their side of the screen as possible. They are greedy. When for Example R is alone it takes all the vertical space of the right side of the screen. When R has to share with TR then TR only gets half of the pixel relative to R. When R has to share with TR and BR then R still has 50% of the pixel space and and TR and BR get 25% of the pixel each.
+B is even greedier. It will always occopy the lower half of the screen no matter what. When B is active this is the only time when TR, R and BR get the same amount of pixel.
+
+- T is the greediest. That means the window occopies always the entire screen. Floating windows can still sit above the Top window.
+
+### Pivot
+
+Assume there is a pivot point in the middle of the screen. The point can move up, down, left and right. When it moves up or down it affects the vertical "greediness" of other windows. For example when the point moves up the vertical greediness of TR get's smaller, while the greediness of BR get's bigger. vertical the greediness of R also increases when ever the point moves up or down, but only at half the rate. When moving the point to the left or right the horizontal greediness of active windows changes in a similar fashion. when B is active the vertical position of the pivot point is ignored, meaning it's assumed to be in the center. However the greediness of a window can't get below a certain point, because a window should always be at least 8 characters wide and 4 characters heigh. Those exact numbers can be adjustet of course. I can move the pivot point with the mouse in combination of holding another key.
+
 ## Documentation
 
 Full documentation is available at **[tuios.dev](https://tuios.dev)** (hosted) or in the [`docs/`](./docs/) folder. To try tuios without installing it, take the guided tour at **[tuios.dev/learn](https://tuios.dev/learn)**: the real app, compiled to WebAssembly, with a practice shell in every pane. Already installed it? Run `tuios tutor` for the same tour in your own terminal. It changes nothing on your machine.
