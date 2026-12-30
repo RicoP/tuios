@@ -73,7 +73,7 @@ Drag a window to an edge or a corner to give it that state, and drag its title b
 | R, BR | 2/3, 1/3 |
 | TR, R, BR | 1/4, 1/2, 1/4 |
 
-- **B** is greedier still and always takes the lower half at full width. The windows of each column then share the upper half equally, stacked as top corner, side, bottom corner.
+- **B** is greedier still and always takes the full width below the pivot, which is the lower half at first. The windows of each column then share what is above it equally, stacked as top corner, side, bottom corner.
 - **T** is the greediest and takes the whole screen.
 
 Several windows with the same state lie on top of each other, and the one in front wins. When all of them are minimized, the others act as if that state were not there.
@@ -84,9 +84,9 @@ Clicking a window brings it to the front. Clicking a snapped window brings all s
 
 ### Pivot
 
-The pivot is the point where the columns and rows meet, in the middle of the screen at first. Hold Alt and move the mouse, with no button pressed, to move it.
+The pivot is the point where the columns and rows meet, in the middle of the screen at first. Hold Alt and move the mouse, with no button pressed, to move it. Tap Alt twice to put it back in the middle; this needs a terminal with the kitty keyboard protocol.
 
-Moving it sideways changes the width of the columns. Moving it up or down changes how the corners of a column are weighted against each other: moving it up shrinks TR and grows BR. A column without a side splits at the pivot. While B is in use the vertical position is ignored. No window gets narrower than 8 columns or lower than 4 rows.
+Moving it sideways changes the width of the columns. Moving it up or down changes how the corners of a column are weighted against each other: moving it up shrinks TR and grows BR. A column without a side splits at the pivot. While B is in use, moving it up or down changes the height of B against the windows above it. No window gets narrower than 8 columns or lower than 4 rows.
 
 ## Documentation
 

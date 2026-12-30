@@ -5,6 +5,7 @@ package input
 
 import (
 	"strings"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/Gaurav-Gosain/tuios/internal/app"
@@ -33,6 +34,12 @@ func HandleInput(msg tea.Msg, o *app.OS) (tea.Model, tea.Cmd) {
 
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
+		switch {
+		case msg.Code != tea.KeyLeftAlt && msg.Code != tea.KeyRightAlt:
+			o.BreakAltTaps()
+		case !msg.IsRepeat:
+			o.TapAlt(time.Now())
+		}
 		result, cmd = HandleKeyPress(msg, o)
 	case tea.KeyReleaseMsg:
 		if o.ReleaseHoldKey(readKey(tea.KeyPressMsg(msg.Key()))) {
@@ -50,6 +57,7 @@ func HandleInput(msg tea.Msg, o *app.OS) (tea.Model, tea.Cmd) {
 		return o, nil
 	case tea.MouseClickMsg:
 		o.EndPivotMove()
+		o.BreakAltTaps()
 		defer o.DialogClickDone()
 		if !o.CaptureActive() {
 			if key := o.DialogHintKeyAt(msg.X, msg.Y); key != "" && msg.Button == tea.MouseLeft {

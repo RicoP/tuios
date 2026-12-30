@@ -41,12 +41,20 @@ func (s SnapSet) Has(q Snap) bool { return s&(1<<q) != 0 }
 // Each column holds a top corner, a side and a bottom corner. A side takes
 // what the corners of its column leave, with a weight of two against one for
 // each corner at a centred pivot. Corners without a side keep to their own
-// part. With the bottom zone in use it takes the lower half, and the columns
-// share the upper half equally.
+// part. The bottom zone takes what is under the pivot, and while it is in use
+// the columns share what is over it equally.
 func SnapRect(region Rect, pivot Pivot, used SnapSet, q Snap) Rect {
 	var column [3]Snap
 	left := false
+	pivot = pivot.Clamp(region)
+	upper := region.H/2 + int(math.Round(pivot.DY*float64(region.H)))
+	if region.H >= 4*SnapMinHeight {
+		upper = min(max(upper, 3*SnapMinHeight), region.H-SnapMinHeight)
+	}
+
 	switch q {
+	case SnapBottom:
+		return Rect{X: region.X, Y: region.Y + upper, W: region.W, H: region.H - upper}
 	case SnapTopLeft, SnapLeft, SnapBottomLeft:
 		column, left = [3]Snap{SnapTopLeft, SnapLeft, SnapBottomLeft}, true
 	case SnapTopRight, SnapRight, SnapBottomRight:
@@ -55,7 +63,6 @@ func SnapRect(region Rect, pivot Pivot, used SnapSet, q Snap) Rect {
 		return SnapBounds(region, q)
 	}
 	used = used.With(q)
-	pivot = pivot.Clamp(region)
 
 	split := region.W/2 + int(math.Round(pivot.DX*float64(region.W)))
 	if region.W >= 2*SnapMinWidth {
@@ -70,7 +77,7 @@ func SnapRect(region Rect, pivot Pivot, used SnapSet, q Snap) Rect {
 	height := region.H
 	switch {
 	case used.Has(SnapBottom):
-		height = region.H / 2
+		height = upper
 		for i, zone := range column {
 			if used.Has(zone) {
 				weight[i] = 1

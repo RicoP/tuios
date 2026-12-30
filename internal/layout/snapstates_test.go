@@ -25,7 +25,8 @@ func TestSnapRectSharesAColumnByWeight(t *testing.T) {
 		{"pivot up", set(SnapTopRight, SnapRight, SnapBottomRight), Pivot{DY: -0.25}, map[Snap][2]int{SnapTopRight: {0, 6}, SnapRight: {6, 24}, SnapBottomRight: {30, 18}}},
 		{"corner alone", set(SnapTopRight), Pivot{}, map[Snap][2]int{SnapTopRight: {0, 24}}},
 		{"two corners", set(SnapTopRight, SnapBottomRight), Pivot{DY: 0.25}, map[Snap][2]int{SnapTopRight: {0, 36}, SnapBottomRight: {36, 12}}},
-		{"under the bottom zone", set(SnapBottom, SnapTopRight, SnapRight, SnapBottomRight), Pivot{DY: 0.25}, map[Snap][2]int{SnapTopRight: {0, 8}, SnapRight: {8, 8}, SnapBottomRight: {16, 8}, SnapBottom: {24, 24}}},
+		{"under the bottom zone", set(SnapBottom, SnapTopRight, SnapRight, SnapBottomRight), Pivot{DY: 0.25}, map[Snap][2]int{SnapTopRight: {0, 12}, SnapRight: {12, 12}, SnapBottomRight: {24, 12}, SnapBottom: {36, 12}}},
+		{"bottom zone, pivot up", set(SnapBottom, SnapRight), Pivot{DY: -0.25}, map[Snap][2]int{SnapRight: {0, 12}, SnapBottom: {12, 36}}},
 	} {
 		for zone, want := range c.want {
 			if r := SnapRect(region, c.pivot, c.used, zone); r.Y != want[0] || r.H != want[1] {

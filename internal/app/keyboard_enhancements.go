@@ -52,6 +52,10 @@ func (m *OS) wantedKeyboardEnhancements() tea.KeyboardEnhancements {
 	if m.dialogKeys.now.kind != "" {
 		enhancements.ReportEventTypes = true
 	}
+	if m.HasSnappedWindows() {
+		enhancements.ReportAllKeysAsEscapeCodes = true
+		enhancements.ReportAssociatedText = true
+	}
 	if !m.HoldModeAvailable() {
 		return enhancements
 	}

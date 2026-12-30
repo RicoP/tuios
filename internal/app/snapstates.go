@@ -67,6 +67,7 @@ func (m *OS) MovePivot(x, y int) tea.Cmd {
 		m.pivotDrag = pivotDrag{active: true, gen: m.pivotDrag.gen, x: x, y: y, from: m.WorkspacePivots[m.CurrentWorkspace]}
 		m.holdGestureAnnouncements()
 	}
+	m.BreakAltTaps()
 	m.pivotDrag.gen++
 	gen := m.pivotDrag.gen
 
@@ -83,6 +84,25 @@ func (m *OS) MovePivot(x, y int) tea.Cmd {
 
 	return tea.Tick(pivotRest, func(time.Time) tea.Msg { return PivotRestedMsg{Gen: gen} })
 }
+
+// TapAlt notes a press of Alt on its own at now. The second of two in a row
+// puts the pivot of the current workspace back in the middle.
+func (m *OS) TapAlt(now time.Time) {
+	if m.altTapped.IsZero() || now.Sub(m.altTapped) > m.DoubleClickWindow() {
+		m.altTapped = now
+		return
+	}
+	m.altTapped = time.Time{}
+	m.EndPivotMove()
+	if _, moved := m.WorkspacePivots[m.CurrentWorkspace]; moved {
+		m.WorkspacePivots[m.CurrentWorkspace] = layout.Pivot{}
+		m.SyncStateToDaemon()
+	}
+}
+
+// BreakAltTaps notes input between two presses of Alt, which are then not in
+// a row.
+func (m *OS) BreakAltTaps() { m.altTapped = time.Time{} }
 
 // PivotMoving reports whether the pointer is moving the pivot.
 func (m *OS) PivotMoving() bool { return m.pivotDrag.active }

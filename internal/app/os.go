@@ -174,6 +174,7 @@ type OS struct {
 	dragRegrabbed            bool
 	snappedIn                uint64
 	pivotDrag                pivotDrag
+	altTapped                time.Time
 	DragStartX               int // Track where drag started
 	DragStartY               int // Track where drag started
 	TiledX                   int // Original tiled position X

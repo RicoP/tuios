@@ -107,3 +107,28 @@ func TestAltMotionMovesThePivot(t *testing.T) {
 		t.Error("an old timer ended the move")
 	}
 }
+
+// Two presses of Alt with nothing between them put the pivot back.
+func TestTappingAltTwiceResetsThePivot(t *testing.T) {
+	m, w := threeWindows(t)
+	region := usableForTest(m)
+	snapAll(m, app.SnapLeft, app.SnapRight)
+	move := func() {
+		for _, x := range []int{50, 60} {
+			m.Update(tea.MouseMotionMsg{X: x, Y: 10, Mod: tea.ModAlt})
+		}
+	}
+	tap := func() { m.Update(tea.KeyPressMsg{Code: tea.KeyLeftAlt, Mod: tea.ModAlt}) }
+
+	move()
+	tap()
+	move()
+	tap()
+	if w[0].Width == region.W/2 {
+		t.Fatal("two presses with a move between them reset the pivot")
+	}
+	tap()
+	if w[0].Width != region.W/2 || w[1].Width != region.W-region.W/2 {
+		t.Errorf("after two taps: %d and %d wide", w[0].Width, w[1].Width)
+	}
+}
