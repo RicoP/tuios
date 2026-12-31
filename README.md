@@ -73,7 +73,7 @@ Drag a window to an edge or a corner to give it that state, and drag its title b
 | R, BR | 2/3, 1/3 |
 | TR, R, BR | 1/4, 1/2, 1/4 |
 
-- **B** is greedier still and always takes the full width below the pivot, which is the lower half at first. The windows of each column then share what is above it equally, stacked as top corner, side, bottom corner.
+- **B** is greedier still and always takes the full width below the pivot, which is the lower half at first. The windows of each column then share what is above it, stacked as top corner, side, bottom corner, with the same weights of 2 for a side and 1 for each corner. With all three that is 1/4, 1/2 and 1/4 of the space above B.
 - **T** is the greediest and takes the whole screen.
 
 Several windows with the same state lie on top of each other, and the one in front wins. When all of them are minimized, the others act as if that state were not there.
