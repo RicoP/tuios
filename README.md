@@ -58,7 +58,7 @@ T:     Top / Maximized
 F:     Floating
 ```
 
-Drag a window to an edge or a corner to give it that state, and drag its title bar away to make it float again. A window can also be minimized, which hides it without changing its state, size or position. Each workspace is independent.
+Drag a window to an edge or a corner to give it that state, and drag its title bar away to make it float again. A window can also be minimized, which hides it without changing its state, size or position. The taskbar and the title bar show a snapped window's state as a symbol before its name (`▘ ▝ ▖ ▗ ▌ ▐ ▄ █`); a floating window has none. Each workspace is independent.
 
 ### Snapstates in detail
 

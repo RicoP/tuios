@@ -23,6 +23,8 @@ type DockItem struct {
 	// rebuild it at a shorter length when the bar runs out of room.
 	Number int
 	Name   string
+	// Icon is the symbol of the snap state, empty while the window floats.
+	Icon string
 	// Status is what a watch task's item says after its name, such as
 	// "passed", and State the program status it comes from.
 	Status string
@@ -783,7 +785,11 @@ func dockItemLabelWith(name, status string) string {
 }
 
 func (item DockItem) labelAt(name string) string {
-	return dockItemLabelWith(name, item.Status)
+	label := dockItemLabelWith(name, item.Status)
+	if item.Icon != "" {
+		label = " " + item.Icon + label
+	}
+	return label
 }
 
 func (m *OS) getDockItems() []DockItem {
@@ -805,7 +811,8 @@ func (m *OS) getDockItems() []DockItem {
 			}
 		}
 		name := m.taskListName(window)
-		labelText := dockItemLabelWith(name, status)
+		icon := snapIcon(window)
+		labelText := DockItem{Icon: icon, Status: status}.labelAt(name)
 
 		itemWidth := lipgloss.Width(m.Settings.GetDockPillLeftChar()) +
 			lipgloss.Width(labelText) +
@@ -817,6 +824,7 @@ func (m *OS) getDockItems() []DockItem {
 			Width:       itemWidth,
 			Number:      itemNumber,
 			Name:        name,
+			Icon:        icon,
 			Status:      status,
 			State:       state,
 		})

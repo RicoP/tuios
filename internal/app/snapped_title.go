@@ -27,18 +27,27 @@ func (m *OS) snappedTitleBar(window *terminal.Window, isFocused bool, col color.
 	}
 	space := inner - lipgloss.Width(buttons)
 
+	icon := snapIcon(window)
+	iconCells := 0
+	if icon != "" {
+		iconCells = lipgloss.Width(icon) + 1
+	}
 	name := ""
 	if s.WindowTitlePosition != "hidden" {
-		name = windowTitleText(window, m.windowMarkState(window), m.workspacePosition(window), space, s)
+		name = windowTitleText(window, m.windowMarkState(window), m.workspacePosition(window), space-iconCells, s)
 	}
 	if name != "" {
 		name = " " + name + " "
 	}
-	if lipgloss.Width(name) > space {
-		name = ""
+	if name == "" || lipgloss.Width(name)+iconCells > space {
+		name, icon, iconCells = "", "", 0
 	}
-	before, after := titleFill(s.WindowTitleAlign, space-lipgloss.Width(name), 0)
-	title := bar.Render(strings.Repeat(" ", before)) + bar.Bold(isFocused).Render(name) + bar.Render(strings.Repeat(" ", after))
+	before, after := titleFill(s.WindowTitleAlign, space-lipgloss.Width(name)-iconCells, 0)
+	label := bar.Bold(isFocused).Render(name)
+	if icon != "" {
+		label = bar.Render(" ") + paintSnapIcon(icon) + bar.Bold(isFocused).Render(name)
+	}
+	title := bar.Render(strings.Repeat(" ", before)) + label + bar.Render(strings.Repeat(" ", after))
 
 	body, start := title+buttons, 1+space
 	if s.WindowButtonPosition == config.WindowButtonPositionLeft {

@@ -114,3 +114,25 @@ func TestASnappedWindowIgnoresStaleDaemonGeometry(t *testing.T) {
 		t.Errorf("window stayed %d wide, want %d", w.Width, width)
 	}
 }
+
+// A snapped window shows its state before its name, in white on black, in the
+// title bar and the taskbar. A floating window shows no symbol.
+func TestSnappedWindowsShowTheirStateBeforeTheName(t *testing.T) {
+	m := &OS{Settings: config.DefaultSettings(), Width: 120, Height: 40, CurrentWorkspace: 1, WorkspaceFocus: map[int]int{}}
+	w := newTestWindow(t, "icon", 60, 12)
+	w.Workspace = 1
+	w.CustomName = "htop"
+	m.Windows = []*terminal.Window{w}
+
+	if items := m.getDockItems(); len(items) != 1 || items[0].Label != " htop " {
+		t.Fatalf("a floating window's taskbar entry is %+v", items)
+	}
+	w.SnapZone = int(SnapTopLeft)
+	if label := m.getDockItems()[0].Label; label != " ▘ htop " {
+		t.Errorf("taskbar entry %q, want the top left symbol before the name", label)
+	}
+	bar := m.snappedTitleBar(w, true, lipgloss.Color("#3366cc"))
+	if !strings.Contains(ansi.Strip(bar), "▘ htop") || !strings.Contains(bar, paintSnapIcon("▘")) {
+		t.Errorf("title bar %q has no white on black symbol before the name", bar)
+	}
+}

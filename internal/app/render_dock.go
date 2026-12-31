@@ -404,14 +404,20 @@ func (m *OS) renderDockString() (string, int) {
 				fgColor = theme.ContrastText(bgColor)
 			}
 
-			nameLabel := sgrRun(sgrStyle{fg: fgColor, bg: bgColor, bold: emphasis}, dockItem.Label, "", 0, "")
-			if st := dockItem.Status; st != "" && strings.HasSuffix(dockItem.Label, st+" ") {
-				head := strings.TrimSuffix(dockItem.Label, st+" ")
+			text, lead := dockItem.Label, ""
+			if rest, ok := strings.CutPrefix(text, " "+dockItem.Icon); ok && dockItem.Icon != "" {
+				text = rest
+				lead = sgrRun(sgrStyle{fg: fgColor, bg: bgColor}, " ", "", 0, "") + paintSnapIcon(dockItem.Icon)
+			}
+			nameLabel := sgrRun(sgrStyle{fg: fgColor, bg: bgColor, bold: emphasis}, text, "", 0, "")
+			if st := dockItem.Status; st != "" && strings.HasSuffix(text, st+" ") {
+				head := strings.TrimSuffix(text, st+" ")
 				mark := theme.ReadableAt(agentGlyphColor(programAgentState(dockItem.State), pal), bgColor, theme.MarkFloor)
 				nameLabel = sgrRun(sgrStyle{fg: fgColor, bg: bgColor, bold: emphasis}, head, "", 0, "") +
 					sgrRun(sgrStyle{fg: mark, bg: bgColor, bold: true}, st, "", 0, "") +
 					sgrRun(sgrStyle{fg: fgColor, bg: bgColor}, " ", "", 0, "")
 			}
+			nameLabel = lead + nameLabel
 
 			if itemNumber > 1 {
 				dockItemsStr.WriteString(" ")
