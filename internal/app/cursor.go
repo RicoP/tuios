@@ -66,12 +66,8 @@ func (m *OS) paneCursor() (cur *tea.Cursor, hidden bool) {
 		return nil, false
 	}
 
-	borderOffset := 1
-	if window.Tiled {
-		borderOffset = 0
-	}
-	screenX := window.X + borderOffset + pos.X
-	screenY := window.Y + borderOffset + pos.Y
+	screenX := window.X + window.BorderX() + pos.X
+	screenY := window.Y + window.BorderY() + pos.Y
 	if sidebarWindow == nil && m.coveredAt(window, screenX, screenY) {
 		return nil, false
 	}

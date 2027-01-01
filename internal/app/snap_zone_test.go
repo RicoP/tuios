@@ -136,3 +136,26 @@ func TestSnappedWindowsShowTheirStateBeforeTheName(t *testing.T) {
 		t.Errorf("title bar %q has no white on black symbol before the name", bar)
 	}
 }
+
+// The cursor sits on the content, which starts one column further left once a
+// snapped window drops its side borders.
+func TestSnappedWindowCursorSitsOnItsContent(t *testing.T) {
+	m := &OS{Settings: config.DefaultSettings(), Width: 120, Height: 40, CurrentWorkspace: 1, WorkspaceFocus: map[int]int{}}
+	w := newTestWindow(t, "cursor", 60, 12)
+	w.Workspace = 1
+	w.X, w.Y = 10, 5
+	m.Windows = []*terminal.Window{w}
+	m.FocusedWindow = 0
+	m.Mode = TerminalMode
+	if _, err := w.Terminal.Write([]byte("abc")); err != nil {
+		t.Fatal(err)
+	}
+
+	if c, _ := m.paneCursor(); c == nil || c.X != 14 || c.Y != 6 {
+		t.Fatalf("floating cursor at %+v, want 14,6", c)
+	}
+	w.SnapZone = int(SnapLeft)
+	if c, _ := m.paneCursor(); c == nil || c.X != 13 || c.Y != 6 {
+		t.Errorf("snapped cursor at %+v, want 13,6", c)
+	}
+}
